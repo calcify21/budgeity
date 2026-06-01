@@ -26,6 +26,7 @@ import {
   Star,
 } from "lucide-react";
 import { ConfirmModal } from "../components/ConfirmModal";
+import { useTranslation } from "react-i18next";
 
 interface FirestoreTimestamp {
   seconds: number;
@@ -45,6 +46,7 @@ interface FeedbackItem {
 const AdminFeedback: React.FC = () => {
   const { user } = useAuth();
   const { isAdmin } = useData();
+  const { t } = useTranslation();
   const [feedback, setFeedback] = useState<FeedbackItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "bug" | "feature" | "general">(
@@ -136,22 +138,28 @@ const AdminFeedback: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex items-center justify-between py-2">
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
-            User Feedback
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("common.user_feedback")}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
-            View what users are saying about the app
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("common.user_feedback_desc", "View what users are saying about the app")}
           </p>
         </div>
-        <button
-          onClick={fetchFeedback}
-          className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
-          title="Refresh"
-        >
-          <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
-        </button>
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button
+            onClick={fetchFeedback}
+            className="group flex items-center gap-2 px-4 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800 active:scale-95 transition-all shadow-sm text-sm font-bold text-slate-700 dark:text-zinc-300 focus:outline-none"
+            title="Refresh"
+          >
+            <RefreshCw
+              size={16}
+              className={`transition-transform duration-500 group-hover:rotate-180 ${loading ? "animate-spin" : ""}`}
+            />
+            <span>{t("common.refresh", "Refresh")}</span>
+          </button>
+        </div>
       </div>
 
       <div className="max-w-5xl mx-auto space-y-8">

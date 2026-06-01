@@ -218,8 +218,15 @@ const Settings: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2">
-        <h2 className="text-3xl font-bold tracking-tight">{t("settings.title")}</h2>
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("settings.title")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("settings.description", "Customize your currency, appearance preferences, languages, and app lock security.")}
+          </p>
+        </div>
       </div>
 
       <div className="w-full space-y-8">

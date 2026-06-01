@@ -58,17 +58,21 @@ export const NetWorthWidget: React.FC<NetWorthWidgetProps> = ({
         </div>
 
         <div>
-          <h1
-            className="text-5xl sm:text-7xl font-bold text-slate-900 dark:text-white tracking-tighter mb-2 bg-clip-text truncate w-full"
-            title={formatAmount(netWorth)}
-          >
-            {formatAmount(netWorth)}
-          </h1>
-          <div
-            className="text-sm font-medium text-brand-600 dark:text-brand-400 mb-4 px-1 truncate w-full"
-            title={formatAmountInWords(netWorth, numberSystem, currency)}
-          >
-            {formatAmountInWords(netWorth, numberSystem, currency)}
+          <div className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain thin-x-scrollbar touch-pan-x pb-1 mb-1">
+            <h1
+              className="w-max min-w-full whitespace-nowrap pr-6 text-5xl sm:text-7xl font-bold text-slate-900 dark:text-white tracking-tighter bg-clip-text"
+              title={formatAmount(netWorth)}
+            >
+              {formatAmount(netWorth)}
+            </h1>
+          </div>
+          <div className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain thin-x-scrollbar touch-pan-x pb-1 mb-4">
+            <div
+              className="w-max min-w-full whitespace-nowrap pr-6 text-sm font-medium text-brand-600 dark:text-brand-400 px-1"
+              title={formatAmountInWords(netWorth, numberSystem, currency)}
+            >
+              {formatAmountInWords(netWorth, numberSystem, currency)}
+            </div>
           </div>
           <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-400 text-sm flex-wrap">
             <TrendingUp size={16} className="text-emerald-500" />

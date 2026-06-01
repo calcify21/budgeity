@@ -5,6 +5,7 @@ import {
   Category,
   DashboardWidgetConfig,
   AnalyticsWidgetConfig,
+  AnalyticsSection,
   Goal,
   OnboardingMeta,
   PrimaryGoal,
@@ -20,6 +21,7 @@ import {
   DEFAULT_CATEGORIES,
   INITIAL_WALLETS,
   ANALYTICS_WIDGET_DEFAULTS,
+  ANALYTICS_SECTION_DEFAULTS,
   DASHBOARD_WIDGET_DEFAULTS,
 } from "../constants";
 import { useAuth } from "./AuthContext";
@@ -150,6 +152,7 @@ interface DataContextType extends AppState {
   }) => void;
   updateDashboardWidgets: (widgets: DashboardWidgetConfig[]) => void;
   updateAnalyticsWidgets: (widgets: AnalyticsWidgetConfig[]) => void;
+  updateAnalyticsSections: (sections: AnalyticsSection[]) => void;
   updateAnalyticsSectionNames: (names: Record<string, string>) => void;
   setLanguage: (lang: string) => void;
 }
@@ -183,6 +186,7 @@ const INITIAL_STATE: AppState = {
   },
   dashboardWidgets: DASHBOARD_WIDGET_DEFAULTS,
   analyticsWidgets: ANALYTICS_WIDGET_DEFAULTS,
+  analyticsSections: ANALYTICS_SECTION_DEFAULTS,
   analyticsSectionNames: {},
   accentTheme: "emerald",
   language: "en",
@@ -216,7 +220,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     const handleOnline = () => {
       setSystemStatus((prev) => {
         if (prev === "offline") {
-          toastSuccess("Back online. Data synced successfully.");
+          toastSuccess("Back online. Synced data.");
         }
         return "online";
       });
@@ -266,7 +270,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
               } else if (navigator.onLine && !isRetryingRef.current) {
                 setSystemStatus((prev) => {
                   if (prev === "offline") {
-                    toastSuccess("Back online. Data synced successfully.");
+                    toastSuccess("Back online. Synced data.");
                   }
                   return "online";
                 });
@@ -336,7 +340,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [user, authLoading, activeWorkspace.id]);
   const retryConnection = async () => {
     if (!navigator.onLine) {
-      toastError("Please check your internet connection.");
+      toastError("Check your network.");
       return;
     }
 
@@ -1854,6 +1858,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     syncState({ ...state, analyticsWidgets: widgets });
   };
 
+  const updateAnalyticsSections = (sections: AnalyticsSection[]) => {
+    syncState({ ...state, analyticsSections: sections });
+  };
+
   const updateAnalyticsSectionNames = (names: Record<string, string>) => {
     syncState({ ...state, analyticsSectionNames: names });
   };
@@ -1918,6 +1926,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
         updateNavPreferences,
         updateDashboardWidgets,
         updateAnalyticsWidgets,
+        updateAnalyticsSections,
         updateAnalyticsSectionNames,
         setLanguage,
       }}

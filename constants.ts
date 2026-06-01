@@ -5,6 +5,7 @@ import {
   Wallet,
   SpendingNature,
   AnalyticsWidgetConfig,
+  AnalyticsSection,
   DashboardWidgetConfig,
 } from "./types";
 
@@ -521,28 +522,36 @@ export const SPENDING_NATURE_MAP: Record<string, SpendingNature> = {
 };
 
 // ── Default Analytics Widgets ────────────────────────────────────────
+export const ANALYTICS_SECTION_DEFAULTS: AnalyticsSection[] = [
+  { id: "Financial Health",  name: "Financial Health",  order: 1 },
+  { id: "Spending Behavior", name: "Spending Behavior", order: 2 },
+  { id: "Budget Control",    name: "Budget Control",    order: 3 },
+  { id: "Financial Growth",  name: "Financial Growth",  order: 4 },
+  { id: "Smart Insights",    name: "Smart Insights",    order: 5 },
+];
+
 export const ANALYTICS_WIDGET_DEFAULTS: AnalyticsWidgetConfig[] = [
-  { id: "financialHealthScore", enabled: true, order: 1 },
-  { id: "summaryCards", enabled: true, order: 2 },
-  { id: "categoryDistribution", enabled: true, order: 3 },
-  { id: "expensesOverTime", enabled: true, order: 4 },
-  { id: "incomeVsExpense", enabled: true, order: 5 },
-  { id: "spendingHeatmap", enabled: true, order: 6 },
-  { id: "mustNeedWant", enabled: true, order: 7 },
-  { id: "spendingByDay", enabled: true, order: 8 },
-  { id: "budgetCompliance", enabled: true, order: 9 },
-  { id: "dailyAverageSpend", enabled: true, order: 10 },
-  { id: "subcategoryBreakdown", enabled: true, order: 11 },
-  { id: "netWorthTrend", enabled: true, order: 12 },
-  { id: "savingsGoalsProgress", enabled: true, order: 13 },
-  { id: "walletDistribution", enabled: true, order: 14 },
-  { id: "categoryTrend", enabled: true, order: 15 },
-  { id: "largestExpense", enabled: true, order: 16 },
-  { id: "transactionFrequency", enabled: true, order: 17 },
-  { id: "smallPurchaseLeak", enabled: true, order: 18 },
-  { id: "subscriptionOverview", enabled: true, order: 19 },
-  { id: "spendingPersonality", enabled: true, order: 20 },
-  { id: "smartInsights", enabled: true, order: 21 },
+  { id: "financialHealthScore", enabled: true,  order: 1,  section: "Financial Health"  },
+  { id: "summaryCards",         enabled: true,  order: 2,  section: "Financial Health"  },
+  { id: "categoryDistribution", enabled: true,  order: 3,  section: "Spending Behavior" },
+  { id: "expensesOverTime",     enabled: true,  order: 4,  section: "Spending Behavior" },
+  { id: "incomeVsExpense",      enabled: true,  order: 5,  section: "Spending Behavior" },
+  { id: "spendingHeatmap",      enabled: true,  order: 6,  section: "Spending Behavior" },
+  { id: "mustNeedWant",         enabled: true,  order: 7,  section: "Spending Behavior" },
+  { id: "spendingByDay",        enabled: true,  order: 8,  section: "Spending Behavior" },
+  { id: "budgetCompliance",     enabled: true,  order: 9,  section: "Budget Control"    },
+  { id: "dailyAverageSpend",    enabled: true,  order: 10, section: "Budget Control"    },
+  { id: "subcategoryBreakdown", enabled: true,  order: 11, section: "Spending Behavior" },
+  { id: "netWorthTrend",        enabled: true,  order: 12, section: "Financial Growth"  },
+  { id: "savingsGoalsProgress", enabled: true,  order: 13, section: "Financial Growth"  },
+  { id: "walletDistribution",   enabled: true,  order: 14, section: "Financial Growth"  },
+  { id: "categoryTrend",        enabled: true,  order: 15, section: "Financial Growth"  },
+  { id: "largestExpense",       enabled: true,  order: 16, section: "Spending Behavior" },
+  { id: "transactionFrequency", enabled: true,  order: 17, section: "Spending Behavior" },
+  { id: "smallPurchaseLeak",    enabled: true,  order: 18, section: "Budget Control"    },
+  { id: "subscriptionOverview", enabled: true,  order: 19, section: "Budget Control"    },
+  { id: "spendingPersonality",  enabled: true,  order: 20, section: "Smart Insights"    },
+  { id: "smartInsights",        enabled: true,  order: 21, section: "Smart Insights"    },
 ];
 
 // ── Global Onboarding Referral Options ────────────────────────────────

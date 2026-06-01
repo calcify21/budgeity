@@ -289,7 +289,6 @@ const NavMoreSheet: React.FC<NavMoreSheetProps> = ({
         title: t("common.analytics", "Analytics"),
         items: [
           { to: "/analytics", icon: BarChart3, label: t("common.analytics") },
-          { to: "/analytics-v2", icon: BarChart3, label: t("common.analytics_v2") },
           { to: "/reports", icon: FileBarChart2, label: "Reports" },
         ],
       },

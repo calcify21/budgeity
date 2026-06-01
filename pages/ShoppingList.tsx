@@ -190,25 +190,26 @@ const ShoppingList: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2">
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("common.shopping_list")}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
             {t("shoppingList.planPurchases")}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
           <button
             onClick={() => {
               setEditingItem(null);
               setIsAddModalOpen(true);
             }}
-            className="p-2 bg-brand-600 text-white border border-brand-600 rounded-xl hover:bg-brand-700 transition-colors shadow-sm shadow-brand-600/20 tour-shop-add-btn"
+            className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all tour-shop-add-btn"
             title="Add Item"
           >
             <Plus size={20} />
+            <span>{t("shoppingModal.addItem")}</span>
           </button>
           <button
             onClick={handleCopy}

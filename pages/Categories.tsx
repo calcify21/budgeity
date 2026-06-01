@@ -84,18 +84,23 @@ const Categories: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-3xl font-bold tracking-tight">
-          {t("common.categories")}
-        </h2>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("common.categories")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("categories.description", "Create and manage custom categories and subcategories to classify your cash flows.")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
           <button
             onClick={() => setShowResetConfirm(true)}
             className="flex items-center gap-2 bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 px-5 py-2.5 rounded-2xl font-bold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
             title="Reset to default categories"
           >
             <RotateCcw size={20} />
-            <span className="hidden sm:inline">{t("categories.reset")}</span>
+            <span>{t("categories.reset")}</span>
           </button>
           <button
             onClick={() => {

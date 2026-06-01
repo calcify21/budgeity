@@ -235,10 +235,17 @@ export interface DashboardWidgetConfig {
   order: number;
 }
 
+export interface AnalyticsSection {
+  id: string;      // stable key (default sections use the name itself as id)
+  name: string;    // editable display name
+  order: number;
+}
+
 export interface AnalyticsWidgetConfig {
   id: string;
   enabled: boolean;
   order: number;
+  section: string; // id of the AnalyticsSection this widget belongs to
 }
 
 export type PrimaryGoal =
@@ -287,7 +294,8 @@ export interface AppState {
   };
   dashboardWidgets?: DashboardWidgetConfig[];
   analyticsWidgets?: AnalyticsWidgetConfig[];
-  analyticsSectionNames?: Record<string, string>;
+  analyticsSections?: AnalyticsSection[];      // ordered list of user sections
+  analyticsSectionNames?: Record<string, string>; // kept for backward compat (ignored going forward)
   accentTheme?: string;
   language?: string;
 }

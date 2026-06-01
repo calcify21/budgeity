@@ -1,7 +1,9 @@
 # 🚀 Budgeity Commands Guide
 
 - **`npm run dev`**: Start UI Dev server
-- **`npm run dev:emu`**: Start UI Dev Server & Emulators
+- **`npm run dev:host`**: Start UI Dev server bound to all hosts (accessible on local network)
+- **`npm run dev:emu`**: Start UI Dev Server & Emulators concurrently
+- **`npm run dev:host:emu`**: Start UI Dev Server bound to all hosts & Emulators concurrently
 - **`npm run emu`**: Start Firebase emulators
 - **`npm run preview`**: Preview production build
 - **`npm run tran:sync`**: Generate i18n types

@@ -1,8 +1,11 @@
 {
   "common": {
     "dashboard": "Tableau de Bord",
-    "analytics_v2": "Analytique V2",
     "user_feedback": "Commentaires des Utilisateurs",
+    "user_feedback_desc": "Voir ce que les utilisateurs disent de l'application",
+    "user_referrals": "Parrainages & Acquisition d'utilisateurs",
+    "user_referrals_desc": "Analyser les canaux de croissance et les détails collectés lors de l'inscription",
+    "refresh": "Actualiser",
     "transactions": "Transactions",
     "subscriptions": "Abonnements",
     "wallets": "Portefeuilles",
@@ -75,6 +78,7 @@
   },
   "dashboard": {
     "title": "Tableau de Bord",
+    "description": "Aperçu rapide de votre situation financière, de vos portefeuilles et de vos objectifs actifs.",
     "monthly_spending": "Dépenses Mensuelles",
     "period_spending": "Dépenses de la Période",
     "total_this_month": "Total ce Mois-ci",
@@ -118,6 +122,7 @@
     "confidence_low": "Faible fiabilité — données limitées"
   },
   "transactions": {
+    "description": "Suivez et filtrez vos revenus, dépenses, transferts et flux de trésorerie.",
     "searchPlaceholder": "Rechercher...",
     "deleteAll": "Tout Supprimer",
     "filters": "Filtres",
@@ -152,6 +157,7 @@
     "netTotal": "Total Net"
   },
   "wallets": {
+    "description": "Gérer vos espèces, cartes de crédit, comptes bancaires et soldes actifs.",
     "myWallets": "Mes Portefeuilles",
     "importAll": "Tout Importer",
     "newWallet": "Nouveau",
@@ -163,6 +169,7 @@
     "importTransactions": "Importer des Transactions"
   },
   "budgets": {
+    "description": "Définissez des limites de dépenses mensuelles ou hebdomadaires pour économiser et limiter vos dépenses.",
     "createBudget": "Créer un Budget",
     "exceededBudget": "Vous avez dépassé votre budget {{name}} !",
     "closeToBudget": "Vous êtes proche de votre limite de budget {{name}}.",
@@ -226,6 +233,7 @@
   },
   "subscriptions": {
     "title": "Abonnements",
+    "description": "Suivez, mettez en pause ou enregistrez les paiements de vos factures et services récurrents.",
     "addSubscription": "Ajouter un Abonnement",
     "noSubscriptions": "Aucun abonnement pour le moment",
     "noSubscriptionsDesc": "Suivez vos paiements récurrents — Netflix, Spotify, salle de sport, etc.",
@@ -271,6 +279,7 @@
     "updatedFutureOnly": "Abonnement mis à jour."
   },
   "categories": {
+    "description": "Créez et gérez des catégories et sous-catégories personnalisées pour classer vos flux de trésorerie.",
     "addCategory": "Ajouter",
     "reset": "Réinitialiser",
     "noCategories": "Aucune catégorie trouvée pour ce type.",
@@ -294,6 +303,7 @@
   },
   "export": {
     "title": "Exporter des Données",
+    "description": "Téléchargez vos transactions aux formats PDF, Excel ou CSV avec des filtres personnalisés.",
     "reportConfiguration": "Configuration du Rapport",
     "dateFrom": "Date de Début",
     "dateTo": "Date de Fin",
@@ -305,6 +315,7 @@
   },
   "accountInfo": {
     "title": "Profil",
+    "description": "Mettez à jour votre nom public, votre email, vos identifiants et gérez votre compte.",
     "profile": "Profil",
     "displayName": "Nom d'Affichage",
     "emailAddress": "Adresse Email",
@@ -338,6 +349,7 @@
   },
   "settings": {
     "title": "Paramètres",
+    "description": "Personnalisez votre devise, vos préférences d'apparence, vos langues et la sécurité du verrouillage de l'application.",
     "preferences": "Préférences",
     "dark_mode": "Mode Sombre",
     "dark_mode_desc": "Basculer entre les thèmes clair et sombre",
@@ -874,8 +886,6 @@
     "wallets_desc": "Créez un nombre illimité de comptes <strong>Espèces</strong>, <strong>Bancaires</strong> et <strong>Épargne</strong>. Chacun suit son propre solde. Transférez de l'argent entre portefeuilles avec un historique complet.",
     "analytics_title": "📊 Analyses",
     "analytics_desc": "Graphiques interactifs : <strong>répartition par catégorie</strong>, tendances des dépenses, <strong>budget vs réel</strong> et filtrage par <strong>membre du foyer</strong>.",
-    "analytics_v2_title": "📊 Analyses V2",
-    "analytics_v2_desc": "Le tableau de bord d'analyses de <strong>nouvelle génération</strong> avec encore plus d'aperçus visuels, d'analyses approfondies et de nouveaux types de graphiques.",
     "reports_title": "📑 Rapports",
     "reports_desc": "Générez des <strong>rapports téléchargeables</strong> en PDF, CSV ou Excel. Filtrez par période et par portefeuille pour la saison des impôts ou vos dossiers personnels.",
     "budgets_title": "💵 Budgets",
@@ -932,5 +942,21 @@
       "padma": "Padma",
       "shankh": "Shankh"
     }
+  },
+  "analytics": {
+    "description": "Analyses approfondies de votre argent",
+    "drag_to_reorder_section": "Faites glisser pour réorganiser la section",
+    "section_name_placeholder": "Nom de la section…",
+    "delete_section_tooltip": "Supprimer la section (les widgets seront masqués)",
+    "drop_widget_placeholder": "Déposez un widget ici",
+    "all_wallets": "Tous les portefeuilles",
+    "all_members": "Tous les membres",
+    "add_widgets": "Ajouter des widgets",
+    "drag_instructions": "Faites glisser les widgets entre les sections · Faites glisser ⠿ sur les en-têtes de section pour réorganiser · Cliquez sur × pour masquer",
+    "widgets_count": "{{count}} widget(s)",
+    "add_section": "Ajouter une section",
+    "all_widgets_hidden": "Tous les widgets sont masqués. Ajoutez-en ci-dessus.",
+    "no_widgets_enabled": "Aucun widget activé",
+    "click_edit_instructions": "Cliquez sur Modifier pour ajouter des widgets d'analyse."
   }
 }

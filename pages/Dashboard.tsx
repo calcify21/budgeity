@@ -1,20 +1,36 @@
 import React, { useState, useEffect } from "react";
 import { useData } from "../context/DataContext";
-import { Reorder, motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  MeasuringStrategy,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   Settings,
   X,
   Plus,
   GripVertical,
   RotateCcw,
-  Calendar,
-  ChevronDown,
   Home,
-  Users,
   ShieldCheck,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
-import CustomDatePicker from "../components/CustomDatePicker";
 import { useTranslation } from "react-i18next";
 import { useHousehold } from "../context/HouseholdContext";
 import { DashboardWidgetConfig, TimeRange } from "../types";
@@ -76,9 +92,89 @@ const widgetLabels: Record<string, string> = {
   subscriptions: "Upcoming Subscriptions",
 };
 
+// ── Sortable Widget Item ─────────────────────────────────────────────────────
+interface SortableWidgetProps {
+  widget: DashboardWidgetConfig;
+  timeRange: TimeRange;
+  customStartDate: string;
+  customEndDate: string;
+  onRemove: (id: string) => void;
+  isOverlay?: boolean;
+}
 
-const MotionDiv = motion.div as any;
+const SortableWidget: React.FC<SortableWidgetProps> = ({
+  widget,
+  timeRange,
+  customStartDate,
+  customEndDate,
+  onRemove,
+  isOverlay = false,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: widget.id });
 
+  const WidgetComponent = widgetComponents[widget.id];
+  if (!WidgetComponent) return null;
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    // When this item is the "ghost" placeholder while dragging, make it invisible
+    opacity: isDragging ? 0 : 1,
+    position: "relative",
+    zIndex: isOverlay ? 9999 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="relative group list-none w-full">
+      {/* Remove button – top right */}
+      <button
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => onRemove(widget.id)}
+        className="absolute top-4 right-4 z-50 w-8 h-8 flex items-center justify-center bg-rose-500 text-white rounded-full shadow-lg hover:bg-rose-600 transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+        title="Remove Widget"
+      >
+        <X size={16} />
+      </button>
+
+      {/* Drag handle – top left — this is the ONLY drag-activating area */}
+      <div
+        {...attributes}
+        {...listeners}
+        className="absolute top-4 left-4 z-50 p-2 bg-slate-900/60 text-white rounded-xl backdrop-blur-md opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center gap-2 cursor-grab active:cursor-grabbing touch-none"
+      >
+        <GripVertical size={16} />
+        <span className="text-xs font-bold">{widgetLabels[widget.id]}</span>
+      </div>
+
+      {/* Widget preview (pointer-events off so it doesn't interfere) */}
+      <div
+        className={cn(
+          "relative rounded-[2rem] transition-all shadow-sm",
+          "group-hover:ring-4 group-hover:ring-brand-500/30 group-hover:shadow-xl",
+          isOverlay && "shadow-2xl ring-4 ring-brand-500/40 rotate-[0.5deg]",
+        )}
+      >
+        <div className="absolute inset-0 bg-slate-50/5 dark:bg-black/5 rounded-[2rem] z-10" />
+        <div className="pointer-events-none">
+          <WidgetComponent
+            timeRange={timeRange}
+            customStartDate={customStartDate}
+            customEndDate={customEndDate}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
 const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   const {
@@ -91,10 +187,9 @@ const Dashboard: React.FC = () => {
   const location = useLocation();
 
   const [showLockResetAlert, setShowLockResetAlert] = useState(
-    location.state?.appLockReset || false
+    location.state?.appLockReset || false,
   );
 
-  // Clear state so it doesn't persist on reload
   useEffect(() => {
     if (location.state?.appLockReset) {
       window.history.replaceState({}, document.title);
@@ -106,6 +201,20 @@ const Dashboard: React.FC = () => {
   const [timeRange, setTimeRange] = useState<TimeRange>("this_month");
   const [customStartDate, setCustomStartDate] = useState<string>("");
   const [customEndDate, setCustomEndDate] = useState<string>("");
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  // dnd-kit sensors — PointerSensor activates only after a 5px movement,
+  // which prevents accidental drags on taps/clicks.
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   // Master list of all possible widget IDs
   const allWidgetIds = [
@@ -124,7 +233,6 @@ const Dashboard: React.FC = () => {
     "subscriptions",
   ];
 
-
   // Sync local state when not editing
   useEffect(() => {
     if (!isEditing && dashboardWidgets.length > 0) {
@@ -141,7 +249,6 @@ const Dashboard: React.FC = () => {
   }, [dashboardWidgets, isEditing]);
 
   const handleSave = () => {
-    // Update order property based on array index
     const updated = localWidgets.map((w, i) => ({ ...w, order: i + 1 }));
     updateDashboardWidgets(updated);
     setIsEditing(false);
@@ -149,14 +256,38 @@ const Dashboard: React.FC = () => {
 
   const handleToggleWidget = (id: string) => {
     setLocalWidgets(
-      localWidgets.map((w) =>
-        w.id === id ? { ...w, enabled: !w.enabled } : w,
-      ),
+      localWidgets.map((w) => (w.id === id ? { ...w, enabled: !w.enabled } : w)),
     );
   };
 
   const handleReset = () => {
     setLocalWidgets([...DASHBOARD_WIDGET_DEFAULTS]);
+  };
+
+  // dnd-kit drag handlers
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveId(null);
+
+    if (!over || active.id === over.id) return;
+
+    setLocalWidgets((prev) => {
+      const enabledIds = prev.filter((w) => w.enabled).map((w) => w.id);
+      const oldIndex = enabledIds.indexOf(active.id as string);
+      const newIndex = enabledIds.indexOf(over.id as string);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+
+      const reorderedEnabled = arrayMove(
+        prev.filter((w) => w.enabled),
+        oldIndex,
+        newIndex,
+      );
+      return [...reorderedEnabled, ...prev.filter((w) => !w.enabled)];
+    });
   };
 
   if (isLoadingData || localWidgets.length === 0) {
@@ -176,18 +307,24 @@ const Dashboard: React.FC = () => {
 
   const enabledWidgets = localWidgets.filter((w) => w.enabled);
   const disabledWidgets = localWidgets.filter((w) => !w.enabled);
+  const activeWidget = activeId ? localWidgets.find((w) => w.id === activeId) : null;
 
   return (
     <div className="space-y-6 pb-32 max-w-7xl mx-auto pl-4 pr-4 lg:pl-0 lg:pr-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-4 py-2">
-        <h2 className="text-3xl font-bold tracking-tight">
-          {t("dashboard.title")}
-        </h2>
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("dashboard.title")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("dashboard.description", "Quick overview of your financial status, wallets, and active goals.")}
+          </p>
+        </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
           {!isEditing && (
-            <PeriodPicker 
+            <PeriodPicker
               timeRange={timeRange}
               onChangeTimeRange={setTimeRange}
               customStartDate={customStartDate}
@@ -272,50 +409,62 @@ const Dashboard: React.FC = () => {
       {/* Household Header/Banner */}
       {activeWorkspace.type === "household" && currentHousehold && !isEditing && (
         <motion.div
-           initial={{ opacity: 0, y: -20 }}
-           animate={{ opacity: 1, y: 0 }}
-           className="relative group cursor-pointer overflow-hidden rounded-[2rem] bg-brand-500/5 dark:bg-brand-500/10 border border-brand-500/20 p-5 sm:p-6 mb-2 flex flex-col md:flex-row items-center justify-between gap-4 hover:bg-brand-500/10 dark:hover:bg-brand-500/15 transition-all duration-300"
-           onClick={() => navigate("/household-settings")}
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative group cursor-pointer overflow-hidden rounded-[2rem] bg-brand-500/5 dark:bg-brand-500/10 border border-brand-500/20 p-5 sm:p-6 mb-2 flex flex-col md:flex-row items-center justify-between gap-4 hover:bg-brand-500/10 dark:hover:bg-brand-500/15 transition-all duration-300"
+          onClick={() => navigate("/household-settings")}
         >
-          {/* Decorative glass elements */}
           <div className="absolute top-0 right-0 w-[400px] h-full bg-brand-500/10 blur-[90px] -translate-y-1/4 translate-x-1/4 pointer-events-none group-hover:bg-brand-500/20 transition-all duration-700" />
-          
+
           <div className="flex items-center gap-5 relative z-10 w-full md:w-auto">
             <div className="w-14 h-14 rounded-3xl bg-brand-500 text-white flex items-center justify-center shadow-2xl shadow-brand-500/40 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-500">
-               <Home size={28} />
+              <Home size={28} />
             </div>
             <div>
               <h3 className="text-xl font-bold text-base-900 dark:text-white flex items-center gap-3">
-                 {currentHousehold.name}
-                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-brand-500 text-white text-[10px] font-black uppercase tracking-widest shadow-md shadow-brand-500/20">
-                    ACTIVE
-                 </span>
+                {currentHousehold.name}
+                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-brand-500 text-white text-[10px] font-black uppercase tracking-widest shadow-md shadow-brand-500/20">
+                  ACTIVE
+                </span>
               </h3>
               <div className="flex items-center gap-2 mt-1">
-                 <div className="flex -space-x-2">
-                   {currentMembers.filter(m => m.status === 'active').slice(0, 3).map((m, i) => (
-                     <div key={m.uid} className="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-brand-100 overflow-hidden" style={{ zIndex: 3-i }}>
-                       {m.avatarBase64 ? <img src={m.avatarBase64} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center bg-brand-500 text-[10px] text-white">{m.displayName[0]}</div>}
-                     </div>
-                   ))}
-                 </div>
-                 <p className="text-sm text-slate-500 dark:text-zinc-400 font-semibold ml-1">
-                   {currentMembers.filter(m => m.status === 'active').length} members collaborating
-                 </p>
+                <div className="flex -space-x-2">
+                  {currentMembers
+                    .filter((m) => m.status === "active")
+                    .slice(0, 3)
+                    .map((m, i) => (
+                      <div
+                        key={m.uid}
+                        className="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-brand-100 overflow-hidden"
+                        style={{ zIndex: 3 - i }}
+                      >
+                        {m.avatarBase64 ? (
+                          <img src={m.avatarBase64} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-brand-500 text-[10px] text-white">
+                            {m.displayName[0]}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                </div>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 font-semibold ml-1">
+                  {currentMembers.filter((m) => m.status === "active").length} members collaborating
+                </p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3 px-5 py-3 bg-white/60 dark:bg-black/40 backdrop-blur-md border border-slate-200 dark:border-white/10 rounded-2xl text-sm font-bold text-slate-700 dark:text-zinc-200 shadow-sm group-hover:border-brand-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-all group-hover:shadow-lg w-full md:w-auto justify-center">
-             <Settings size={18} className="text-brand-500 group-hover:rotate-90 transition-transform duration-700" />
-             Manage Household
+            <Settings size={18} className="text-brand-500 group-hover:rotate-90 transition-transform duration-700" />
+            Manage Household
           </div>
         </motion.div>
       )}
 
-
+      {/* Available (disabled) widgets panel */}
       {isEditing && disabledWidgets.length > 0 && (
-        <MotionDiv
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/20 rounded-2xl p-4 mb-4"
@@ -335,60 +484,57 @@ const Dashboard: React.FC = () => {
               </button>
             ))}
           </div>
-        </MotionDiv>
+        </motion.div>
       )}
 
+      {/* ── Editing mode: dnd-kit sortable list ── */}
       {isEditing ? (
-        <Reorder.Group
-          axis="y"
-          values={enabledWidgets}
-          onReorder={(newEnabled) => {
-            setLocalWidgets([...newEnabled, ...disabledWidgets]);
-          }}
-          className="flex flex-col gap-8"
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
         >
-          {enabledWidgets.map((widget) => {
-            const WidgetComponent = widgetComponents[widget.id];
-            if (!WidgetComponent) return null;
+          <SortableContext
+            items={enabledWidgets.map((w) => w.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="flex flex-col gap-8">
+              {enabledWidgets.map((widget) => (
+                <SortableWidget
+                  key={widget.id}
+                  widget={widget}
+                  timeRange={timeRange}
+                  customStartDate={customStartDate}
+                  customEndDate={customEndDate}
+                  onRemove={handleToggleWidget}
+                />
+              ))}
+            </div>
+          </SortableContext>
 
-            return (
-              <Reorder.Item
-                key={widget.id}
-                value={widget}
-                className="relative group cursor-grab active:cursor-grabbing touch-none list-none w-full"
-              >
-                <div className="absolute top-4 right-4 flex flex-col gap-2 z-50">
-                  <button
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => handleToggleWidget(widget.id)}
-                    className="w-8 h-8 flex items-center justify-center bg-rose-500 text-white rounded-full shadow-lg hover:bg-rose-600 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Remove Widget"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <div className="absolute top-4 left-4 z-50 p-2 bg-slate-900/40 text-white rounded-xl backdrop-blur-md opacity-0 group-hover:opacity-100 flex items-center gap-2">
-                  <GripVertical size={16} />
-                  <span className="text-xs font-bold">
-                    {widgetLabels[widget.id]}
-                  </span>
-                </div>
-
-                {/* Widget Preview wrapper */}
-                <div className="relative rounded-[2rem] transition-all group-hover:ring-4 group-hover:ring-brand-500/30 pointer-events-none shadow-sm group-hover:shadow-xl">
-                  {/* Subtle overlay to indicate edit mode */}
-                  <div className="absolute inset-0 bg-slate-50/5 dark:bg-black/5 rounded-[2rem] z-10" />
-                  <WidgetComponent 
-                    timeRange={timeRange} 
-                    customStartDate={customStartDate}
-                    customEndDate={customEndDate}
-                  />
-                </div>
-              </Reorder.Item>
-            );
-          })}
-        </Reorder.Group>
+          {/* DragOverlay renders the floating "carried" widget */}
+          <DragOverlay
+            dropAnimation={{
+              duration: 250,
+              easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)",
+            }}
+          >
+            {activeWidget ? (
+              <SortableWidget
+                widget={activeWidget}
+                timeRange={timeRange}
+                customStartDate={customStartDate}
+                customEndDate={customEndDate}
+                onRemove={() => {}}
+                isOverlay
+              />
+            ) : null}
+          </DragOverlay>
+        </DndContext>
       ) : (
+        /* ── View mode: Framer Motion animated list ── */
         <div className="flex flex-col gap-8">
           <AnimatePresence mode="popLayout">
             {enabledWidgets.map((widget) => {
@@ -405,8 +551,8 @@ const Dashboard: React.FC = () => {
                   transition={{ type: "spring", damping: 25, stiffness: 200 }}
                   className="w-full relative"
                 >
-                   <WidgetComponent 
-                    timeRange={timeRange} 
+                  <WidgetComponent
+                    timeRange={timeRange}
                     customStartDate={customStartDate}
                     customEndDate={customEndDate}
                   />

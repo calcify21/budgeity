@@ -228,6 +228,34 @@
     display: none;
   }
 
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .thin-x-scrollbar {
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  }
+
+  .thin-x-scrollbar::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .thin-x-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-x-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(100, 116, 139, 0.45);
+    border-radius: 999px;
+  }
+
+  .dark .thin-x-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(212, 212, 216, 0.35);
+  }
+
   /* Custom Date Picker Styling */
   input[type="date"] {
     appearance: none;

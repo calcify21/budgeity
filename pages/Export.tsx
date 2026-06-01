@@ -239,8 +239,15 @@ const Export: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2">
-        <h2 className="text-3xl font-bold tracking-tight">{t("export.title")}</h2>
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("export.title")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("export.description", "Download your transactions in PDF, Excel, or CSV formats with custom filters.")}
+          </p>
+        </div>
       </div>
 
 

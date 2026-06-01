@@ -219,19 +219,26 @@ const Subscriptions: React.FC = () => {
 
   return (
     <div className="space-y-8 pb-20 md:pb-8">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          {t("subscriptions.title")}
-        </h2>
-        <button
-          onClick={() => openModal()}
-          className="flex items-center gap-2 bg-brand-600 dark:bg-brand-500 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-brand-500/20 hover:scale-105 transition-all"
-        >
-          <Plus size={20} />{" "}
-          <span className="hidden sm:inline">
-            {t("subscriptions.addSubscription")}
-          </span>
-        </button>
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("subscriptions.title")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("subscriptions.description", "Track, pause, or record payments for your recurring bills and utilities.")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button
+            onClick={() => openModal()}
+            className="flex items-center gap-2 bg-brand-600 dark:bg-brand-500 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-brand-500/20 hover:scale-105 transition-all"
+          >
+            <Plus size={20} />{" "}
+            <span>
+              {t("subscriptions.addSubscription")}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 to-slate-800 dark:from-zinc-900 dark:to-zinc-800 p-8 shadow-xl">

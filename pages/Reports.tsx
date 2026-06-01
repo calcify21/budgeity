@@ -399,17 +399,17 @@ const Reports: React.FC = () => {
   return (
     <div className="space-y-6 pb-24 no-scrollbar">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-2">
+      <div className="flex flex-col lg:flex-row items-center justify-between text-center lg:text-left gap-4 py-4 mb-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("reports.title")}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
             {t("reports.subtitle")}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+        <div className="flex flex-wrap items-center justify-center lg:justify-end gap-3">
           <MonthNavigator
             year={selectedYear}
             month={selectedMonth}

@@ -9,8 +9,11 @@ import "i18next";
 
 type TranslationKeys =
   | "common.dashboard"
-  | "common.analytics_v2"
   | "common.user_feedback"
+  | "common.user_feedback_desc"
+  | "common.user_referrals"
+  | "common.user_referrals_desc"
+  | "common.refresh"
   | "common.transactions"
   | "common.subscriptions"
   | "common.wallets"
@@ -81,6 +84,7 @@ type TranslationKeys =
   | "common.all_time"
   | "common.custom"
   | "dashboard.title"
+  | "dashboard.description"
   | "dashboard.monthly_spending"
   | "dashboard.period_spending"
   | "dashboard.total_this_month"
@@ -120,6 +124,7 @@ type TranslationKeys =
   | "forecast.confidence_high"
   | "forecast.confidence_medium"
   | "forecast.confidence_low"
+  | "transactions.description"
   | "transactions.searchPlaceholder"
   | "transactions.deleteAll"
   | "transactions.filters"
@@ -152,6 +157,7 @@ type TranslationKeys =
   | "transactions.deleteSelected"
   | "transactions.selected"
   | "transactions.netTotal"
+  | "wallets.description"
   | "wallets.myWallets"
   | "wallets.importAll"
   | "wallets.newWallet"
@@ -161,6 +167,7 @@ type TranslationKeys =
   | "wallets.transactionHistory"
   | "wallets.noTransactionsYet"
   | "wallets.importTransactions"
+  | "budgets.description"
   | "budgets.createBudget"
   | "budgets.exceededBudget"
   | "budgets.closeToBudget"
@@ -220,6 +227,7 @@ type TranslationKeys =
   | "goals.returnPortfolioTo"
   | "goals.confirmDeletion"
   | "subscriptions.title"
+  | "subscriptions.description"
   | "subscriptions.addSubscription"
   | "subscriptions.noSubscriptions"
   | "subscriptions.noSubscriptionsDesc"
@@ -263,6 +271,7 @@ type TranslationKeys =
   | "subscriptions.updateExisting"
   | "subscriptions.updatedWithHistory"
   | "subscriptions.updatedFutureOnly"
+  | "categories.description"
   | "categories.addCategory"
   | "categories.reset"
   | "categories.noCategories"
@@ -282,6 +291,7 @@ type TranslationKeys =
   | "shoppingList.partiallyBought"
   | "shoppingList.bought"
   | "export.title"
+  | "export.description"
   | "export.reportConfiguration"
   | "export.dateFrom"
   | "export.dateTo"
@@ -291,6 +301,7 @@ type TranslationKeys =
   | "export.excelXlsx"
   | "export.csvFile"
   | "accountInfo.title"
+  | "accountInfo.description"
   | "accountInfo.profile"
   | "accountInfo.displayName"
   | "accountInfo.emailAddress"
@@ -320,6 +331,7 @@ type TranslationKeys =
   | "changeEmailModal.errSameEmail"
   | "changeEmailModal.errDefault"
   | "settings.title"
+  | "settings.description"
   | "settings.preferences"
   | "settings.dark_mode"
   | "settings.dark_mode_desc"
@@ -814,8 +826,6 @@ type TranslationKeys =
   | "tour.wallets_desc"
   | "tour.analytics_title"
   | "tour.analytics_desc"
-  | "tour.analytics_v2_title"
-  | "tour.analytics_v2_desc"
   | "tour.reports_title"
   | "tour.reports_desc"
   | "tour.budgets_title"
@@ -865,7 +875,21 @@ type TranslationKeys =
   | "numbers.scales.kharab"
   | "numbers.scales.neel"
   | "numbers.scales.padma"
-  | "numbers.scales.shankh";
+  | "numbers.scales.shankh"
+  | "analytics.description"
+  | "analytics.drag_to_reorder_section"
+  | "analytics.section_name_placeholder"
+  | "analytics.delete_section_tooltip"
+  | "analytics.drop_widget_placeholder"
+  | "analytics.all_wallets"
+  | "analytics.all_members"
+  | "analytics.add_widgets"
+  | "analytics.drag_instructions"
+  | "analytics.widgets_count"
+  | "analytics.add_section"
+  | "analytics.all_widgets_hidden"
+  | "analytics.no_widgets_enabled"
+  | "analytics.click_edit_instructions";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -874,8 +898,11 @@ declare module "i18next" {
       translation: {
         common: {
           dashboard: string;
-          analytics_v2: string;
           user_feedback: string;
+          user_feedback_desc: string;
+          user_referrals: string;
+          user_referrals_desc: string;
+          refresh: string;
           transactions: string;
           subscriptions: string;
           wallets: string;
@@ -948,6 +975,7 @@ declare module "i18next" {
         };
         dashboard: {
           title: string;
+          description: string;
           monthly_spending: string;
           period_spending: string;
           total_this_month: string;
@@ -991,6 +1019,7 @@ declare module "i18next" {
           confidence_low: string;
         };
         transactions: {
+          description: string;
           searchPlaceholder: string;
           deleteAll: string;
           filters: string;
@@ -1025,6 +1054,7 @@ declare module "i18next" {
           netTotal: string;
         };
         wallets: {
+          description: string;
           myWallets: string;
           importAll: string;
           newWallet: string;
@@ -1036,6 +1066,7 @@ declare module "i18next" {
           importTransactions: string;
         };
         budgets: {
+          description: string;
           createBudget: string;
           exceededBudget: string;
           closeToBudget: string;
@@ -1099,6 +1130,7 @@ declare module "i18next" {
         };
         subscriptions: {
           title: string;
+          description: string;
           addSubscription: string;
           noSubscriptions: string;
           noSubscriptionsDesc: string;
@@ -1144,6 +1176,7 @@ declare module "i18next" {
           updatedFutureOnly: string;
         };
         categories: {
+          description: string;
           addCategory: string;
           reset: string;
           noCategories: string;
@@ -1167,6 +1200,7 @@ declare module "i18next" {
         };
         export: {
           title: string;
+          description: string;
           reportConfiguration: string;
           dateFrom: string;
           dateTo: string;
@@ -1178,6 +1212,7 @@ declare module "i18next" {
         };
         accountInfo: {
           title: string;
+          description: string;
           profile: string;
           displayName: string;
           emailAddress: string;
@@ -1211,6 +1246,7 @@ declare module "i18next" {
         };
         settings: {
           title: string;
+          description: string;
           preferences: string;
           dark_mode: string;
           dark_mode_desc: string;
@@ -1745,8 +1781,6 @@ declare module "i18next" {
           wallets_desc: string;
           analytics_title: string;
           analytics_desc: string;
-          analytics_v2_title: string;
-          analytics_v2_desc: string;
           reports_title: string;
           reports_desc: string;
           budgets_title: string;
@@ -1803,6 +1837,22 @@ declare module "i18next" {
             padma: string;
             shankh: string;
           };
+        };
+        analytics: {
+          description: string;
+          drag_to_reorder_section: string;
+          section_name_placeholder: string;
+          delete_section_tooltip: string;
+          drop_widget_placeholder: string;
+          all_wallets: string;
+          all_members: string;
+          add_widgets: string;
+          drag_instructions: string;
+          widgets_count: string;
+          add_section: string;
+          all_widgets_hidden: string;
+          no_widgets_enabled: string;
+          click_edit_instructions: string;
         };
       };
     };

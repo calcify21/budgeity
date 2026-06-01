@@ -436,11 +436,6 @@ export const TourProvider: React.FC<{ children: React.ReactNode }> = ({
       t("tour.analytics_desc"),
     );
     navStep(
-      ".tour-nav-analytics-v2",
-      t("tour.analytics_v2_title"),
-      t("tour.analytics_v2_desc"),
-    );
-    navStep(
       ".tour-nav-reports",
       t("tour.reports_title"),
       t("tour.reports_desc"),
@@ -583,7 +578,6 @@ export const TourProvider: React.FC<{ children: React.ReactNode }> = ({
     sheetStep(".tour-nav-transactions", t("tour.transactions_title"), t("tour.transactions_desc"), false);
     sheetStep(".tour-nav-wallets", t("tour.wallets_title"), t("tour.wallets_desc"), false);
     sheetStep(".tour-nav-analytics", t("tour.analytics_title"), t("tour.analytics_desc"), false);
-    sheetStep(".tour-nav-analytics-v2", t("tour.analytics_v2_title"), t("tour.analytics_v2_desc"), false);
     sheetStep(".tour-nav-reports", t("tour.reports_title"), t("tour.reports_desc"), false);
     sheetStep(".tour-nav-budgets", t("tour.budgets_title"), t("tour.budgets_desc"), false);
     sheetStep(".tour-nav-goals", t("tour.goals_title"), t("tour.goals_desc"), false);

@@ -26,6 +26,7 @@ interface CustomSelectProps {
   icon?: any;
   onAddNew?: () => void;
   preventScrollIntoView?: boolean;
+  compact?: boolean;
 }
 
 const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -39,6 +40,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   icon: Icon,
   onAddNew,
   preventScrollIntoView = false,
+  compact = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -86,7 +88,10 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl hover:border-brand-500 dark:hover:border-brand-500 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className={cn(
+          "w-full flex items-center justify-between gap-3 px-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl hover:border-brand-500 dark:hover:border-brand-500 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20",
+          compact ? "py-2" : "py-3"
+        )}
       >
         <div className="flex items-center gap-3 truncate">
           {Icon && <Icon size={18} className="text-slate-400" />}
@@ -109,10 +114,13 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
                   ) : null;
                 })()}
               <div className="flex flex-col truncate">
-                <span className="font-medium text-slate-900 dark:text-slate-100 leading-tight">
+                <span className={cn(
+                  "font-medium text-slate-900 dark:text-slate-100 leading-tight",
+                  compact ? "text-sm font-bold text-slate-700 dark:text-zinc-300" : "text-base"
+                )}>
                   {selectedOption.label}
                 </span>
-                {selectedOption.subLabel && (
+                {selectedOption.subLabel && !compact && (
                   <span className="text-xs text-slate-400">
                     {selectedOption.subLabel}
                   </span>
@@ -124,7 +132,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
           )}
         </div>
         <ChevronDown
-          size={18}
+          size={compact ? 16 : 18}
           className={cn(
             "text-slate-400 transition-transform duration-200",
             isOpen && "rotate-180",

@@ -70,7 +70,7 @@ const Tooltip: React.FC<Props> = ({
 
   return (
     <div
-      className={cn("relative flex items-center justify-center", className)}
+      className={cn("relative w-full h-full flex flex-col items-stretch justify-stretch", className)}
       onMouseEnter={() => !disabled && setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
     >

@@ -165,19 +165,26 @@ const Budgets: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">
-          {t("common.budgets")}
-        </h2>
-        <button
-          onClick={() => {
-            setEditingBudget(undefined);
-            setIsModalOpen(true);
-          }}
-          className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all tour-budgets-create"
-        >
-          <Plus size={20} /> {t("budgets.createBudget")}
-        </button>
+      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t("common.budgets")}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
+            {t("budgets.description", "Set monthly or weekly category limits to save money and curb spending.")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+          <button
+            onClick={() => {
+              setEditingBudget(undefined);
+              setIsModalOpen(true);
+            }}
+            className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-2xl font-bold shadow-lg shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all tour-budgets-create"
+          >
+            <Plus size={20} /> {t("budgets.createBudget")}
+          </button>
+        </div>
       </div>
 
       {/* Alerts Section */}

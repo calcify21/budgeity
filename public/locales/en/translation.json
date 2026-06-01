@@ -1,8 +1,11 @@
 {
   "common": {
     "dashboard": "Dashboard",
-    "analytics_v2": "Analytics V2",
     "user_feedback": "User Feedback",
+    "user_feedback_desc": "View what users are saying about the app",
+    "user_referrals": "User Referrals & Acquisition",
+    "user_referrals_desc": "Analyze user growth channels and details collected during onboarding",
+    "refresh": "Refresh",
     "transactions": "Transactions",
     "subscriptions": "Subscriptions",
     "wallets": "Wallets",
@@ -75,6 +78,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
+    "description": "Quick overview of your financial status, wallets, and active goals.",
     "monthly_spending": "Monthly Spending",
     "period_spending": "Period Spending",
     "total_this_month": "Total This Month",
@@ -118,6 +122,7 @@
     "confidence_low": "Low confidence — limited data"
   },
   "transactions": {
+    "description": "Track and filter your cash flows, income, expenses, and transfers.",
     "searchPlaceholder": "Search...",
     "deleteAll": "Delete All",
     "filters": "Filters",
@@ -152,6 +157,7 @@
     "netTotal": "Net Total"
   },
   "wallets": {
+    "description": "Manage your cash flow, credit cards, bank accounts, and active balances.",
     "myWallets": "My Wallets",
     "importAll": "Import All",
     "newWallet": "New",
@@ -163,6 +169,7 @@
     "importTransactions": "Import Transactions"
   },
   "budgets": {
+    "description": "Set monthly or weekly category limits to save money and curb spending.",
     "createBudget": "Create Budget",
     "exceededBudget": "You exceeded your {{name}} budget!",
     "closeToBudget": "You're close to your {{name}} budget limit.",
@@ -181,7 +188,7 @@
   "goals": {
     "title": "Financial Goals",
     "subtitle": "Move real money into dedicated goal wallets.",
-    "createNewGoal": "Create New Goal",
+    "createNewGoal": "Create Goal",
     "noActiveGoals": "Active Goals",
     "priority": "Priority",
     "household": "Household",
@@ -226,6 +233,7 @@
   },
   "subscriptions": {
     "title": "Subscriptions",
+    "description": "Track, pause, or record payments for your recurring bills and utilities.",
     "addSubscription": "Add Subscription",
     "noSubscriptions": "No subscriptions yet",
     "noSubscriptionsDesc": "Track your recurring payments — Netflix, Spotify, gym, and more.",
@@ -271,6 +279,7 @@
     "updatedFutureOnly": "Subscription updated."
   },
   "categories": {
+    "description": "Create and manage custom categories and subcategories to classify your cash flows.",
     "addCategory": "Add Category",
     "reset": "Reset",
     "noCategories": "No categories found for this type.",
@@ -294,6 +303,7 @@
   },
   "export": {
     "title": "Export Data",
+    "description": "Download your transactions in PDF, Excel, or CSV formats with custom filters.",
     "reportConfiguration": "Report Configuration",
     "dateFrom": "Date From",
     "dateTo": "Date To",
@@ -305,6 +315,7 @@
   },
   "accountInfo": {
     "title": "Profile",
+    "description": "Update your public display name, email, credentials, and manage your account.",
     "profile": "Profile",
     "displayName": "Display Name",
     "emailAddress": "Email Address",
@@ -338,6 +349,7 @@
   },
   "settings": {
     "title": "Settings",
+    "description": "Customize your currency, appearance preferences, languages, and app lock security.",
     "preferences": "Preferences",
     "dark_mode": "Dark Mode",
     "dark_mode_desc": "Switch between light and dark themes",
@@ -872,8 +884,6 @@
     "wallets_desc": "Create unlimited <strong>Cash</strong>, <strong>Bank</strong>, and <strong>Savings</strong> accounts. Each tracks its own balance. Transfer money between wallets with full audit trail.",
     "analytics_title": "📊 Analytics",
     "analytics_desc": "Interactive charts: <strong>category breakdown</strong>, spending trends, <strong>budget vs actual</strong>, and household <strong>member filtering</strong>.",
-    "analytics_v2_title": "📊 Analytics V2",
-    "analytics_v2_desc": "The <strong>next-generation</strong> analytics dashboard with even more visual insights, deeper drill-downs, and new chart types.",
     "reports_title": "📑 Reports",
     "reports_desc": "Generate <strong>downloadable reports</strong> in PDF, CSV, or Excel. Filter by date range and wallet for tax season or personal records.",
     "budgets_title": "💵 Budgets",
@@ -930,5 +940,21 @@
       "padma": "Padma",
       "shankh": "Shankh"
     }
+  },
+  "analytics": {
+    "description": "Deep insights into your money",
+    "drag_to_reorder_section": "Drag to reorder section",
+    "section_name_placeholder": "Section name…",
+    "delete_section_tooltip": "Delete section (widgets will be hidden)",
+    "drop_widget_placeholder": "Drop a widget here",
+    "all_wallets": "All wallets",
+    "all_members": "All members",
+    "add_widgets": "Add Widgets",
+    "drag_instructions": "Drag widgets between sections · Drag ⠿ on section headers to reorder · Click × to hide",
+    "widgets_count": "{{count}} widget(s)",
+    "add_section": "Add Section",
+    "all_widgets_hidden": "All widgets are hidden. Add some above.",
+    "no_widgets_enabled": "No widgets enabled",
+    "click_edit_instructions": "Click Edit to add analytics widgets."
   }
 }

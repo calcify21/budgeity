@@ -19,7 +19,6 @@ const Wallets = React.lazy(() => import("./pages/Wallets"));
 const Transactions = React.lazy(() => import("./pages/Transactions"));
 const Categories = React.lazy(() => import("./pages/Categories"));
 const Analytics = React.lazy(() => import("./pages/Analytics"));
-const AnalyticsV2 = React.lazy(() => import("./pages/AnalyticsV2"));
 const Budgets = React.lazy(() => import("./pages/Budgets"));
 const Goals = React.lazy(() => import("./pages/Goals"));
 const Subscriptions = React.lazy(() => import("./pages/Subscriptions"));
@@ -265,7 +264,6 @@ const AppContent: React.FC = () => {
               <Route path="/subscriptions" element={<Subscriptions />} />
               <Route path="/recurring" element={<Navigate to="/subscriptions" replace />} />
               <Route path="/analytics" element={<Analytics />} />
-              <Route path="/analytics-v2" element={<AnalyticsV2 />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/export" element={<Export />} />
               <Route path="/reports" element={<Reports />} />

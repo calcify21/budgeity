@@ -84,38 +84,38 @@ const HouseholdSettings: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex items-center gap-4 py-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-center sm:text-left gap-4 py-4 mb-2 relative min-h-[56px] pl-12 sm:pl-16">
         <button
           onClick={() => navigate(-1)}
-          className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
+          className="absolute left-0 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
         >
           <ArrowLeft size={20} />
         </button>
-        <div className="flex-1">
+        <div className="flex flex-col items-center sm:items-start gap-2">
           {editingName && perms.canManageHousehold ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 justify-center sm:justify-start">
               <input
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
-                className="text-3xl font-bold bg-transparent border-b-2 border-brand-500 outline-none"
+                className="text-3xl font-bold bg-transparent border-b-2 border-brand-500 outline-none text-center sm:text-left"
                 autoFocus
                 onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
               />
               <button
                 onClick={handleSaveName}
-                className="px-3 py-1 bg-brand-600 text-white text-sm rounded-xl font-semibold"
+                className="px-3 py-1 bg-brand-600 text-white text-sm rounded-xl font-semibold whitespace-nowrap"
               >
                 {t("householdSettings.save")}
               </button>
               <button
                 onClick={() => setEditingName(false)}
-                className="px-3 py-1 bg-slate-200 dark:bg-white/10 text-sm rounded-xl font-semibold"
+                className="px-3 py-1 bg-slate-200 dark:bg-white/10 text-sm rounded-xl font-semibold whitespace-nowrap"
               >
                 {t("common.cancel")}
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-3 justify-center sm:justify-start">
               <div className="relative">
                 <span
                   className={`text-3xl flex items-center justify-center w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-2xl ${perms.canManageHousehold ? "cursor-pointer hover:bg-slate-200 dark:hover:bg-white/10 transition-colors" : ""}`}
@@ -134,7 +134,7 @@ const HouseholdSettings: React.FC = () => {
                   })()}
                 </span>
                 {showIconPicker && (
-                  <div className="absolute top-full left-0 mt-2 z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-4 w-72">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-4 w-72">
                     <IconPicker
                       selectedIcon={currentHousehold.icon || "Home"}
                       onSelect={handleIconChange}
@@ -142,21 +142,23 @@ const HouseholdSettings: React.FC = () => {
                   </div>
                 )}
               </div>
-              <h2 className="text-3xl font-bold tracking-tight">{currentHousehold.name}</h2>
-              {perms.canManageHousehold && (
-                <button
-                  onClick={() => {
-                    setNameInput(currentHousehold.name);
-                    setEditingName(true);
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200"
-                >
-                  <Edit3 size={14} />
-                </button>
-              )}
+              <div className="flex items-center gap-3 justify-center sm:justify-start">
+                <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{currentHousehold.name}</h2>
+                {perms.canManageHousehold && (
+                  <button
+                    onClick={() => {
+                      setNameInput(currentHousehold.name);
+                      setEditingName(true);
+                    }}
+                    className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200"
+                  >
+                    <Edit3 size={14} />
+                  </button>
+                )}
+              </div>
             </div>
           )}
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-2 mt-1 justify-center sm:justify-start">
             <Shield size={14} className="text-brand-500" />
             <span className="text-sm text-slate-500 capitalize font-medium">
               {t("householdSettings.role", { role: roleBadge })}

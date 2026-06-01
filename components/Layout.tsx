@@ -394,13 +394,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             className: "tour-nav-analytics",
           },
           {
-            to: "/analytics-v2",
-            icon: BarChart3,
-            label: t("common.analytics_v2"),
-
-            className: "tour-nav-analytics-v2",
-          },
-          {
             to: "/reports",
             icon: FileBarChart2,
             label: t("common.reports"),
@@ -1124,12 +1117,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </header>
 
-        <div
+        <motion.div
           ref={mainContentRef}
           className="flex-1 overflow-y-auto p-4 lg:p-8 pb-32 lg:pb-12 no-scrollbar scroll-smooth"
+          layoutScroll
         >
           <div className="max-w-7xl mx-auto">{children}</div>
-        </div>
+        </motion.div>
 
         {/* Mobile Filter / Household Modals etc remain unchanged */}
 
