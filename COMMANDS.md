@@ -13,9 +13,9 @@
 - **`npm run lint`**: Stylecheck the codebase
 - **`npm run build:f`**: Build for Firebase
 - **`npm run build:h`**: Build for Hostinger
-- **`npm run deploy`**: Builds and deploy the app to Firebase
+- **`npm run deploy`**: Build and deploy the app to Firebase
 - **`npm run deploy:r`**: Deploy Firestore rules
-- **`npm run depcheck`**: Scans your code files for unused packages (not in package.json)
+- **`npm run depcheck`**: Scan source code to find packages declared in package.json that are not actually imported anywhere
 - **`npm install`**: Install all project dependencies listed in package.json
-- **`npm prune`**: Deletes any package files in your node_modules folder that are not listed in package.json
-- **`npm cache clean --force`**: Completely empties the local cache folder where npm stores downloaded packages.
+- **`npm prune`**: Delete physically installed files in node_modules that are missing from package.json
+- **`npm cache clean --force`**: Completely empty the local cache folder where npm stores downloaded packages.
