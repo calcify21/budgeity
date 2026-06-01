@@ -146,7 +146,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                 <button
                   onClick={() => {
                     setIsOpen(false);
-                    navigate("/household-settings");
+                    navigate("/households");
                   }}
                   className="flex items-center gap-3.5 p-3 rounded-2xl hover:bg-white dark:hover:bg-zinc-800/80 hover:shadow-sm dark:hover:shadow-none transition-all group w-full text-left"
                 >

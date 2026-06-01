@@ -4,16 +4,19 @@ import { useData } from "../context/DataContext";
 import { X, Upload, Check, AlertCircle, Download } from "lucide-react";
 import { cn, generateId, parseExcelDate } from "../utils";
 import CustomSelect from "./CustomSelect";
+import { useTranslation } from "react-i18next";
 import { Transaction, Wallet, Category } from "../types";
 
 interface Props {
-  onClose: () => void;
+  onClose?: () => void;
   targetWalletId: string; // can be 'all'
+  isInline?: boolean; // If true, rendering embedded in a page box instead of modal overlay
 }
 
-const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
-  const { importData, categories, wallets, formatAmount, addCategory } =
+const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = false }) => {
+  const { importData, categories, wallets, formatAmount } =
     useData();
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [rawData, setRawData] = useState<any[][]>([]);
@@ -30,12 +33,34 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
   const [previewData, setPreviewData] = useState<any[]>([]);
   const [walletsToCreate, setWalletsToCreate] = useState<string[]>([]);
   const [categoriesToCreate, setCategoriesToCreate] = useState<string[]>([]);
+  const [fileName, setFileName] = useState("");
+
+  const resetWizard = () => {
+    setStep(1);
+    setRawData([]);
+    setHeaders([]);
+    setMapping({
+      date: "",
+      amount: "",
+      description: "",
+      type: "",
+      category: "",
+      subCategory: "",
+      wallet: "",
+    });
+    setPreviewData([]);
+    setWalletsToCreate([]);
+    setCategoriesToCreate([]);
+    setFileName("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   // Step 1: File Upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (evt) => {
       const bstr = evt.target?.result;
@@ -52,7 +77,6 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
 
         // Smart Mapping Logic
         const newMapping = { ...mapping };
-        const lowerHeaders = detectedHeaders.map((h) => h.toLowerCase());
 
         const findMatch = (keywords: string[]) => {
           return (
@@ -120,7 +144,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
     const subCatIdx = headers.indexOf(mapping.subCategory);
     const walletIdx = headers.indexOf(mapping.wallet);
 
-    let defaultWallet = wallets[0]?.id;
+    let defaultWallet = wallets[0]?.id || "";
     if (targetWalletId !== "all") defaultWallet = targetWalletId;
 
     const newWalletNames = new Set<string>();
@@ -167,7 +191,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
         }
 
         // Category Matching Logic
-        let finalCategoryId = categories[0].id;
+        let finalCategoryId = categories[0]?.id || "uncategorized";
         let finalSubCategoryId: string | undefined = undefined;
 
         // Helper to match category
@@ -290,14 +314,18 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
               type = "transfer" as any;
           } else {
             // Standard Single Wallet
-            const existing = wallets.find(
-              (w) => w.name.toLowerCase() === walletNameFromRow.toLowerCase(),
-            );
-            if (existing) {
-              finalWalletId = existing.id;
-            } else if (targetWalletId === "all") {
-              newWalletNames.add(walletNameFromRow);
-              finalWalletId = `NEW:${walletNameFromRow}`;
+            if (targetWalletId !== "all") {
+              finalWalletId = targetWalletId;
+            } else {
+              const existing = wallets.find(
+                (w) => w.name.toLowerCase() === walletNameFromRow.toLowerCase(),
+              );
+              if (existing) {
+                finalWalletId = existing.id;
+              } else if (targetWalletId === "all") {
+                newWalletNames.add(walletNameFromRow);
+                finalWalletId = `NEW:${walletNameFromRow}`;
+              }
             }
           }
         }
@@ -470,7 +498,8 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
 
     // 4. Update Global State
     importData(newWalletsList, finalTransactions, newCatsList);
-    onClose();
+    if (onClose) onClose();
+    else resetWizard();
   };
 
   // Convert headers to SelectOptions
@@ -478,6 +507,241 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
     { value: "", label: "Select Column..." },
     ...headers.map((h) => ({ value: h, label: h })),
   ];
+
+  const handleDownloadTemplate = () => {
+    const templateHeaders = [
+      "Date",
+      "Amount",
+      "Description",
+      "Category",
+      "Subcategory",
+      "Type (income/expense)",
+      "Wallet",
+    ];
+    const examples = [
+      ["2024-02-15", "50.00", "Grocery Shopping", "Food", "Groceries", "expense", "Cash"],
+      ["2024-02-16", "1200.00", "Salary", "Salary", "", "income", "Bank"],
+      ["2024-02-17", "15.50", "Coffee with friends", "Entertainment", "Dining Out", "expense", "Cash"],
+    ];
+
+    const csvRows = [templateHeaders.join(",")];
+    examples.forEach((row) => csvRows.push(row.join(",")));
+
+    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "budgeity_import_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const mainWizardContent = (
+    <div className={cn("flex flex-col h-full justify-between gap-6", isInline ? "" : "p-2")}>
+      {/* Wizard Header (Only show if modal or has steps) */}
+      <div className={cn("flex justify-between items-center", isInline ? "pb-0" : "mb-6 pb-4 border-b border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-black/50 -mx-6 -mt-6 p-6 rounded-t-2xl")}>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 bg-brand-500/10 text-brand-600 dark:text-brand-400 rounded-2xl flex items-center justify-center">
+            <Upload size={24} />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+              {targetWalletId !== "all" && wallets.find((w) => w.id === targetWalletId)
+                ? (t as any)("wallets.importIntoWallet", { name: wallets.find((w) => w.id === targetWalletId)?.name })
+                : (t as any)("wallets.importTransactions")}
+            </h2>
+            {fileName && <p className="text-[11px] font-bold text-brand-500 mt-0.5">Active file: {fileName}</p>}
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          {step > 1 && (
+            <button
+              onClick={resetWizard}
+              className="text-xs font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-zinc-800 rounded-full"
+            >
+              <X size={12} />
+              <span>Start Over</span>
+            </button>
+          )}
+
+          {!isInline && onClose && (
+            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+              <X size={20} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Steps Indicator */}
+      <div className="flex items-center justify-start text-xs pt-1">
+        <div className={cn("flex items-center gap-1.5", step >= 1 ? "text-brand-600 font-bold" : "text-slate-400")}>
+          <div className="w-5 h-5 rounded-full border flex items-center justify-center border-current text-[10px]">1</div>
+          Upload
+        </div>
+        <div className="w-6 h-0.5 bg-slate-200 dark:bg-zinc-800 mx-1.5" />
+        <div className={cn("flex items-center gap-1.5", step >= 2 ? "text-brand-600 font-bold" : "text-slate-400")}>
+          <div className="w-5 h-5 rounded-full border flex items-center justify-center border-current text-[10px]">2</div>
+          Map
+        </div>
+        <div className="w-6 h-0.5 bg-slate-200 dark:bg-zinc-800 mx-1.5" />
+        <div className={cn("flex items-center gap-1.5", step >= 3 ? "text-brand-600 font-bold" : "text-slate-400")}>
+          <div className="w-5 h-5 rounded-full border flex items-center justify-center border-current text-[10px]">3</div>
+          Confirm
+        </div>
+      </div>
+
+      {/* Step View Switcher */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-1">
+        {step === 1 && (
+          <div className="space-y-6">
+            <div
+              className="text-center py-10 border-2 border-dashed border-slate-200 dark:border-zinc-800 rounded-2xl hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={36} className="mx-auto text-slate-400 mb-3" />
+              <p className="font-semibold text-sm">Click to upload CSV or Excel</p>
+              <p className="text-[11px] text-slate-400 mt-1">Supports .csv, .xlsx, .xls</p>
+              <input
+                type="file"
+                ref={fileInputRef}
+                hidden
+                accept=".csv, .xlsx, .xls"
+                onChange={handleFileUpload}
+              />
+            </div>
+
+            <div className="flex justify-center">
+              <button
+                onClick={handleDownloadTemplate}
+                className="text-xs text-brand-600 font-medium hover:underline flex items-center gap-1.5"
+              >
+                <Download size={14} /> Download CSV Template
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-4">
+            <p className="text-[11px] text-slate-400">
+              Select matching column headers. Date, Amount, and Wallet fields are required.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: "Date *", key: "date" },
+                { label: "Amount *", key: "amount" },
+                { label: "Description", key: "description" },
+                { label: "Category", key: "category" },
+                { label: "Subcategory", key: "subCategory" },
+                { label: "Type (Inc/Exp)", key: "type" },
+                { label: "Wallet Name *", key: "wallet" },
+              ].map((field) => (
+                <div key={field.key} className="text-xs">
+                  <CustomSelect
+                    label={field.label}
+                    value={mapping[field.key as keyof typeof mapping]}
+                    onChange={(val) => handleMappingChange(field.key as keyof typeof mapping, val)}
+                    options={headerOptions}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={resetWizard}
+                className="flex-1 py-3 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all active:scale-95"
+              >
+                Start Over
+              </button>
+              <button
+                onClick={processImport}
+                disabled={!mapping.date || !mapping.amount || !mapping.wallet}
+                className="flex-[2] py-3 bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold hover:bg-brand-700 active:scale-95 transition-all shadow-md"
+              >
+                Preview Import
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-4">
+            <h4 className="font-semibold text-xs text-slate-800 dark:text-zinc-300">
+              Import Preview ({previewData.length} records found)
+            </h4>
+
+            {walletsToCreate.length > 0 && (
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[11px] rounded-xl border border-emerald-100 dark:border-emerald-950/40">
+                <strong>{walletsToCreate.length} new wallets</strong> will be created: {walletsToCreate.join(", ")}
+              </div>
+            )}
+
+            {categoriesToCreate.length > 0 && (
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 text-[11px] rounded-xl border border-blue-100 dark:border-blue-950/40">
+                <strong>{categoriesToCreate.length} new categories</strong> will be created:{" "}
+                {categoriesToCreate.map((c) => c.replace("|", " > ")).join(", ")}
+              </div>
+            )}
+
+            <div className="max-h-48 overflow-y-auto border border-slate-100 dark:border-zinc-800 rounded-xl text-xs">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50 dark:bg-zinc-800 sticky top-0 font-bold text-slate-500">
+                  <tr>
+                    <th className="p-2">Date</th>
+                    <th className="p-2">Note</th>
+                    <th className="p-2">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewData.slice(0, 10).map((row, i) => {
+                    return (
+                      <tr key={i} className="border-t border-slate-50 dark:border-zinc-800">
+                        <td className="p-2 whitespace-nowrap">{new Date(row.date).toLocaleDateString()}</td>
+                        <td className="p-2 truncate max-w-[120px]">{row.note || "-"}</td>
+                        <td className={cn("p-2 font-semibold", row.type === "income" ? "text-emerald-600" : "text-rose-600")}>
+                          {formatAmount(row.amount)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {previewData.length > 10 && (
+                <p className="text-[10px] text-slate-400 text-center py-2 border-t border-slate-50 dark:border-zinc-800">
+                  Showing first 10 of {previewData.length} records.
+                </p>
+              )}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={resetWizard}
+                className="flex-1 py-3 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmImport}
+                className="flex-[2] py-3 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 flex items-center justify-center gap-1.5 shadow-md shadow-brand-500/25 active:scale-95 transition-all"
+              >
+                <Check size={16} />{" "}
+                {targetWalletId !== "all" && wallets.find((w) => w.id === targetWalletId)
+                  ? (t as any)("wallets.importIntoWallet", { name: wallets.find((w) => w.id === targetWalletId)?.name })
+                  : (t as any)("wallets.confirmImport")}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // Render inline card or overlay modal wrapper
+  if (isInline) {
+    return mainWizardContent;
+  }
 
   return (
     <div className="fixed inset-0 z-[55] overflow-y-auto">
@@ -488,275 +752,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId }) => {
         />
 
         <div className="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-2xl relative z-10 p-6 shadow-2xl flex flex-col max-h-[90vh]">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold">Import Transactions</h2>
-            <button onClick={onClose}>
-              <X size={20} />
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-1">
-            {/* Steps Indicator */}
-            <div className="flex items-center justify-center mb-8 text-sm">
-              <div
-                className={cn(
-                  "flex items-center gap-2",
-                  step >= 1 ? "text-brand-600 font-bold" : "text-slate-400",
-                )}
-              >
-                <div className="w-6 h-6 rounded-full border-2 flex items-center justify-center border-current">
-                  1
-                </div>{" "}
-                Upload
-              </div>
-              <div className="w-10 h-0.5 bg-slate-200 mx-2" />
-              <div
-                className={cn(
-                  "flex items-center gap-2",
-                  step >= 2 ? "text-brand-600 font-bold" : "text-slate-400",
-                )}
-              >
-                <div className="w-6 h-6 rounded-full border-2 flex items-center justify-center border-current">
-                  2
-                </div>{" "}
-                Map
-              </div>
-              <div className="w-10 h-0.5 bg-slate-200 mx-2" />
-              <div
-                className={cn(
-                  "flex items-center gap-2",
-                  step >= 3 ? "text-brand-600 font-bold" : "text-slate-400",
-                )}
-              >
-                <div className="w-6 h-6 rounded-full border-2 flex items-center justify-center border-current">
-                  3
-                </div>{" "}
-                Confirm
-              </div>
-            </div>
-
-            {step === 1 && (
-              <div className="space-y-6">
-                <div
-                  className="text-center py-12 border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-2xl hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload size={48} className="mx-auto text-slate-400 mb-4" />
-                  <p className="font-medium text-lg">
-                    Click to upload CSV or Excel
-                  </p>
-                  <p className="text-sm text-slate-500 mt-2">
-                    Supports .csv, .xlsx, .xls
-                  </p>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    hidden
-                    accept=".csv, .xlsx, .xls"
-                    onChange={handleFileUpload}
-                  />
-                </div>
-
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      const headers = [
-                        "Date",
-                        "Amount",
-                        "Description",
-                        "Category",
-                        "Subcategory",
-                        "Type (income/expense)",
-                        "Wallet",
-                      ];
-                      const examples = [
-                        [
-                          "2024-02-15",
-                          "50.00",
-                          "Grocery Shopping",
-                          "Food",
-                          "Groceries",
-                          "expense",
-                          "Cash",
-                        ],
-                        [
-                          "2024-02-16",
-                          "1200.00",
-                          "Salary",
-                          "Salary",
-                          "",
-                          "income",
-                          "Bank",
-                        ],
-                        [
-                          "2024-02-17",
-                          "15.50",
-                          "Coffee with friends",
-                          "Entertainment",
-                          "Dining Out",
-                          "expense",
-                          "Cash",
-                        ],
-                      ];
-
-                      const csvRows = [headers.join(",")];
-                      examples.forEach((row) => csvRows.push(row.join(",")));
-
-                      const csvContent =
-                        "data:text/csv;charset=utf-8," + csvRows.join("\n");
-                      const encodedUri = encodeURI(csvContent);
-                      const link = document.createElement("a");
-                      link.setAttribute("href", encodedUri);
-                      link.setAttribute(
-                        "download",
-                        "budgeity_import_template.csv",
-                      );
-                      document.body.appendChild(link);
-                      link.click();
-                      document.body.removeChild(link);
-                    }}
-                    className="text-sm text-brand-600 font-medium hover:underline flex items-center gap-2"
-                  >
-                    <Download size={16} /> Download Import Template
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {step === 2 && (
-              <div className="space-y-6">
-                <p className="text-sm text-slate-500">
-                  Map the columns. We try to auto-detect categories!
-                </p>
-                <div className="grid grid-cols-2 gap-4">
-                  {[
-                    { label: "Date", key: "date", req: true },
-                    { label: "Amount", key: "amount", req: true },
-                    { label: "Description", key: "description", req: false },
-                    { label: "Category", key: "category", req: false },
-                    { label: "Subcategory", key: "subCategory", req: false },
-                    { label: "Type (Inc/Exp)", key: "type", req: false },
-                    {
-                      label: "Wallet Name",
-                      key: "wallet",
-                      req: targetWalletId === "all",
-                    },
-                  ].map((field) => (
-                    <div key={field.key}>
-                      <CustomSelect
-                        label={`${field.label} ${field.req ? "*" : ""}`}
-                        value={mapping[field.key as keyof typeof mapping]}
-                        onChange={(val) =>
-                          handleMappingChange(
-                            field.key as keyof typeof mapping,
-                            val,
-                          )
-                        }
-                        options={headerOptions}
-                      />
-                    </div>
-                  ))}
-                </div>
-                {targetWalletId === "all" && (
-                  <div className="bg-brand-50 dark:bg-brand-900/20 p-4 rounded-xl flex gap-3 text-brand-800 dark:text-brand-200 text-sm">
-                    <AlertCircle size={20} className="shrink-0" />
-                    <span>
-                      If a wallet name in the file doesn't exist, we will create
-                      it automatically!
-                    </span>
-                  </div>
-                )}
-                <button
-                  onClick={processImport}
-                  disabled={
-                    !mapping.date ||
-                    !mapping.amount ||
-                    (targetWalletId === "all" && !mapping.wallet)
-                  }
-                  className="w-full py-3 bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold hover:bg-brand-700"
-                >
-                  Preview Import
-                </button>
-              </div>
-            )}
-
-            {step === 3 && (
-              <div className="space-y-4">
-                <h3 className="font-semibold">
-                  Preview ({previewData.length} items)
-                </h3>
-
-                {walletsToCreate.length > 0 && (
-                  <div className="p-3 bg-emerald-50 text-emerald-700 text-sm rounded-xl border border-emerald-200">
-                    <strong>{walletsToCreate.length} new wallets</strong> will
-                    be created: {walletsToCreate.join(", ")}
-                  </div>
-                )}
-
-                {categoriesToCreate.length > 0 && (
-                  <div className="p-3 bg-blue-50 text-blue-700 text-sm rounded-xl border border-blue-200">
-                    <strong>{categoriesToCreate.length} new categories</strong>{" "}
-                    will be created:{" "}
-                    {categoriesToCreate
-                      .map((c) => c.replace("|", " > "))
-                      .join(", ")}
-                  </div>
-                )}
-
-                <div className="max-h-60 overflow-y-auto border border-slate-200 dark:border-zinc-800 rounded-xl">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-100 dark:bg-zinc-800 text-slate-500 sticky top-0">
-                      <tr>
-                        <th className="p-2">Date</th>
-                        <th className="p-2">Note</th>
-                        <th className="p-2">Cat.</th>
-                        <th className="p-2">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {previewData.map((row, i) => {
-                        const catName =
-                          categories.find((c) => c.id === row.categoryId)
-                            ?.name || "Uncat.";
-                        return (
-                          <tr
-                            key={i}
-                            className="border-t border-slate-100 dark:border-zinc-800"
-                          >
-                            <td className="p-2 whitespace-nowrap">
-                              {new Date(row.date).toLocaleDateString()}
-                            </td>
-                            <td className="p-2 truncate max-w-[100px]">
-                              {row.note}
-                            </td>
-                            <td className="p-2 truncate max-w-[80px]">
-                              {catName}
-                            </td>
-                            <td
-                              className={cn(
-                                "p-2 font-medium",
-                                row.type === "income"
-                                  ? "text-emerald-600"
-                                  : "text-rose-600",
-                              )}
-                            >
-                              {formatAmount(row.amount)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <button
-                  onClick={confirmImport}
-                  className="w-full py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 flex items-center justify-center gap-2"
-                >
-                  <Check size={20} /> Confirm Import
-                </button>
-              </div>
-            )}
-          </div>
+          {mainWizardContent}
         </div>
       </div>
     </div>

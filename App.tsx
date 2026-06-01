@@ -22,12 +22,13 @@ const Analytics = React.lazy(() => import("./pages/Analytics"));
 const Budgets = React.lazy(() => import("./pages/Budgets"));
 const Goals = React.lazy(() => import("./pages/Goals"));
 const Subscriptions = React.lazy(() => import("./pages/Subscriptions"));
-const Export = React.lazy(() => import("./pages/Export"));
+const Export = React.lazy(() => import("./pages/ImportExport"));
 const Reports = React.lazy(() => import("./pages/Reports"));
 const ShoppingList = React.lazy(() => import("./pages/ShoppingList"));
 const Settings = React.lazy(() => import("./pages/Settings"));
 const AccountInfo = React.lazy(() => import("./pages/AccountInfo"));
 const HouseholdSettings = React.lazy(() => import("./pages/HouseholdSettings"));
+const Households = React.lazy(() => import("./pages/Households"));
 const AdminFeedback = React.lazy(() => import("./pages/AdminFeedback"));
 const AdminReferrals = React.lazy(() => import("./pages/AdminReferrals"));
 
@@ -273,6 +274,10 @@ const AppContent: React.FC = () => {
               <Route
                 path="/household-settings"
                 element={<HouseholdSettings />}
+              />
+              <Route
+                path="/households"
+                element={<Households />}
               />
 
               <Route path="/admin/feedback" element={<AdminFeedback />} />

@@ -167,6 +167,8 @@ type TranslationKeys =
   | "wallets.transactionHistory"
   | "wallets.noTransactionsYet"
   | "wallets.importTransactions"
+  | "wallets.importIntoWallet"
+  | "wallets.confirmImport"
   | "budgets.description"
   | "budgets.createBudget"
   | "budgets.exceededBudget"
@@ -1064,6 +1066,8 @@ declare module "i18next" {
           transactionHistory: string;
           noTransactionsYet: string;
           importTransactions: string;
+          importIntoWallet: string;
+          confirmImport: string;
         };
         budgets: {
           description: string;

@@ -306,7 +306,8 @@ const NavMoreSheet: React.FC<NavMoreSheetProps> = ({
         title: t("common.management", "Management"),
         items: [
           { to: "/categories", icon: Tags, label: t("common.categories") },
-          { to: "/export", icon: Download, label: t("common.export") },
+          { to: "/export", icon: Download, label: "Import & Export" },
+          { to: "/households", icon: Users, label: "Households" },
           ...(activeWorkspace.type === "household"
             ? [{ to: "/household-settings", icon: Home, label: "Household Settings" }]
             : []),

@@ -216,7 +216,7 @@ export const WalletDetailsModal: React.FC<WalletDetailsModalProps> = ({
                 onClick={() => handleImportExisting(selectedWallet.id)}
                 className="w-full py-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-white rounded-2xl font-bold hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2 text-sm"
               >
-                <Upload size={18} /> {t("wallets.importTransactions")}
+                <Upload size={18} /> {t("wallets.importIntoWallet", { name: selectedWallet.name, defaultValue: `Import into "${selectedWallet.name}" Wallet` })}
               </button>
 
               <div className="flex gap-3">

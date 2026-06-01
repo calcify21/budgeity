@@ -170,7 +170,7 @@ const Wallets: React.FC = () => {
       animate="show"
       className="space-y-6"
     >
-      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {isHouseholdMode
@@ -182,15 +182,6 @@ const Wallets: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
-          <button
-            onClick={() => {
-              setTargetWalletForImport("all");
-              setIsImportOpen(true);
-            }}
-            className="px-4 py-2 bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 font-bold rounded-2xl hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
-          >
-            {t("wallets.importAll")}
-          </button>
           <button
             onClick={openCreate}
             className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-2xl font-semibold shadow-lg shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all tour-add-wallet"

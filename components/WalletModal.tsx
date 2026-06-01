@@ -315,7 +315,7 @@ const WalletModal: React.FC<Props> = ({
               className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-bold text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-brand-500/20 tour-wallet-save"
             >
               {mode === "import"
-                ? t("walletModal.createAndImport")
+                ? (t as any)("wallets.importIntoWallet", { name: name.trim() || t("wallets.newWallet") })
                 : walletToEdit
                   ? t("walletModal.saveChanges")
                   : t("walletModal.createWallet")}

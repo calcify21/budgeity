@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect from "./CustomSelect";
 import CustomDatePicker from "./CustomDatePicker";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import CustomCheckbox from "./CustomCheckbox";
 
 const MotionDiv = motion.div as any;
 
@@ -303,18 +304,16 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   </div>
 
                   <div className="bg-slate-100 dark:bg-zinc-800 p-4 rounded-xl flex items-start gap-4">
-                    <div className="pt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={autoAdd}
-                        onChange={(e) => setAutoAdd(e.target.checked)}
-                        className="w-5 h-5 rounded text-brand-500 focus:ring-brand-500 dark:bg-zinc-900 border-slate-300 dark:border-zinc-700"
-                        id="autoPay"
-                      />
-                    </div>
+                    <CustomCheckbox
+                      id="autoPay"
+                      checked={autoAdd}
+                      onChange={setAutoAdd}
+                      className="mt-0.5"
+                    />
                     <div>
                       <label
                         htmlFor="autoPay"
+                        onClick={() => setAutoAdd(!autoAdd)}
                         className="text-sm font-bold text-slate-800 dark:text-white cursor-pointer block"
                       >
                         {t("subscriptions.autoPay")}

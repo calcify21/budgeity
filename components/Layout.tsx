@@ -217,6 +217,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       setSearchParams(newParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const actionParam = searchParams.get("action");
+    if (actionParam === "create-household") {
+      setIsHouseholdModalOpen(true);
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("action");
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [sidebarCollapsedPref, setIsSidebarCollapsed] = useState(() => {
     const saved = localStorage.getItem("budgeity_sidebar_collapsed");
     return saved === "true";
@@ -443,9 +453,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {
             to: "/export",
             icon: Download,
-            label: t("common.export"),
+            label: "Import & Export",
 
             className: "tour-nav-export",
+          },
+          {
+            to: "/households",
+            icon: Users,
+            label: "Households",
+
+            className: "tour-nav-households",
           },
           ...(activeWorkspace.type === "household"
             ? [
@@ -847,7 +864,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <main className="flex-1 flex flex-col h-full relative overflow-hidden z-10">
         {/* Header (Desktop & Mobile) */}
         <header className="h-16 border-b border-slate-200 dark:border-white/5 flex items-center justify-between px-4 lg:px-8 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
-          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Tooltip content="Menu" side="right">
               <button
                 onClick={() => setIsMobileNavSheetOpen(true)}
@@ -872,7 +889,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {/* Workspace Switcher */}
-          <div className="relative" ref={workspaceContainerRef}>
+          <div className="absolute left-1/2 -translate-x-1/2 z-10" ref={workspaceContainerRef}>
             <button
               onClick={() => setIsWorkspaceSwitcherOpen((prev) => !prev)}
               className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-xl transition-colors tour-nav-workspace"
@@ -950,56 +967,77 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                       <p className="px-4 pt-2 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                         Households
                       </p>
-                      {households.map((h) => (
-                        <button
-                          key={h.id}
-                          onClick={() => {
-                            switchWorkspace({
-                              type: "household",
-                              id: h.id,
-                              name: h.name,
-                            });
-                            setIsWorkspaceSwitcherOpen(false);
-                          }}
-                          className={cn(
-                            "w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors",
-                            activeWorkspace.type === "household" &&
-                              activeWorkspace.id === h.id
-                              ? "bg-brand-50 dark:bg-brand-500/10"
-                              : "hover:bg-slate-50 dark:hover:bg-white/5",
-                          )}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/5 flex items-center justify-center text-lg">
-                            {(() => {
-                              const IconComp = h.icon ? ICON_MAP[h.icon] : null;
-                              return IconComp ? (
-                                <IconComp
-                                  size={18}
-                                  className="text-slate-600 dark:text-slate-300"
-                                />
-                              ) : (
-                                h.icon || "🏠"
-                              );
-                            })()}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold truncate">
-                              {h.name}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {
-                                h.members.filter((m) => m.status === "active")
-                                  .length
-                              }{" "}
-                              members
-                            </p>
-                          </div>
-                          {activeWorkspace.type === "household" &&
-                            activeWorkspace.id === h.id && (
-                              <div className="w-2 h-2 rounded-full bg-brand-500" />
+                      {households.map((h) => {
+                        const isActive = activeWorkspace.type === "household" && activeWorkspace.id === h.id;
+                        return (
+                          <div
+                            key={h.id}
+                            className={cn(
+                              "w-full flex items-center justify-between px-4 py-1.5 text-left transition-colors group/row",
+                              isActive
+                                ? "bg-brand-50 dark:bg-brand-500/10"
+                                : "hover:bg-slate-50 dark:hover:bg-white/5",
                             )}
-                        </button>
-                      ))}
+                          >
+                            <button
+                              onClick={() => {
+                                switchWorkspace({
+                                  type: "household",
+                                  id: h.id,
+                                  name: h.name,
+                                });
+                                setIsWorkspaceSwitcherOpen(false);
+                              }}
+                              className="flex-1 flex items-center gap-3 text-left min-w-0"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/5 flex items-center justify-center text-lg shrink-0">
+                                {(() => {
+                                  const IconComp = h.icon ? ICON_MAP[h.icon] : null;
+                                  return IconComp ? (
+                                    <IconComp
+                                      size={18}
+                                      className="text-slate-600 dark:text-slate-300"
+                                    />
+                                  ) : (
+                                    h.icon || "🏠"
+                                  );
+                                })()}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-bold truncate">
+                                  {h.name}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {
+                                    h.members.filter((m) => m.status === "active")
+                                      .length
+                                  }{" "}
+                                  members
+                                </p>
+                              </div>
+                              {isActive && (
+                                <div className="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0 mr-2" />
+                              )}
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                switchWorkspace({
+                                  type: "household",
+                                  id: h.id,
+                                  name: h.name,
+                                });
+                                setIsWorkspaceSwitcherOpen(false);
+                                navigate("/household-settings");
+                              }}
+                              className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-all active:scale-90"
+                              title="Household Settings"
+                            >
+                              <Settings size={16} />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -1049,6 +1087,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     <button
                       onClick={() => {
                         setIsWorkspaceSwitcherOpen(false);
+                        navigate("/households");
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
+                    >
+                      <Users size={16} />
+                      <span className="text-sm font-semibold">
+                        View All Households
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsWorkspaceSwitcherOpen(false);
                         setIsHouseholdModalOpen(true);
                       }}
                       className="w-full flex items-center gap-3 px-4 py-3 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-500/5 transition-colors"
@@ -1059,31 +1109,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                       </span>
                     </button>
                   </div>
-
-                  {/* Household Settings */}
-                  {activeWorkspace.type === "household" && (
-                    <div className="border-t border-slate-100 dark:border-white/5">
-                      <button
-                        onClick={() => {
-                          setIsWorkspaceSwitcherOpen(false);
-                          navigate("/household-settings");
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
-                      >
-                        <Settings size={16} />
-                        <span className="text-sm font-semibold">
-                          Household Settings
-                        </span>
-                      </button>
-                    </div>
-                  )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-1 sm:gap-2 md:gap-4 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-4 shrink-0">
             <SystemStatus />
 
             {/* Lock App Button */}

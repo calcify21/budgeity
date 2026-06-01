@@ -190,7 +190,7 @@ const ShoppingList: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("common.shopping_list")}

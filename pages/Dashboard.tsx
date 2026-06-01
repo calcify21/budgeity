@@ -312,7 +312,7 @@ const Dashboard: React.FC = () => {
   return (
     <div className="space-y-6 pb-32 max-w-7xl mx-auto pl-4 pr-4 lg:pl-0 lg:pr-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("dashboard.title")}
@@ -415,7 +415,7 @@ const Dashboard: React.FC = () => {
           onClick={() => navigate("/household-settings")}
         >
           <div className="absolute top-0 right-0 w-[400px] h-full bg-brand-500/10 blur-[90px] -translate-y-1/4 translate-x-1/4 pointer-events-none group-hover:bg-brand-500/20 transition-all duration-700" />
-
+ 
           <div className="flex items-center gap-5 relative z-10 w-full md:w-auto">
             <div className="w-14 h-14 rounded-3xl bg-brand-500 text-white flex items-center justify-center shadow-2xl shadow-brand-500/40 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-500">
               <Home size={28} />
@@ -454,7 +454,7 @@ const Dashboard: React.FC = () => {
               </div>
             </div>
           </div>
-
+ 
           <div className="flex items-center gap-3 px-5 py-3 bg-white/60 dark:bg-black/40 backdrop-blur-md border border-slate-200 dark:border-white/10 rounded-2xl text-sm font-bold text-slate-700 dark:text-zinc-200 shadow-sm group-hover:border-brand-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-all group-hover:shadow-lg w-full md:w-auto justify-center">
             <Settings size={18} className="text-brand-500 group-hover:rotate-90 transition-transform duration-700" />
             Manage Household

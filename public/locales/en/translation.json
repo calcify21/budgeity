@@ -159,14 +159,15 @@
   "wallets": {
     "description": "Manage your cash flow, credit cards, bank accounts, and active balances.",
     "myWallets": "My Wallets",
-    "importAll": "Import All",
     "newWallet": "New",
     "createNewWallet": "Create New Wallet",
     "archivedWallets": "Archived Wallets",
     "analytics": "Analytics",
     "transactionHistory": "Transaction History",
     "noTransactionsYet": "No transactions yet.",
-    "importTransactions": "Import Transactions"
+    "importTransactions": "Import Transactions",
+    "importIntoWallet": "Import into \"{{name}}\" Wallet",
+    "confirmImport": "Confirm Import"
   },
   "budgets": {
     "description": "Set monthly or weekly category limits to save money and curb spending.",
@@ -419,7 +420,6 @@
     "initialLabel": "Initial",
     "colorLabel": "Color",
     "iconLabel": "Icon",
-    "createAndImport": "Create & Import Data",
     "saveChanges": "Save Changes",
     "createWallet": "Create Wallet",
     "errNoName": "Please enter a wallet name.",
@@ -921,9 +921,42 @@
     "zero": "Zero",
     "nan": "Not a Number",
     "infinity": "Infinity",
-    "ones": ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"],
-    "teens": ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"],
-    "tens": ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"],
+    "ones": [
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine"
+    ],
+    "teens": [
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    ],
+    "tens": [
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Forty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    ],
     "scales": {
       "hundred": "Hundred",
       "thousand": "Thousand",

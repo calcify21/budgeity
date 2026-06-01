@@ -15,11 +15,13 @@ import {
   ShoppingCart,
   Tags,
   Download,
+  FileBarChart2,
   Settings,
   UserCircle,
   Sparkles,
   Shield,
   Users,
+  Home,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -65,6 +67,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
   const allItems: Record<string, { icon: LucideIcon; label: string }> = {
     "/dashboard": { icon: LayoutDashboard, label: t("common.dashboard") },
     "/analytics": { icon: BarChart3, label: t("common.analytics") },
+    "/reports": { icon: FileBarChart2, label: t("common.reports") },
     "/transactions": { icon: ArrowRightLeft, label: t("common.transactions") },
     "/subscriptions": { icon: Repeat, label: t("common.subscriptions") },
     "/wallets": { icon: Wallet, label: t("common.wallets") },
@@ -72,7 +75,9 @@ const BottomNav: React.FC<BottomNavProps> = ({
     "/budgets": { icon: PiggyBank, label: t("common.budgets") },
     "/shopping-list": { icon: ShoppingCart, label: t("common.shopping_list") },
     "/categories": { icon: Tags, label: t("common.categories") },
-    "/export": { icon: Download, label: t("common.export") },
+    "/export": { icon: Download, label: "Import & Export" },
+    "/household-settings": { icon: Home, label: "Household Settings" },
+    "/households": { icon: Users, label: "Households" },
     "/settings": { icon: Settings, label: t("common.settings") },
     "/account-info": { icon: UserCircle, label: t("common.account_info") },
     "/admin/feedback": { icon: Shield, label: t("common.user_feedback") },

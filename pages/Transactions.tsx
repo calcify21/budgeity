@@ -345,8 +345,8 @@ const Transactions: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row items-center justify-between text-center lg:text-left gap-4 py-4 mb-2">
+    <div className="space-y-6 pb-32 max-w-7xl mx-auto pl-4 pr-4 lg:pl-0 lg:pr-8">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between text-left gap-4 py-4 mb-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("common.transactions")}
@@ -355,7 +355,7 @@ const Transactions: React.FC = () => {
             {t("transactions.description", "Track and filter your cash flows, income, expenses, and transfers.")}
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-3 w-full max-w-3xl lg:max-w-none lg:mx-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-start lg:justify-end gap-3 w-full max-w-3xl lg:max-w-none lg:mx-0">
           <div className="relative group flex-1 w-full max-w-md">
             <Search
               size={18}
@@ -370,7 +370,7 @@ const Transactions: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center justify-center gap-3 shrink-0 w-full sm:w-auto">
+          <div className="flex items-center justify-start gap-3 shrink-0 w-full sm:w-auto">
             <button
               onClick={() => setShowFilters(true)}
               className={cn(

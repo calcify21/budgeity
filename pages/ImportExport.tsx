@@ -6,11 +6,12 @@ import { Download, FileSpreadsheet, FileText, Table } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
-import { formatCurrency, formatDate } from "../utils";
+import { formatDate } from "../utils";
 import CustomSelect from "../components/CustomSelect";
 import LOGO_BASE64 from "../utils/logoBase64";
+import ImportWizard from "../components/ImportWizard";
 
-const Export: React.FC = () => {
+const ImportExport: React.FC = () => {
   const { t } = useTranslation();
   const { transactions, wallets, categories, currency } = useData();
 
@@ -23,9 +24,7 @@ const Export: React.FC = () => {
   const getFilteredData = () => {
     return transactions
       .filter((t) => {
-        // Type
         if (typeFilter !== "all" && t.type !== typeFilter) return false;
-        // Wallet
         if (walletFilter !== "all") {
           if (t.type === "transfer") {
             if (
@@ -38,7 +37,6 @@ const Export: React.FC = () => {
             if (wId !== walletFilter) return false;
           }
         }
-        // Date
         if (dateFrom && new Date(t.date) < new Date(dateFrom)) return false;
         if (dateTo) {
           const d = new Date(dateTo);
@@ -109,11 +107,9 @@ const Export: React.FC = () => {
       ];
     });
 
-    // Add Branding Header
-    doc.setFillColor(34, 197, 94); // Brand Green
+    doc.setFillColor(34, 197, 94);
     doc.rect(0, 0, 210, 20, "F");
 
-    // Add Logo
     try {
       doc.addImage(LOGO_BASE64, "PNG", 14, 4, 12, 12);
     } catch (e) {
@@ -166,7 +162,7 @@ const Export: React.FC = () => {
         1: { cellWidth: 20 },
         2: { cellWidth: 25 },
         3: { cellWidth: 25 },
-        5: { cellWidth: "auto" }, // Note
+        5: { cellWidth: "auto" },
         6: { cellWidth: 30, halign: "right" },
       },
     });
@@ -190,19 +186,18 @@ const Export: React.FC = () => {
     });
     const ws = XLSX.utils.json_to_sheet(rows);
 
-    // Auto-size columns for better look
     const max_width = rows.reduce(
       (w, r) => Math.max(w, r.Note?.length || 0),
       10,
     );
     ws["!cols"] = [
-      { wch: 15 }, // Date
-      { wch: 10 }, // Type
-      { wch: 20 }, // Category
-      { wch: 20 }, // Subcategory
-      { wch: 20 }, // Wallet
-      { wch: max_width }, // Note
-      { wch: 15 }, // Amount
+      { wch: 15 },
+      { wch: 10 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: max_width },
+      { wch: 15 },
     ];
 
     const wb = XLSX.utils.book_new();
@@ -237,109 +232,127 @@ const Export: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-32 max-w-7xl mx-auto pl-4 pr-4 lg:pl-0 lg:pr-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-4 py-4 mb-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {t("export.title")}
+            {t("export.title", "Import & Export")}
           </h2>
           <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
-            {t("export.description", "Download your transactions in PDF, Excel, or CSV formats with custom filters.")}
+            {t("export.description", "Easily import new ledger data or export existing cash logs in standard formats.")}
           </p>
         </div>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        
+        {/* Card 1: Emebedded Inline Import Wizard Box */}
+        <div className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm flex flex-col justify-between gap-6 min-h-[430px]">
+          <ImportWizard
+            targetWalletId="all"
+            isInline={true}
+          />
+        </div>
 
+        {/* Card 2: Export Tool Box */}
+        <div className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6 h-full min-h-[430px] flex flex-col justify-between">
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <h3 className="font-bold text-xl text-slate-950 dark:text-white">
+                {t("export.reportConfiguration", "Export Transactions")}
+              </h3>
+              <p className="text-xs text-slate-400">
+                Select date ranges, transaction types, or wallets to build your export package.
+              </p>
+            </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">
-        <h3 className="font-semibold text-lg tour-export-config">
-          {t("export.reportConfiguration")}
-        </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <CustomDatePicker
+                  value={dateFrom}
+                  onChange={setDateFrom}
+                  label={t("export.dateFrom")}
+                  className="bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-700"
+                />
+              </div>
+              <div>
+                <CustomDatePicker
+                  value={dateTo}
+                  onChange={setDateTo}
+                  label={t("export.dateTo")}
+                  className="bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-700"
+                />
+              </div>
+              <div>
+                <CustomSelect
+                  label={t("common.wallet")}
+                  value={walletFilter}
+                  onChange={setWalletFilter}
+                  options={[
+                    { value: "all", label: "All Wallets" },
+                    ...wallets.map((w) => ({ value: w.id, label: w.name })),
+                  ]}
+                />
+              </div>
+              <div>
+                <CustomSelect
+                  label={t("export.transactionType")}
+                  value={typeFilter}
+                  onChange={setTypeFilter}
+                  options={[
+                    { value: "all", label: "All Types" },
+                    { value: "income", label: "Income" },
+                    { value: "expense", label: "Expense" },
+                    { value: "transfer", label: "Transfer" },
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <CustomDatePicker
-              value={dateFrom}
-              onChange={setDateFrom}
-              label={t("export.dateFrom")}
-              className="bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-700"
-            />
-          </div>
-          <div>
-            <CustomDatePicker
-              value={dateTo}
-              onChange={setDateTo}
-              label={t("export.dateTo")}
-              className="bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-700"
-            />
-          </div>
-          <div>
-            <CustomSelect
-              label={t("common.wallet")}
-              value={walletFilter}
-              onChange={setWalletFilter}
-              options={[
-                { value: "all", label: "All Wallets" },
-                ...wallets.map((w) => ({ value: w.id, label: w.name })),
-              ]}
-            />
-          </div>
-          <div>
-            <CustomSelect
-              label={t("export.transactionType")}
-              value={typeFilter}
-              onChange={setTypeFilter}
-              options={[
-                { value: "all", label: "All Types" },
-                { value: "income", label: "Income" },
-                { value: "expense", label: "Expense" },
-                { value: "transfer", label: "Transfer" },
-              ]}
-            />
+          <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 mt-6">
+            <h4 className="font-bold text-sm text-slate-400 uppercase tracking-wider mb-4">
+              {t("export.exportFormat", "Export Format")}
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                onClick={exportPDF}
+                className="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-zinc-800/50 rounded-2xl hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/20 dark:hover:text-rose-400 transition-colors border border-transparent hover:border-rose-200 group"
+              >
+                <FileText
+                  size={24}
+                  className="mb-2 text-slate-400 group-hover:text-inherit"
+                />
+                <span className="font-bold text-xs">{t("export.pdfDocument", "PDF")}</span>
+              </button>
+              <button
+                onClick={exportExcel}
+                className="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-zinc-800/50 rounded-2xl hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/20 dark:hover:text-emerald-400 transition-colors border border-transparent hover:border-emerald-200 group"
+              >
+                <FileSpreadsheet
+                  size={24}
+                  className="mb-2 text-slate-400 group-hover:text-inherit"
+                />
+                <span className="font-bold text-xs">{t("export.excelXlsx", "Excel")}</span>
+              </button>
+              <button
+                onClick={exportCSV}
+                className="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-zinc-800/50 rounded-2xl hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400 transition-colors border border-transparent hover:border-blue-200 group"
+              >
+                <Table
+                  size={24}
+                  className="mb-2 text-slate-400 group-hover:text-inherit"
+                />
+                <span className="font-bold text-xs">{t("export.csvFile", "CSV")}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800">
-          <h3 className="font-semibold text-lg mb-4">
-            {t("export.exportFormat")}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tour-export-actions">
-            <button
-              onClick={exportPDF}
-              className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-zinc-800 rounded-xl hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400 transition-colors border border-transparent hover:border-red-200 group"
-            >
-              <FileText
-                size={32}
-                className="mb-2 text-slate-400 group-hover:text-inherit"
-              />
-              <span className="font-bold">{t("export.pdfDocument")}</span>
-            </button>
-            <button
-              onClick={exportExcel}
-              className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-zinc-800 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/20 dark:hover:text-emerald-400 transition-colors border border-transparent hover:border-emerald-200 group"
-            >
-              <FileSpreadsheet
-                size={32}
-                className="mb-2 text-slate-400 group-hover:text-inherit"
-              />
-              <span className="font-bold">{t("export.excelXlsx")}</span>
-            </button>
-            <button
-              onClick={exportCSV}
-              className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-zinc-800 rounded-xl hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400 transition-colors border border-transparent hover:border-blue-200 group"
-            >
-              <Table
-                size={32}
-                className="mb-2 text-slate-400 group-hover:text-inherit"
-              />
-              <span className="font-bold">{t("export.csvFile")}</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
 };
 
-export default Export;
+export default ImportExport;

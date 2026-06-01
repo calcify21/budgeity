@@ -159,14 +159,15 @@
   "wallets": {
     "description": "Gérer vos espèces, cartes de crédit, comptes bancaires et soldes actifs.",
     "myWallets": "Mes Portefeuilles",
-    "importAll": "Tout Importer",
     "newWallet": "Nouveau",
     "createNewWallet": "Créer un Nouveau Portefeuille",
     "archivedWallets": "Portefeuilles Archivés",
     "analytics": "Analyses",
     "transactionHistory": "Historique",
     "noTransactionsYet": "Aucune transaction pour le moment.",
-    "importTransactions": "Importer des Transactions"
+    "importTransactions": "Importer des Transactions",
+    "importIntoWallet": "Importer dans le Portefeuille \"{{name}}\"",
+    "confirmImport": "Confirmer l'Importation"
   },
   "budgets": {
     "description": "Définissez des limites de dépenses mensuelles ou hebdomadaires pour économiser et limiter vos dépenses.",
@@ -419,7 +420,6 @@
     "initialLabel": "Initial",
     "colorLabel": "Couleur",
     "iconLabel": "Icône",
-    "createAndImport": "Créer et Importer",
     "saveChanges": "Enregistrer",
     "createWallet": "Créer le Portefeuille",
     "errNoName": "Veuillez entrer un nom.",
@@ -923,9 +923,42 @@
     "zero": "Zéro",
     "nan": "Non Valide",
     "infinity": "Infini",
-    "ones": ["", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf"],
-    "teens": ["Dix", "Onze", "Douze", "Treize", "Quatorze", "Quinze", "Seize", "Dix-sept", "Dix-huit", "Dix-neuf"],
-    "tens": ["", "", "Vingt", "Trente", "Quarante", "Cinquante", "Soixante", "Soixante", "Quatre-vingts", "Quatre-vingt"],
+    "ones": [
+      "",
+      "Un",
+      "Deux",
+      "Trois",
+      "Quatre",
+      "Cinq",
+      "Six",
+      "Sept",
+      "Huit",
+      "Neuf"
+    ],
+    "teens": [
+      "Dix",
+      "Onze",
+      "Douze",
+      "Treize",
+      "Quatorze",
+      "Quinze",
+      "Seize",
+      "Dix-sept",
+      "Dix-huit",
+      "Dix-neuf"
+    ],
+    "tens": [
+      "",
+      "",
+      "Vingt",
+      "Trente",
+      "Quarante",
+      "Cinquante",
+      "Soixante",
+      "Soixante",
+      "Quatre-vingts",
+      "Quatre-vingt"
+    ],
     "scales": {
       "hundred": "Cent",
       "thousand": "Mille",
