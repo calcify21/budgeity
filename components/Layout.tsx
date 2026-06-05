@@ -511,7 +511,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             className:
               location.pathname === "/admin/feedback"
                 ? "shadow-none"
-                : "text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/30 font-bold",
+                : "text-sky-600 dark:text-sky-400 font-bold",
           },
           {
             to: "/admin/referrals",
@@ -521,7 +521,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             className:
               location.pathname === "/admin/referrals"
                 ? "shadow-none"
-                : "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30 font-bold",
+                : "text-purple-600 dark:text-purple-400 font-bold",
           },
         ],
       });
@@ -889,7 +889,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {/* Workspace Switcher */}
-          <div className="absolute left-1/2 -translate-x-1/2 z-10" ref={workspaceContainerRef}>
+          <div className="relative lg:absolute lg:left-1/2 lg:-translate-x-1/2 z-10" ref={workspaceContainerRef}>
             <button
               onClick={() => setIsWorkspaceSwitcherOpen((prev) => !prev)}
               className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-xl transition-colors tour-nav-workspace"
@@ -1125,7 +1125,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 className="tour-nav-lock flex items-center gap-2 px-3 py-1.5 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 rounded-lg transition-all text-[11px] font-black uppercase tracking-wider border border-amber-200/50 dark:border-amber-500/20 shadow-sm"
               >
                 <LockKeyhole size={16} strokeWidth={2.5} />
-                <span className="hidden sm:inline">{t("appLock.lockNow")}</span>
+                <span className="hidden sm:inline whitespace-nowrap">{t("appLock.lockNow")}</span>
               </button>
             )}
 

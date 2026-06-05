@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   AppState,
   Budget,
@@ -48,7 +54,12 @@ export interface OnboardingWizardPayload {
   theme: "light" | "dark";
   hideAmounts: boolean;
   primaryGoal: PrimaryGoal;
-  wallets: Array<{ name: string; type: WalletType; balance: number; color: string }>;
+  wallets: Array<{
+    name: string;
+    type: WalletType;
+    balance: number;
+    color: string;
+  }>;
   onboardingMeta: OnboardingMeta;
   language?: string;
   accentTheme?: string;
@@ -128,7 +139,11 @@ interface DataContextType extends AppState {
     rule: Partial<RecurringTransaction> & { id: string },
   ) => void;
   deleteRecurringTransaction: (id: string, deleteGenerated?: boolean) => void;
-  confirmManualSubscriptionPayment: (sub: RecurringTransaction, note: string, nextDate: string) => void;
+  confirmManualSubscriptionPayment: (
+    sub: RecurringTransaction,
+    note: string,
+    nextDate: string,
+  ) => void;
   syncEngineResults: (
     newTransactions: Transaction[],
     updatedRules: RecurringTransaction[],
@@ -220,7 +235,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     const handleOnline = () => {
       setSystemStatus((prev) => {
         if (prev === "offline") {
-          toastSuccess("Back online. Synced data.");
+          toastSuccess("Back online. Syncing data...");
         }
         return "online";
       });
@@ -270,7 +285,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
               } else if (navigator.onLine && !isRetryingRef.current) {
                 setSystemStatus((prev) => {
                   if (prev === "offline") {
-                    toastSuccess("Back online. Synced data.");
+                    toastSuccess("Back online. Syncing data...");
                   }
                   return "online";
                 });
@@ -373,9 +388,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Handle Accent Theme
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", state.accentTheme || "emerald");
+    document.documentElement.setAttribute(
+      "data-theme",
+      state.accentTheme || "emerald",
+    );
   }, [state.accentTheme]);
-  
+
   // Handle Language
   useEffect(() => {
     if (state.language && i18n.language !== state.language) {
@@ -397,7 +415,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
             : doc(db, "households", activeWorkspace.id, "data", "finance");
 
         const cleanState = JSON.parse(JSON.stringify(newState));
-        
+
         // Construct _meta based on workspace type
         const metaBase = {
           lastUpdated: new Date().toISOString(),
@@ -406,22 +424,27 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
           workspaceType: activeWorkspace.type,
         };
 
-        const finalMeta = activeWorkspace.type === "personal" 
-          ? {
-              ...metaBase,
-              email: user.email,
-              displayName: user.displayName,
-              photoURL: user.photoURL,
-              uid: user.uid,
-              // Note: avatarBase64 is managed by useAvatar.ts, 
-              // but we can preserve it here if it already exists in the doc
-            }
-          : metaBase; // Stricter meta for households (no personal info leaks)
+        const finalMeta =
+          activeWorkspace.type === "personal"
+            ? {
+                ...metaBase,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                uid: user.uid,
+                // Note: avatarBase64 is managed by useAvatar.ts,
+                // but we can preserve it here if it already exists in the doc
+              }
+            : metaBase; // Stricter meta for households (no personal info leaks)
 
-        await setDoc(docRef, {
-          ...cleanState,
-          _meta: finalMeta,
-        }, { merge: true });
+        await setDoc(
+          docRef,
+          {
+            ...cleanState,
+            _meta: finalMeta,
+          },
+          { merge: true },
+        );
       } catch (e: any) {
         console.error("Cloud sync failed", e);
       }
@@ -470,7 +493,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       },
       wallets: newWallets,
       defaultWalletId: newWallets[0]?.id || null,
-      dashboardWidgets: customDashboardWidgets
+      dashboardWidgets: customDashboardWidgets,
     };
     await syncState(newState);
     setIsOnboarding(false);
@@ -669,30 +692,70 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // 1. Revert Old Transaction
       if (oldTx.type === "income") {
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, oldTx.toWalletId, -oldTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          oldTx.toWalletId,
+          -oldTx.amount,
+        ));
       } else if (oldTx.type === "expense") {
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, oldTx.fromWalletId, oldTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          oldTx.fromWalletId,
+          oldTx.amount,
+        ));
       } else if (oldTx.type === "transfer") {
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, oldTx.fromWalletId, oldTx.amount));
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, oldTx.toWalletId, -oldTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          oldTx.fromWalletId,
+          oldTx.amount,
+        ));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          oldTx.toWalletId,
+          -oldTx.amount,
+        ));
       }
 
       // 2. Apply New Transaction
       if (updatedTx.type === "income") {
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, updatedTx.toWalletId, updatedTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          updatedTx.toWalletId,
+          updatedTx.amount,
+        ));
       } else if (updatedTx.type === "expense") {
         const w = w1.find((wa) => wa.id === updatedTx.fromWalletId);
         if (w && w.type === "cash" && w.balance - updatedTx.amount < 0) {
           throw new Error(`Insufficient funds in Cash wallet '${w.name}'.`);
         }
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, updatedTx.fromWalletId, -updatedTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          updatedTx.fromWalletId,
+          -updatedTx.amount,
+        ));
       } else if (updatedTx.type === "transfer") {
         const w = w1.find((wa) => wa.id === updatedTx.fromWalletId);
         if (w && w.type === "cash" && w.balance - updatedTx.amount < 0) {
           throw new Error(`Insufficient funds in Cash wallet '${w.name}'.`);
         }
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, updatedTx.fromWalletId, -updatedTx.amount));
-        ({ wallets: w1, goals: g1 } = adjustEntityBalance(w1, g1, updatedTx.toWalletId, updatedTx.amount));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          updatedTx.fromWalletId,
+          -updatedTx.amount,
+        ));
+        ({ wallets: w1, goals: g1 } = adjustEntityBalance(
+          w1,
+          g1,
+          updatedTx.toWalletId,
+          updatedTx.amount,
+        ));
       }
     });
 
@@ -959,10 +1022,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       w.id === id ? { ...w, archived: archive } : w,
     );
     syncState({ ...state, wallets: updatedWallets });
-    logInHousehold("wallet_archive", { 
-      id, 
-      archive, 
-      name: state.wallets.find(w => w.id === id)?.name 
+    logInHousehold("wallet_archive", {
+      id,
+      archive,
+      name: state.wallets.find((w) => w.id === id)?.name,
     });
   };
 
@@ -1339,7 +1402,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       lastModifiedBy: user?.email || "User",
     };
     syncState({ ...state, budgets: [...state.budgets, newBudget] });
-    logInHousehold("budget_create", { name: budget.name, amount: budget.amount });
+    logInHousehold("budget_create", {
+      name: budget.name,
+      amount: budget.amount,
+    });
   };
   const updateBudget = (budget: Budget) => {
     const oldBudget = state.budgets.find((b) => b.id === budget.id);
@@ -1394,7 +1460,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       ...state,
       goals: [...state.goals, newGoal],
     });
-    logInHousehold("goal_create", { name: goalInput.name, targetAmount: goalInput.targetAmount });
+    logInHousehold("goal_create", {
+      name: goalInput.name,
+      targetAmount: goalInput.targetAmount,
+    });
   };
 
   const updateGoal = (goal: Goal) => {
@@ -1420,7 +1489,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       ...state,
       goals: updatedGoals,
     });
-    logInHousehold("goal_edit", { name: goal.name, targetAmount: goal.targetAmount });
+    logInHousehold("goal_edit", {
+      name: goal.name,
+      targetAmount: goal.targetAmount,
+    });
   };
 
   const deleteGoal = (
@@ -1592,9 +1664,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
             ? mergedRule.walletId
             : oldTx.fromWalletId,
         toWalletId:
-          mergedRule.type === "income"
-            ? mergedRule.walletId
-            : oldTx.toWalletId,
+          mergedRule.type === "income" ? mergedRule.walletId : oldTx.toWalletId,
         lastModifiedBy: user?.email || "User",
       };
 
@@ -1607,8 +1677,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       ...state,
       wallets: nextWallets,
       goals: nextGoals,
-      transactions: state.transactions.map((t) =>
-        updatedTransactions.get(t.id) || t,
+      transactions: state.transactions.map(
+        (t) => updatedTransactions.get(t.id) || t,
       ),
       recurringTransactions: state.recurringTransactions.map((r) =>
         r.id === rule.id ? mergedRule : r,
@@ -1616,7 +1686,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
-  const confirmManualSubscriptionPayment = (sub: RecurringTransaction, note: string, nextDate: string) => {
+  const confirmManualSubscriptionPayment = (
+    sub: RecurringTransaction,
+    note: string,
+    nextDate: string,
+  ) => {
     const newTx: Transaction = {
       id: Date.now().toString(),
       type: sub.type as TransactionType,
@@ -1672,10 +1746,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       goals: g1,
       recurringTransactions: updatedRules,
     });
-    logInHousehold("transaction_add", { 
-      amount: newTx.amount, 
+    logInHousehold("transaction_add", {
+      amount: newTx.amount,
       type: newTx.type,
-      note: "Manual Subscription Payment"
+      note: "Manual Subscription Payment",
     });
   };
 
@@ -1805,7 +1879,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     // to keep it consistent with other settings.
     syncState({ ...state, theme: newTheme });
   };
-  const setAccentTheme = (theme: string) => syncState({ ...state, accentTheme: theme });
+  const setAccentTheme = (theme: string) =>
+    syncState({ ...state, accentTheme: theme });
   const toggleHideAmounts = () =>
     syncState({ ...state, hideAmounts: !state.hideAmounts });
   const setDefaultWallet = (id: string) =>
@@ -1816,7 +1891,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
   const resetData = () => syncState(INITIAL_STATE);
 
   const formatAmount = (amount: number) => {
-    let locale = state.language === "hi" ? "hi-IN-u-nu-deva" : state.language === "fr" ? "fr-FR" : "en-US";
+    let locale =
+      state.language === "hi"
+        ? "hi-IN-u-nu-deva"
+        : state.language === "fr"
+          ? "fr-FR"
+          : "en-US";
     const indianCurrencies = ["INR", "PKR", "BDT", "NPR", "LKR"];
     const sys = state.numberSystem || "AUTO";
     if (
@@ -1941,8 +2021,3 @@ export const useData = () => {
   if (!context) throw new Error("useData must be used within DataProvider");
   return context;
 };
-
-
-
-
-

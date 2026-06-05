@@ -11,7 +11,7 @@ import {
 
 export type { ReferralOption };
 
-export const APP_VERSION = "3.0.0";
+export const APP_VERSION = "3.1.0";
 
 export const COLORS = [
   "#ef4444", // Red
@@ -523,35 +523,125 @@ export const SPENDING_NATURE_MAP: Record<string, SpendingNature> = {
 
 // ── Default Analytics Widgets ────────────────────────────────────────
 export const ANALYTICS_SECTION_DEFAULTS: AnalyticsSection[] = [
-  { id: "Financial Health",  name: "Financial Health",  order: 1 },
+  { id: "Financial Health", name: "Financial Health", order: 1 },
   { id: "Spending Behavior", name: "Spending Behavior", order: 2 },
-  { id: "Budget Control",    name: "Budget Control",    order: 3 },
-  { id: "Financial Growth",  name: "Financial Growth",  order: 4 },
-  { id: "Smart Insights",    name: "Smart Insights",    order: 5 },
+  { id: "Budget Control", name: "Budget Control", order: 3 },
+  { id: "Financial Growth", name: "Financial Growth", order: 4 },
+  { id: "Smart Insights", name: "Smart Insights", order: 5 },
 ];
 
 export const ANALYTICS_WIDGET_DEFAULTS: AnalyticsWidgetConfig[] = [
-  { id: "financialHealthScore", enabled: true,  order: 1,  section: "Financial Health"  },
-  { id: "summaryCards",         enabled: true,  order: 2,  section: "Financial Health"  },
-  { id: "categoryDistribution", enabled: true,  order: 3,  section: "Spending Behavior" },
-  { id: "expensesOverTime",     enabled: true,  order: 4,  section: "Spending Behavior" },
-  { id: "incomeVsExpense",      enabled: true,  order: 5,  section: "Spending Behavior" },
-  { id: "spendingHeatmap",      enabled: true,  order: 6,  section: "Spending Behavior" },
-  { id: "mustNeedWant",         enabled: true,  order: 7,  section: "Spending Behavior" },
-  { id: "spendingByDay",        enabled: true,  order: 8,  section: "Spending Behavior" },
-  { id: "budgetCompliance",     enabled: true,  order: 9,  section: "Budget Control"    },
-  { id: "dailyAverageSpend",    enabled: true,  order: 10, section: "Budget Control"    },
-  { id: "subcategoryBreakdown", enabled: true,  order: 11, section: "Spending Behavior" },
-  { id: "netWorthTrend",        enabled: true,  order: 12, section: "Financial Growth"  },
-  { id: "savingsGoalsProgress", enabled: true,  order: 13, section: "Financial Growth"  },
-  { id: "walletDistribution",   enabled: true,  order: 14, section: "Financial Growth"  },
-  { id: "categoryTrend",        enabled: true,  order: 15, section: "Financial Growth"  },
-  { id: "largestExpense",       enabled: true,  order: 16, section: "Spending Behavior" },
-  { id: "transactionFrequency", enabled: true,  order: 17, section: "Spending Behavior" },
-  { id: "smallPurchaseLeak",    enabled: true,  order: 18, section: "Budget Control"    },
-  { id: "subscriptionOverview", enabled: true,  order: 19, section: "Budget Control"    },
-  { id: "spendingPersonality",  enabled: true,  order: 20, section: "Smart Insights"    },
-  { id: "smartInsights",        enabled: true,  order: 21, section: "Smart Insights"    },
+  {
+    id: "financialHealthScore",
+    enabled: true,
+    order: 1,
+    section: "Financial Health",
+  },
+  { id: "summaryCards", enabled: true, order: 2, section: "Financial Health" },
+  {
+    id: "categoryDistribution",
+    enabled: true,
+    order: 3,
+    section: "Spending Behavior",
+  },
+  {
+    id: "expensesOverTime",
+    enabled: true,
+    order: 4,
+    section: "Spending Behavior",
+  },
+  {
+    id: "incomeVsExpense",
+    enabled: true,
+    order: 5,
+    section: "Spending Behavior",
+  },
+  {
+    id: "spendingHeatmap",
+    enabled: true,
+    order: 6,
+    section: "Spending Behavior",
+  },
+  { id: "mustNeedWant", enabled: true, order: 7, section: "Spending Behavior" },
+  {
+    id: "spendingByDay",
+    enabled: true,
+    order: 8,
+    section: "Spending Behavior",
+  },
+  {
+    id: "budgetCompliance",
+    enabled: true,
+    order: 9,
+    section: "Budget Control",
+  },
+  {
+    id: "dailyAverageSpend",
+    enabled: true,
+    order: 10,
+    section: "Budget Control",
+  },
+  {
+    id: "subcategoryBreakdown",
+    enabled: true,
+    order: 11,
+    section: "Spending Behavior",
+  },
+  {
+    id: "netWorthTrend",
+    enabled: true,
+    order: 12,
+    section: "Financial Growth",
+  },
+  {
+    id: "savingsGoalsProgress",
+    enabled: true,
+    order: 13,
+    section: "Financial Growth",
+  },
+  {
+    id: "walletDistribution",
+    enabled: true,
+    order: 14,
+    section: "Financial Growth",
+  },
+  {
+    id: "categoryTrend",
+    enabled: true,
+    order: 15,
+    section: "Financial Growth",
+  },
+  {
+    id: "largestExpense",
+    enabled: true,
+    order: 16,
+    section: "Spending Behavior",
+  },
+  {
+    id: "transactionFrequency",
+    enabled: true,
+    order: 17,
+    section: "Spending Behavior",
+  },
+  {
+    id: "smallPurchaseLeak",
+    enabled: true,
+    order: 18,
+    section: "Budget Control",
+  },
+  {
+    id: "subscriptionOverview",
+    enabled: true,
+    order: 19,
+    section: "Budget Control",
+  },
+  {
+    id: "spendingPersonality",
+    enabled: true,
+    order: 20,
+    section: "Smart Insights",
+  },
+  { id: "smartInsights", enabled: true, order: 21, section: "Smart Insights" },
 ];
 
 // ── Global Onboarding Referral Options ────────────────────────────────
@@ -563,7 +653,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-blue-600 bg-blue-50 dark:bg-blue-950/30",
     chartColor: "bg-blue-500",
     chartBg: "bg-blue-50 dark:bg-blue-950/20",
-    chartText: "text-blue-700 dark:text-blue-400"
+    chartText: "text-blue-700 dark:text-blue-400",
   },
   {
     id: "friend_family",
@@ -572,7 +662,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30",
     chartColor: "bg-emerald-500",
     chartBg: "bg-emerald-50 dark:bg-emerald-950/20",
-    chartText: "text-emerald-700 dark:text-emerald-400"
+    chartText: "text-emerald-700 dark:text-emerald-400",
   },
   {
     id: "social_media",
@@ -581,7 +671,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-purple-600 bg-purple-50 dark:bg-purple-950/30",
     chartColor: "bg-purple-500",
     chartBg: "bg-purple-50 dark:bg-purple-950/20",
-    chartText: "text-purple-700 dark:text-purple-400"
+    chartText: "text-purple-700 dark:text-purple-400",
   },
   {
     id: "youtube",
@@ -590,7 +680,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-rose-600 bg-rose-50 dark:bg-rose-950/30",
     chartColor: "bg-rose-500",
     chartBg: "bg-rose-50 dark:bg-rose-950/20",
-    chartText: "text-rose-700 dark:text-rose-400"
+    chartText: "text-rose-700 dark:text-rose-400",
   },
   {
     id: "online_community",
@@ -599,7 +689,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/30",
     chartColor: "bg-indigo-500",
     chartBg: "bg-indigo-50 dark:bg-indigo-950/20",
-    chartText: "text-indigo-700 dark:text-indigo-400"
+    chartText: "text-indigo-700 dark:text-indigo-400",
   },
   {
     id: "blog_review",
@@ -608,7 +698,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-amber-600 bg-amber-50 dark:bg-amber-950/30",
     chartColor: "bg-amber-500",
     chartBg: "bg-amber-50 dark:bg-amber-950/20",
-    chartText: "text-amber-700 dark:text-amber-400"
+    chartText: "text-amber-700 dark:text-amber-400",
   },
   {
     id: "educational",
@@ -617,7 +707,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-cyan-600 bg-cyan-50 dark:bg-cyan-950/30",
     chartColor: "bg-cyan-500",
     chartBg: "bg-cyan-50 dark:bg-cyan-950/20",
-    chartText: "text-cyan-700 dark:text-cyan-400"
+    chartText: "text-cyan-700 dark:text-cyan-400",
   },
   {
     id: "work_productivity",
@@ -626,7 +716,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-teal-600 bg-teal-50 dark:bg-teal-950/30",
     chartColor: "bg-teal-500",
     chartBg: "bg-teal-50 dark:bg-teal-950/20",
-    chartText: "text-teal-700 dark:text-teal-400"
+    chartText: "text-teal-700 dark:text-teal-400",
   },
   {
     id: "app_directory",
@@ -635,7 +725,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-sky-600 bg-sky-50 dark:bg-sky-950/30",
     chartColor: "bg-sky-500",
     chartBg: "bg-sky-50 dark:bg-sky-950/20",
-    chartText: "text-sky-700 dark:text-sky-400"
+    chartText: "text-sky-700 dark:text-sky-400",
   },
   {
     id: "ai_assistant",
@@ -644,7 +734,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-violet-600 bg-violet-50 dark:bg-violet-950/30",
     chartColor: "bg-violet-500",
     chartBg: "bg-violet-50 dark:bg-violet-950/20",
-    chartText: "text-violet-700 dark:text-violet-400"
+    chartText: "text-violet-700 dark:text-violet-400",
   },
   {
     id: "household_invite",
@@ -653,7 +743,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-pink-600 bg-pink-50 dark:bg-pink-950/30",
     chartColor: "bg-pink-500",
     chartBg: "bg-pink-50 dark:bg-pink-950/20",
-    chartText: "text-pink-700 dark:text-pink-400"
+    chartText: "text-pink-700 dark:text-pink-400",
   },
   {
     id: "shared_budgeity",
@@ -662,7 +752,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-lime-600 bg-lime-50 dark:bg-lime-950/30",
     chartColor: "bg-lime-500",
     chartBg: "bg-lime-50 dark:bg-lime-950/20",
-    chartText: "text-lime-700 dark:text-lime-400"
+    chartText: "text-lime-700 dark:text-lime-400",
   },
   {
     id: "just_exploring",
@@ -671,7 +761,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-950/30",
     chartColor: "bg-fuchsia-500",
     chartBg: "bg-fuchsia-50 dark:bg-fuchsia-950/20",
-    chartText: "text-fuchsia-700 dark:text-fuchsia-400"
+    chartText: "text-fuchsia-700 dark:text-fuchsia-400",
   },
   {
     id: "other",
@@ -680,8 +770,8 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     colorClass: "text-slate-600 bg-slate-100 dark:bg-zinc-800/40",
     chartColor: "bg-slate-500",
     chartBg: "bg-slate-100 dark:bg-zinc-800",
-    chartText: "text-slate-700 dark:text-zinc-400"
-  }
+    chartText: "text-slate-700 dark:text-zinc-400",
+  },
 ];
 
 export const DASHBOARD_WIDGET_DEFAULTS: DashboardWidgetConfig[] = [
@@ -706,8 +796,8 @@ export const WhatsAppIcon = ({ size = 24 }: { size?: number }) =>
     "svg",
     { width: size, height: size, viewBox: "0 0 24 24", fill: "currentColor" },
     React.createElement("path", {
-      d: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.937 3.659 1.432 5.631 1.432h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
-    })
+      d: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.937 3.659 1.432 5.631 1.432h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z",
+    }),
   );
 
 export const TelegramIcon = ({ size = 24 }: { size?: number }) =>
@@ -717,8 +807,8 @@ export const TelegramIcon = ({ size = 24 }: { size?: number }) =>
     React.createElement("path", {
       stroke: "currentColor",
       strokeWidth: "12",
-      d: "M23.073 88.132s65.458-26.782 88.16-36.212c8.702-3.772 38.215-15.843 38.215-15.843s13.621-5.28 12.486 7.544c-.379 5.281-3.406 23.764-6.433 43.756-4.54 28.291-9.459 59.221-9.459 59.221s-.756 8.676-7.188 10.185c-6.433 1.509-17.027-5.281-18.919-6.79-1.513-1.132-28.377-18.106-38.214-26.404-2.649-2.263-5.676-6.79.378-12.071 13.621-12.447 29.891-27.913 39.728-37.72 4.54-4.527 9.081-15.089-9.837-2.264-26.864 18.483-53.35 35.835-53.35 35.835s-6.053 3.772-17.404.377c-11.351-3.395-24.594-7.921-24.594-7.921s-9.08-5.659 6.433-11.693Z"
-    })
+      d: "M23.073 88.132s65.458-26.782 88.16-36.212c8.702-3.772 38.215-15.843 38.215-15.843s13.621-5.28 12.486 7.544c-.379 5.281-3.406 23.764-6.433 43.756-4.54 28.291-9.459 59.221-9.459 59.221s-.756 8.676-7.188 10.185c-6.433 1.509-17.027-5.281-18.919-6.79-1.513-1.132-28.377-18.106-38.214-26.404-2.649-2.263-5.676-6.79.378-12.071 13.621-12.447 29.891-27.913 39.728-37.72 4.54-4.527 9.081-15.089-9.837-2.264-26.864 18.483-53.35 35.835-53.35 35.835s-6.053 3.772-17.404.377c-11.351-3.395-24.594-7.921-24.594-7.921s-9.08-5.659 6.433-11.693Z",
+    }),
   );
 
 export const XIcon = ({ size = 20 }: { size?: number }) =>
@@ -726,8 +816,8 @@ export const XIcon = ({ size = 20 }: { size?: number }) =>
     "svg",
     { width: size, height: size, viewBox: "0 0 24 24", fill: "currentColor" },
     React.createElement("path", {
-      d: "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.49h2.039L6.486 3.24H4.298l13.311 17.403z"
-    })
+      d: "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.49h2.039L6.486 3.24H4.298l13.311 17.403z",
+    }),
   );
 
 export const GoogleIcon = (props: any) => {
@@ -737,20 +827,20 @@ export const GoogleIcon = (props: any) => {
     { viewBox: "0 0 24 24", width: size, height: size, ...props },
     React.createElement("path", {
       d: "M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z",
-      fill: "#4285F4"
+      fill: "#4285F4",
     }),
     React.createElement("path", {
       d: "M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z",
-      fill: "#34A853"
+      fill: "#34A853",
     }),
     React.createElement("path", {
       d: "M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z",
-      fill: "#FBBC05"
+      fill: "#FBBC05",
     }),
     React.createElement("path", {
       d: "M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z",
-      fill: "#EA4335"
-    })
+      fill: "#EA4335",
+    }),
   );
 };
 
@@ -758,10 +848,16 @@ export const GithubIcon = (props: any) => {
   const size = props.size || 20;
   return React.createElement(
     "svg",
-    { viewBox: "0 0 24 24", width: size, height: size, fill: "currentColor", ...props },
+    {
+      viewBox: "0 0 24 24",
+      width: size,
+      height: size,
+      fill: "currentColor",
+      ...props,
+    },
     React.createElement("path", {
-      d: "M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"
-    })
+      d: "M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z",
+    }),
   );
 };
 
@@ -769,10 +865,15 @@ export const FacebookIcon = (props: any) => {
   const size = props.size || 20;
   return React.createElement(
     "svg",
-    { viewBox: "0 0 24 24", width: size, height: size, fill: "#1877F2", ...props },
+    {
+      viewBox: "0 0 24 24",
+      width: size,
+      height: size,
+      fill: "#1877F2",
+      ...props,
+    },
     React.createElement("path", {
-      d: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-    })
+      d: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z",
+    }),
   );
 };
-

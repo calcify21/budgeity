@@ -17,7 +17,15 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: [
+          'favicon.ico',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'icon-expense.png',
+          'icon-income.png',
+          'icon-shopping.png',
+          'icon-analytics.png'
+        ],
         manifest: {
           name: 'Budgeity',
           short_name: 'Budgeity',
@@ -41,6 +49,36 @@ export default defineConfig(({ mode }) => {
               purpose: 'any maskable',
             },
           ],
+          shortcuts: [
+            {
+              name: 'Add Expense',
+              short_name: 'Add Expense',
+              description: 'Log a new expense',
+              url: '/?add=expense',
+              icons: [{ src: 'icon-expense.png', sizes: '192x192', type: 'image/png' }]
+            },
+            {
+              name: 'Add Income',
+              short_name: 'Add Income',
+              description: 'Log new income',
+              url: '/?add=income',
+              icons: [{ src: 'icon-income.png', sizes: '192x192', type: 'image/png' }]
+            },
+            {
+              name: 'Add Shopping Item',
+              short_name: 'Add Item',
+              description: 'Add an item to the shopping list',
+              url: '/shopping-list?add=item',
+              icons: [{ src: 'icon-shopping.png', sizes: '192x192', type: 'image/png' }]
+            },
+            {
+              name: 'Analytics',
+              short_name: 'Analytics',
+              description: 'View financial analytics',
+              url: '/analytics',
+              icons: [{ src: 'icon-analytics.png', sizes: '192x192', type: 'image/png' }]
+            }
+          ]
         },
         workbox: {
           // Fixes the build error by raising the cache limit to 4 MB

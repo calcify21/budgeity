@@ -55,11 +55,13 @@ async function start() {
   const firebase = spawn('npx', [
     'firebase', 
     'emulators:start', 
-    '--import=./emulator-data', 
+    '--config=../firebase.json',
+    '--import=../emulator-data', 
     '--export-on-exit'
   ], {
     stdio: 'inherit',
-    shell: true
+    shell: true,
+    cwd: 'logs'
   });
 
   firebase.on('exit', (code) => {

@@ -266,18 +266,139 @@ export const formatAmountInWords = (
   if (isNaN(amount)) return i18next.t("numbers.nan");
   if (!isFinite(amount)) return i18next.t("numbers.infinity");
 
+  const isHindi = i18next.language === "hi";
+  const isFrench = i18next.language === "fr";
+
   const ones = i18next.t("numbers.ones", { returnObjects: true }) as string[];
   const teens = i18next.t("numbers.teens", { returnObjects: true }) as string[];
   const tens = i18next.t("numbers.tens", { returnObjects: true }) as string[];
   const hundredStr = i18next.t("numbers.scales.hundred");
 
+  const HINDI_UNDER_100 = [
+    "",
+    "एक",
+    "दो",
+    "तीन",
+    "चार",
+    "पाँच",
+    "छह",
+    "सात",
+    "आठ",
+    "नौ",
+    "दस",
+    "ग्यारह",
+    "बारह",
+    "तेरह",
+    "चौदह",
+    "पंद्रह",
+    "सोलह",
+    "सत्रह",
+    "अठारह",
+    "उन्नीस",
+    "बीस",
+    "इक्कीस",
+    "बाईस",
+    "तेईस",
+    "चौबीस",
+    "पच्चीस",
+    "छब्बीस",
+    "सत्ताईस",
+    "अट्ठाईस",
+    "उनतीस",
+    "तीस",
+    "इकतीस",
+    "बत्तीस",
+    "तैंतीस",
+    "चौंतीस",
+    "पैंतीस",
+    "छत्तीस",
+    "सैंतीस",
+    "अड़तीस",
+    "उनतालीस",
+    "चालीस",
+    "इकतालीस",
+    "बयालीस",
+    "तैंतालीस",
+    "चवालीस",
+    "पैंतालीस",
+    "छियालीस",
+    "सैंतालीस",
+    "अड़तालीस",
+    "उनचास",
+    "पचास",
+    "इक्यावन",
+    "बावन",
+    "तिरेपन",
+    "चौवन",
+    "पचपन",
+    "छप्पन",
+    "सत्तावन",
+    "अठ्ठावन",
+    "उनसठ",
+    "साठ",
+    "इकसठ",
+    "बासठ",
+    "तिरेसठ",
+    "चौंसठ",
+    "पैंसठ",
+    "छियासठ",
+    "सड़सठ",
+    "अड़सठ",
+    "उनहत्तर",
+    "सत्तर",
+    "इकहत्तर",
+    "बहत्तर",
+    "तिहत्तर",
+    "चौहत्तर",
+    "पचहत्तर",
+    "छिहत्तर",
+    "सतहत्तर",
+    "अठहत्तर",
+    "उन्यासी",
+    "अस्सी",
+    "इक्यासी",
+    "बयासी",
+    "तिरासी",
+    "चौरासी",
+    "पचासी",
+    "छियासी",
+    "सत्तासी",
+    "अठ्ठासी",
+    "नवासी",
+    "नब्बे",
+    "इक्यानवे",
+    "बानवे",
+    "तिरानवे",
+    "चौरानवे",
+    "पचानवे",
+    "छियानवे",
+    "सत्तानवे",
+    "अठ्ठानवे",
+    "निन्यानवे",
+  ];
+
   const convertLessThanOneThousand = (n: number): string => {
     if (n === 0 || isNaN(n) || !isFinite(n)) return "";
+    if (isHindi) {
+      if (n < 100) return HINDI_UNDER_100[n];
+      return `${HINDI_UNDER_100[Math.floor(n / 100)]} ${hundredStr} ${convertLessThanOneThousand(n % 100)}`.trim();
+    }
     if (n < 10) return ones[n];
     if (n < 20) return teens[n - 10];
     const ten = Math.floor(n / 10);
     const one = n % 10;
-    if (n < 100) return `${tens[ten]} ${ones[one]}`.trim();
+    if (n < 100) {
+      if (isFrench) {
+        if (n === 71) return "soixante et onze";
+        if (n === 81) return "quatre-vingt-un";
+        if (n === 91) return "quatre-vingt-onze";
+        if (n > 70 && n < 80) return `soixante-${teens[n - 70]}`;
+        if (n > 90 && n < 100) return `quatre-vingt-${teens[n - 90]}`;
+        if (n >= 80 && n < 90) return `quatre-vingt-${ones[n - 80]}`.trim();
+        return `${tens[ten]}${one === 1 ? " et un" : one > 0 ? "-" + ones[one] : ""}`.trim();
+      }
+      return `${tens[ten]} ${ones[one]}`.trim();
+    }
     return `${ones[Math.floor(n / 100)]} ${hundredStr} ${convertLessThanOneThousand(n % 100)}`.trim();
   };
 
@@ -336,13 +457,93 @@ export const formatAmountInWords = (
     system === "IN" ||
     (system === "AUTO" && indianCurrencies.includes(currency));
 
+  const lang = i18next.language || "en";
+  const currencyUpper = currency.toUpperCase();
+
+  // Get localized currency name dynamically using Intl.DisplayNames
+  let singular = currencyUpper;
+  let plural = currencyUpper;
+  try {
+    const dn = new Intl.DisplayNames([lang], { type: "currency" });
+    const fullName = dn.of(currencyUpper);
+    if (fullName) {
+      singular = fullName;
+      plural = fullName;
+    }
+  } catch (e) {}
+
+  // Subunit details dynamically mapped
+  const zeroDecimalCurrencies = [
+    "JPY",
+    "KRW",
+    "VND",
+    "CLP",
+    "UGX",
+    "RWF",
+    "GNF",
+    "KMF",
+    "BIF",
+    "DJF",
+    "ISK",
+    "PYG",
+  ];
+  const isZeroDecimal = zeroDecimalCurrencies.includes(currencyUpper);
+
+  let subunitSingular = "";
+  let subunitPlural = "";
+
+  if (!isZeroDecimal) {
+    if (["INR", "PKR", "BDT", "NPR", "LKR"].includes(currencyUpper)) {
+      subunitSingular = lang === "hi" ? "पैसा" : "Paisa";
+      subunitPlural = lang === "hi" ? "पैसे" : "Paise";
+    } else if (currencyUpper === "GBP") {
+      subunitSingular =
+        lang === "hi" ? "पेंस" : lang === "fr" ? "Penny" : "Penny";
+      subunitPlural =
+        lang === "hi" ? "पेंस" : lang === "fr" ? "Pence" : "Pence";
+    } else {
+      subunitSingular =
+        lang === "hi" ? "सेंट" : lang === "fr" ? "Centime" : "Cent";
+      subunitPlural =
+        lang === "hi" ? "सेंट" : lang === "fr" ? "Centimes" : "Cents";
+    }
+  }
+
+  const unit = {
+    singular,
+    plural,
+    subunitSingular,
+    subunitPlural,
+    and: lang === "hi" ? "और" : lang === "fr" ? "et" : "and",
+    point: lang === "hi" ? "दशमलव" : lang === "fr" ? "virgule" : "point",
+  };
+
   let integerPart = Math.floor(Math.abs(amount));
-  let result = useIndianSystem ? formatIndian(integerPart) : formatIntl(integerPart);
+  let decimalPart = Math.round((Math.abs(amount) - integerPart) * 100);
 
-  result = result.trim();
-  if (!result) result = i18next.t("numbers.zero");
+  let integerWords = useIndianSystem
+    ? formatIndian(integerPart)
+    : formatIntl(integerPart);
+  integerWords = integerWords.trim();
+  if (!integerWords) integerWords = i18next.t("numbers.zero");
 
-  return result;
+  let resultWords = integerWords;
+  if (unit.plural) {
+    resultWords += ` ${integerPart === 1 ? unit.singular : unit.plural}`;
+  }
+
+  if (decimalPart > 0) {
+    let decimalWords = convertLessThanOneThousand(decimalPart);
+    if (decimalWords) {
+      if (unit.plural) {
+        resultWords += ` ${unit.and} ${decimalWords} ${decimalPart === 1 ? unit.subunitSingular : unit.subunitPlural}`;
+      } else {
+        resultWords += ` ${unit.point} ${decimalWords}`;
+      }
+    }
+  }
+
+  return resultWords.trim();
 };
 
 export const generateId = () => {
