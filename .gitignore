@@ -44,7 +44,6 @@ emulator-data/
 firebase-export-*/
 
 # Agent settings
-.agents/
 skills-lock.json
 
 # Claude Code (session-specific, keep launch.json committed)
