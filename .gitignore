@@ -23,7 +23,6 @@ service-account.json
 # .env.hostinger
 
 # Editor / OS
-.vscode/
 !.vscode/extensions.json
 .idea/
 .DS_Store

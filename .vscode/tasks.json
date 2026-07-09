@@ -1,0 +1,47 @@
+{
+  // The version number specifies the schema of the task system. 
+  // Version 2.0.0 is the modern standard for VS Code.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // The user-friendly name of the task shown in the VS Code Task UI.
+      "label": "Live Server + Emulator",
+      // Specifies that the task runs in a shell (Terminal).
+      "type": "shell",
+      // The command to execute. The underlying JS script handles platform detection.
+      "command": "npm run dev:host:emu",
+      "runOptions": {
+        // 'folderOpen' means this task kicks off automatically as soon as you open the project.
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        // 'reveal': 'silent' keeps the terminal from popping up and stealing focus on start.
+        "reveal": "silent",
+        // 'dedicated' ensures this task always uses its own terminal panel.
+        "panel": "dedicated",
+        // 'echo': true prints the command being run to the terminal.
+        "echo": true,
+        // 'showReuseMessage': true shows a message when the task finishes/is restarted.
+        "showReuseMessage": true,
+        // 'focus': false prevents the cursor from jumping to this terminal automatically.
+        "focus": false,
+        // 'clear': true wipes the terminal clean before every new run.
+        "clear": true
+      },
+      "group": {
+        // Marks this as a 'build' task so it can be triggered via Ctrl+Shift+B.
+        "kind": "build",
+        // Setting this to true makes it the default action for the build group.
+        "isDefault": true
+      },
+      "icon": {
+        // Visual icon shown in the Terminal tabs list.
+        "id": "rocket",
+        // Color used for the icon.
+        "color": "terminal.ansiCyan"
+      },
+      // Problem matchers scan terminal output for errors (currently empty as we use simple shell commands).
+      "problemMatcher": []
+    }
+  ]
+}
