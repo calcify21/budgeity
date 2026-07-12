@@ -297,9 +297,21 @@ const Analytics: React.FC = () => {
   const [isEditing, setIsEditing]             = useState(false);
   const [localWidgets, setLocalWidgets]       = useState<AnalyticsWidgetConfig[]>([]);
   const [localSections, setLocalSections]     = useState<AnalyticsSection[]>([]);
-  const [timeRange, setTimeRange]             = useState<TimeRange>("this_month");
-  const [customStartDate, setCustomStartDate] = useState("");
-  const [customEndDate, setCustomEndDate]     = useState("");
+  const [timeRange, setTimeRange]             = useState<TimeRange>(() => {
+    return (localStorage.getItem("budgeity_timeRange") as TimeRange) || "this_month";
+  });
+  const [customStartDate, setCustomStartDate] = useState(() => {
+    return localStorage.getItem("budgeity_customStartDate") || "";
+  });
+  const [customEndDate, setCustomEndDate]     = useState(() => {
+    return localStorage.getItem("budgeity_customEndDate") || "";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("budgeity_timeRange", timeRange);
+    localStorage.setItem("budgeity_customStartDate", customStartDate);
+    localStorage.setItem("budgeity_customEndDate", customEndDate);
+  }, [timeRange, customStartDate, customEndDate]);
   const [walletFilter, setWalletFilter]       = useState("all");
   const [memberFilter, setMemberFilter]       = useState("all");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);

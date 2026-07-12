@@ -6,7 +6,7 @@ import { X, Calendar, AlertCircle } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect from "./CustomSelect";
-import { cn } from "../utils";
+import { cn, parseAmountWithSuffix } from "../utils";
 import WalletModal from "./WalletModal";
 import CategoryModal from "./CategoryModal";
 import { useScrollToError } from "../hooks/useScrollToError";
@@ -24,8 +24,15 @@ interface Props {
 import { COLORS } from "../constants";
 
 const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
-  const { addBudget, updateBudget, categories, wallets, currency } = useData();
+  const { addBudget, updateBudget, categories, wallets, currency, numberSystem } = useData();
   const { t } = useTranslation();
+
+  // Detect numbering system preference
+  const isIndianSystem =
+    numberSystem === "IN" ||
+    (numberSystem === "AUTO" &&
+      ["INR", "PKR", "BDT", "NPR", "LKR"].includes(currency));
+  const suffixes = isIndianSystem ? ["k", "L", "Cr"] : ["K", "M", "B"];
 
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
@@ -75,7 +82,8 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
       setError(t("budgetModal.errNoName"));
       return;
     }
-    if (!amount || parseFloat(amount) <= 0) {
+    const parsedAmount = parseAmountWithSuffix(amount);
+    if (parsedAmount <= 0) {
       setError(t("budgetModal.errInvalidAmount"));
       return;
     }
@@ -90,7 +98,7 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
 
     const budgetData = {
       name,
-      amount: parseFloat(amount),
+      amount: parsedAmount,
       categoryId,
       subCategoryId: subCategoryId || undefined,
       walletId,
@@ -187,7 +195,7 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                   Budget Name
@@ -219,8 +227,7 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
                     {currency}
                   </span>
                   <input
-                    type="number"
-                    step="0.01"
+                    type="text"
                     value={amount}
                     onChange={(e) => {
                       setAmount(e.target.value);
@@ -235,6 +242,21 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
                       "tour-budget-amount",
                     )}
                   />
+                </div>
+                <div className="flex gap-2 mt-2">
+                  {suffixes.map((suf) => (
+                    <button
+                      key={suf}
+                      type="button"
+                      onClick={() => {
+                        setAmount((prev) => prev + suf);
+                        setError("");
+                      }}
+                      className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-slate-200/50 dark:border-zinc-700/50"
+                    >
+                      +{suf}
+                    </button>
+                  ))}
                 </div>
               </div>
 

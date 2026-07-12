@@ -6,7 +6,8 @@ import CustomSelect from "./CustomSelect";
 import CustomDatePicker from "./CustomDatePicker";
 import IconPicker from "./IconPicker";
 import { COLORS } from "../constants";
-import { cn } from "../utils";
+import { cn, parseAmountWithSuffix } from "../utils";
+import { useData } from "../context/DataContext";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useScrollToError } from "../hooks/useScrollToError";
 
@@ -26,6 +27,15 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   onSubmit,
 }) => {
   const { t } = useTranslation();
+  const { numberSystem, currency } = useData();
+
+  // Detect numbering system preference
+  const isIndianSystem =
+    numberSystem === "IN" ||
+    (numberSystem === "AUTO" &&
+      ["INR", "PKR", "BDT", "NPR", "LKR"].includes(currency));
+  const suffixes = isIndianSystem ? ["k", "L", "Cr"] : ["K", "M", "B"];
+
   useEscapeKey(isOpen, onClose);
 
   // Form states
@@ -64,12 +74,13 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   const handleSaveGoal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError("Goal name is required.");
-    if (!targetAmount || parseFloat(targetAmount) <= 0)
+    const parsedAmount = parseAmountWithSuffix(targetAmount);
+    if (parsedAmount <= 0)
       return setError("Valid target amount is required.");
 
     onSubmit({
       name: name.trim(),
-      targetAmount: parseFloat(targetAmount),
+      targetAmount: parsedAmount,
       deadline: deadline || undefined,
       color,
       icon,
@@ -127,7 +138,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
                 </div>
               )}
 
-              <form id="goalForm" onSubmit={handleSaveGoal} className="space-y-6">
+              <form id="goalForm" onSubmit={handleSaveGoal} className="space-y-6" noValidate>
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">
                     {t("goals.goalName")}
@@ -149,7 +160,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
                       {t("goals.targetAmount")}
                     </label>
                     <input
-                      type="number"
+                      type="text"
                       value={targetAmount}
                       onChange={(e) => {
                         setTargetAmount(e.target.value);
@@ -158,6 +169,21 @@ export const GoalModal: React.FC<GoalModalProps> = ({
                       className="tour-goal-amount w-full p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl outline-none font-bold"
                       placeholder="0.00"
                     />
+                    <div className="flex gap-2 mt-2">
+                      {suffixes.map((suf) => (
+                        <button
+                          key={suf}
+                          type="button"
+                          onClick={() => {
+                            setTargetAmount((prev) => prev + suf);
+                            setError("");
+                          }}
+                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-slate-200/50 dark:border-zinc-700/50"
+                        >
+                          +{suf}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <CustomSelect

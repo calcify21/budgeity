@@ -3,7 +3,7 @@ import { useData } from "../context/DataContext";
 import { Wallet, WalletType } from "../types";
 import { motion } from "framer-motion";
 import CustomSelect from "./CustomSelect";
-import { cn } from "../utils";
+import { cn, parseAmountWithSuffix } from "../utils";
 import { COLORS } from "../constants";
 import {
   Wallet as WalletIcon,
@@ -58,8 +58,15 @@ const WalletModal: React.FC<Props> = ({
   walletToEdit,
   onImportRequested,
 }) => {
-  const { addWallet, updateWallet, transactions } = useData();
+  const { addWallet, updateWallet, transactions, numberSystem, currency } = useData();
   const { t } = useTranslation();
+
+  // Detect numbering system preference
+  const isIndianSystem =
+    numberSystem === "IN" ||
+    (numberSystem === "AUTO" &&
+      ["INR", "PKR", "BDT", "NPR", "LKR"].includes(currency));
+  const suffixes = isIndianSystem ? ["k", "L", "Cr"] : ["K", "M", "B"];
 
   const hasTransactions = useMemo(() => {
     if (!walletToEdit) return false;
@@ -124,7 +131,8 @@ const WalletModal: React.FC<Props> = ({
       return;
     }
 
-    if (type === "cash" && parseFloat(initialBalance) < 0) {
+    const parsedBalance = parseAmountWithSuffix(initialBalance);
+    if (type === "cash" && parsedBalance < 0) {
       setError(t("walletModal.errNegativeCash"));
       return;
     }
@@ -136,7 +144,7 @@ const WalletModal: React.FC<Props> = ({
           name,
           type,
           color,
-          balance: parseFloat(initialBalance) || 0,
+          balance: parsedBalance,
           icon: selectedIcon,
         });
         success(t("walletModal.walletUpdated"));
@@ -145,7 +153,7 @@ const WalletModal: React.FC<Props> = ({
         const newId = addWallet({
           name,
           type,
-          balance: parseFloat(initialBalance) || 0,
+          balance: parsedBalance,
           color,
           icon: selectedIcon,
         });
@@ -234,7 +242,7 @@ const WalletModal: React.FC<Props> = ({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 {t("walletModal.nameLabel")}
@@ -278,8 +286,7 @@ const WalletModal: React.FC<Props> = ({
                     : t("walletModal.initialLabel")}
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
+                  type="text"
                   value={initialBalance}
                   onChange={(e) => setInitialBalance(e.target.value)}
                   disabled={hasTransactions}
@@ -291,6 +298,23 @@ const WalletModal: React.FC<Props> = ({
                   )}
                   placeholder="0.00"
                 />
+                {!hasTransactions && (
+                  <div className="flex gap-2 mt-2">
+                    {suffixes.map((suf) => (
+                      <button
+                        key={suf}
+                        type="button"
+                        onClick={() => {
+                          setInitialBalance((prev) => prev + suf);
+                          setError("");
+                        }}
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-slate-200/50 dark:border-zinc-700/50"
+                      >
+                        +{suf}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {hasTransactions && (
                   <p className="text-xs text-slate-400 mt-1 font-medium">
                     {t("walletModal.balanceDisabledDesc", "Balance is calculated dynamically because transactions exist.")}

@@ -1,5 +1,6 @@
 import React from "react";
 import { Delete } from "lucide-react";
+import { useData } from "../context/DataContext";
 
 interface CustomNumberPadProps {
   onInput: (value: string) => void;
@@ -12,6 +13,14 @@ const CustomNumberPad: React.FC<CustomNumberPadProps> = ({
   onDelete,
   onClear,
 }) => {
+  const { numberSystem, currency } = useData();
+
+  // Detect Indian numbering system preference
+  const isIndianSystem =
+    numberSystem === "IN" ||
+    (numberSystem === "AUTO" &&
+      ["INR", "PKR", "BDT", "NPR", "LKR"].includes(currency));
+
   const buttons = [
     "7",
     "8",
@@ -31,11 +40,29 @@ const CustomNumberPad: React.FC<CustomNumberPadProps> = ({
     "\u002b",
   ];
 
+  const suffixButtons = isIndianSystem ? ["k", "L", "Cr"] : ["K", "M", "B"];
+
+  const suffixMap: Record<string, string> = {
+    k: "x1000",
+    L: "x100000",
+    Cr: "x10000000",
+    K: "x1000",
+    M: "x1000000",
+    B: "x100000000",
+  };
+
   const handleButtonClick = (btn: string) => {
     if (btn === "DEL") {
       onDelete();
     } else {
       onInput(btn);
+    }
+  };
+
+  const handleSuffixClick = (suf: string) => {
+    const multiplier = suffixMap[suf];
+    if (multiplier) {
+      onInput(multiplier);
     }
   };
 
@@ -62,14 +89,26 @@ const CustomNumberPad: React.FC<CustomNumberPadProps> = ({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-4 gap-3">
         {/* Clear Button */}
         <button
           onClick={onClear}
-          className="h-14 rounded-xl text-lg font-bold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-zinc-600 active:scale-95 transition-all shadow-sm"
+          className="h-14 rounded-xl text-sm font-bold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-zinc-600 active:scale-95 transition-all shadow-sm"
         >
           Clear
         </button>
+
+        {/* Suffix Sizing Helpers */}
+        {suffixButtons.map((suf) => (
+          <button
+            key={suf}
+            type="button"
+            onClick={() => handleSuffixClick(suf)}
+            className="h-14 rounded-xl text-sm font-black bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-900/30 active:scale-95 transition-all shadow-sm border border-brand-100/30 dark:border-brand-500/10"
+          >
+            {suf}
+          </button>
+        ))}
       </div>
     </div>
   );

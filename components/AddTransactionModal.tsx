@@ -405,12 +405,8 @@ const AddTransactionModal: React.FC<Props> = ({
                 <div className="w-full max-w-xs space-y-6">
                   {/* Display Amount */}
                   <div className="text-center space-y-2">
-                    <div
-                      className="text-5xl font-bold text-slate-800 dark:text-white truncate w-full px-2 cursor-text"
-                      title={amountExpr || "0"}
-                      onClick={() => {}} // Keep focus or handle if needed
-                    >
-                      <span className="text-brand-500 mr-1">
+                    <div className="flex items-center justify-center w-full px-2">
+                      <span className="text-5xl font-bold text-brand-500 mr-1 shrink-0">
                         {
                           new Intl.NumberFormat(undefined, {
                             style: "currency",
@@ -420,8 +416,26 @@ const AddTransactionModal: React.FC<Props> = ({
                             .find((p) => p.type === "currency")?.value
                         }
                       </span>
-
-                      {amountExpr || "0"}
+                      <input
+                        type="text"
+                        inputMode="none"
+                        value={amountExpr}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (/^[0-9+\-*/().xX×÷]*$/.test(val) || val === "") {
+                            setAmountExpr(val);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handlePadNext();
+                          }
+                        }}
+                        className="text-5xl font-bold text-slate-800 dark:text-white bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0 w-full max-w-[240px]"
+                        placeholder="0"
+                        autoFocus
+                      />
                     </div>
                     {/* Calculation Preview */}
                     {amountExpr && /[+\-×÷xX\*]/.test(amountExpr) && (

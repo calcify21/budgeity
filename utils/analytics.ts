@@ -69,8 +69,9 @@ export const filterTransactionsByRange = (
 export const calculateTotals = (transactions: Transaction[]) => {
   return transactions.reduce(
     (acc, t) => {
-      if (t.type === "income") acc.income += t.amount;
-      if (t.type === "expense") acc.expense += t.amount;
+      const amt = Number(t.amount) || 0;
+      if (t.type === "income") acc.income += amt;
+      if (t.type === "expense") acc.expense += amt;
       // Transfers are excluded from income/expense totals to preserve savings rate
       return acc;
     },

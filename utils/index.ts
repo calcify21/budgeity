@@ -664,3 +664,19 @@ export const isDateInPeriod = (
 export const getCategoryIcon = (iconName: string) => {
   return ICON_MAP[iconName] || LucideIcons.Circle;
 };
+
+export const parseAmountWithSuffix = (input: string): number => {
+  if (!input) return 0;
+  // Replace suffix words/letters case-insensitively with math operations
+  let cleaned = input.toLowerCase()
+    .replace(/\s+/g, "") // remove all spaces
+    .replace(/cr(?:ore)?/g, "*10000000")
+    .replace(/l(?:akh)?/g, "*100000")
+    .replace(/b(?:illion)?/g, "*1000000000")
+    .replace(/m(?:illion)?/g, "*1000000")
+    .replace(/k/g, "*1000")
+    .replace(/[xX×]/g, "*");
+  
+  // Use evaluateExpression to evaluate the math
+  return evaluateExpression(cleaned);
+};

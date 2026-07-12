@@ -194,6 +194,25 @@ const CustomDatePicker: React.FC<Props> = ({
     setIsOpen(false);
   };
 
+  const handleShortcutClick = (offsetDays: number) => {
+    const target = new Date();
+    target.setDate(target.getDate() + offsetDays);
+
+    if (maxDate && target > new Date(maxDate)) return;
+    if (minDate && target < new Date(minDate)) return;
+
+    if (mode === "month") target.setDate(1);
+    if (mode === "year") {
+      target.setMonth(0);
+      target.setDate(1);
+    }
+
+    const offset = target.getTimezoneOffset();
+    const adjustedDate = new Date(target.getTime() - offset * 60 * 1000);
+    onChange(adjustedDate.toISOString().split("T")[0]);
+    setIsOpen(false);
+  };
+
   const formatDateDisplay = (isoDate: string) => {
     if (!isoDate) return "Select Date";
     const date = new Date(isoDate);
@@ -295,7 +314,7 @@ const CustomDatePicker: React.FC<Props> = ({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
                 style={{ top: coords.top, left: coords.left }}
-                className="fixed z-[9999] p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-3xl shadow-xl w-[320px] max-w-[calc(100vw-32px)]"
+                className="fixed z-[9999] p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-3xl shadow-xl w-[340px] max-w-[calc(100vw-32px)]"
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 {/* Header */}
@@ -474,18 +493,46 @@ const CustomDatePicker: React.FC<Props> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-zinc-800 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={handleTodayClick}
-                    className="text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline"
-                  >
-                    {mode === "month"
-                      ? "This Month"
-                      : mode === "year"
-                        ? "This Year"
-                        : "Today"}
-                  </button>
+                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-zinc-800 flex justify-center items-center gap-3">
+                  {mode === "date" ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleShortcutClick(0)}
+                        className="text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                      >
+                        Today
+                      </button>
+                      <span className="text-slate-200 dark:text-zinc-800 text-xs">|</span>
+                      <button
+                        type="button"
+                        onClick={() => handleShortcutClick(-1)}
+                        className="text-sm font-bold text-slate-500 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-300 hover:underline"
+                      >
+                        Yesterday
+                      </button>
+                      {(!maxDate || new Date(new Date().setDate(new Date().getDate() + 1)) <= new Date(maxDate)) && (
+                        <>
+                          <span className="text-slate-200 dark:text-zinc-800 text-xs">|</span>
+                          <button
+                            type="button"
+                            onClick={() => handleShortcutClick(1)}
+                            className="text-sm font-bold text-slate-500 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-300 hover:underline"
+                          >
+                            Tomorrow
+                          </button>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleTodayClick}
+                      className="text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                    >
+                      {mode === "month" ? "This Month" : "This Year"}
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}

@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect from "./CustomSelect";
 import CustomDatePicker from "./CustomDatePicker";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useData } from "../context/DataContext";
 import CustomCheckbox from "./CustomCheckbox";
+import { cn, parseAmountWithSuffix } from "../utils";
 
 const MotionDiv = motion.div as any;
 
@@ -33,6 +35,14 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
   onAddCategoryRequested,
 }) => {
   const { t } = useTranslation();
+  const { numberSystem, currency } = useData();
+
+  // Detect numbering system preference
+  const isIndianSystem =
+    numberSystem === "IN" ||
+    (numberSystem === "AUTO" &&
+      ["INR", "PKR", "BDT", "NPR", "LKR"].includes(currency));
+  const suffixes = isIndianSystem ? ["k", "L", "Cr"] : ["K", "M", "B"];
 
   // Form State
   const [type, setType] = useState<"income" | "expense">("expense");
@@ -88,11 +98,12 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || !startDate || !walletId || !categoryId) return;
+    const parsedAmount = parseAmountWithSuffix(amount);
+    if (parsedAmount <= 0 || !startDate || !walletId || !categoryId) return;
 
     const payload = {
       type,
-      amount: parseFloat(amount),
+      amount: parsedAmount,
       name: name.trim() || undefined,
       note: note.trim() || undefined,
       walletId,
@@ -154,6 +165,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                   id="subForm"
                   onSubmit={handleSubmitForm}
                   className="space-y-5"
+                  noValidate
                 >
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -161,14 +173,27 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                         {t("common.amount")}
                       </label>
                       <input
-                        type="number"
-                        step="0.01"
+                        type="text"
                         required
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         className="w-full bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500 font-medium"
                         placeholder="0.00"
                       />
+                      <div className="flex gap-2 mt-2">
+                        {suffixes.map((suf) => (
+                          <button
+                            key={suf}
+                            type="button"
+                            onClick={() => {
+                              setAmount((prev) => prev + suf);
+                            }}
+                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-slate-200/50 dark:border-zinc-700/50"
+                          >
+                            +{suf}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-bold text-slate-700 dark:text-zinc-300">

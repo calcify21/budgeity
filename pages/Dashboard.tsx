@@ -198,9 +198,21 @@ const Dashboard: React.FC = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [localWidgets, setLocalWidgets] = useState<DashboardWidgetConfig[]>([]);
-  const [timeRange, setTimeRange] = useState<TimeRange>("this_month");
-  const [customStartDate, setCustomStartDate] = useState<string>("");
-  const [customEndDate, setCustomEndDate] = useState<string>("");
+  const [timeRange, setTimeRange] = useState<TimeRange>(() => {
+    return (localStorage.getItem("budgeity_timeRange") as TimeRange) || "this_month";
+  });
+  const [customStartDate, setCustomStartDate] = useState<string>(() => {
+    return localStorage.getItem("budgeity_customStartDate") || "";
+  });
+  const [customEndDate, setCustomEndDate] = useState<string>(() => {
+    return localStorage.getItem("budgeity_customEndDate") || "";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("budgeity_timeRange", timeRange);
+    localStorage.setItem("budgeity_customStartDate", customStartDate);
+    localStorage.setItem("budgeity_customEndDate", customEndDate);
+  }, [timeRange, customStartDate, customEndDate]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   // dnd-kit sensors — PointerSensor activates only after a 5px movement,
