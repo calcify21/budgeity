@@ -148,7 +148,7 @@ const AddTransactionModal: React.FC<Props> = ({
     setAmountExpr((prev) => {
       // Prevent multiple decimals
       if (value === "." && prev.includes(".")) {
-        const parts = prev.split(/[\+\-\×\÷]/);
+        const parts = prev.split(/[\+\-\×\÷xX\*]/);
         const currentNum = parts[parts.length - 1];
         if (currentNum.includes(".")) return prev;
       }
@@ -424,7 +424,7 @@ const AddTransactionModal: React.FC<Props> = ({
                       {amountExpr || "0"}
                     </div>
                     {/* Calculation Preview */}
-                    {amountExpr && /[+\-×÷]/.test(amountExpr) && (
+                    {amountExpr && /[+\-×÷xX\*]/.test(amountExpr) && (
                       <div className="text-sm font-medium text-slate-400 animate-in fade-in slide-in-from-top-1">
                         ={" "}
                         {formatAmount(evaluateExpression(amountExpr))

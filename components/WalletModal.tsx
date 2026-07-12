@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useData } from "../context/DataContext";
 import { Wallet, WalletType } from "../types";
 import { motion } from "framer-motion";
@@ -58,8 +58,15 @@ const WalletModal: React.FC<Props> = ({
   walletToEdit,
   onImportRequested,
 }) => {
-  const { addWallet, updateWallet } = useData();
+  const { addWallet, updateWallet, transactions } = useData();
   const { t } = useTranslation();
+
+  const hasTransactions = useMemo(() => {
+    if (!walletToEdit) return false;
+    return transactions.some(
+      (t) => t.fromWalletId === walletToEdit.id || t.toWalletId === walletToEdit.id
+    );
+  }, [walletToEdit, transactions]);
 
   const [mode, setMode] = useState<"create" | "import">("create");
   const [name, setName] = useState("");
@@ -275,9 +282,20 @@ const WalletModal: React.FC<Props> = ({
                   step="0.01"
                   value={initialBalance}
                   onChange={(e) => setInitialBalance(e.target.value)}
-                  className="w-full p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-900 dark:text-white tour-wallet-balance"
+                  disabled={hasTransactions}
+                  className={cn(
+                    "w-full p-4 border rounded-2xl outline-none font-medium transition-all tour-wallet-balance",
+                    hasTransactions
+                      ? "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-400 dark:text-zinc-500 cursor-not-allowed opacity-75"
+                      : "bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-800 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"
+                  )}
                   placeholder="0.00"
                 />
+                {hasTransactions && (
+                  <p className="text-xs text-slate-400 mt-1 font-medium">
+                    {t("walletModal.balanceDisabledDesc", "Balance is calculated dynamically because transactions exist.")}
+                  </p>
+                )}
               </div>
             </div>
             <div>
