@@ -1,5 +1,5 @@
 {
-  // The version number specifies the schema of the task system. 
+  // The version number specifies the schema of the task system.
   // Version 2.0.0 is the modern standard for VS Code.
   "version": "2.0.0",
   "tasks": [

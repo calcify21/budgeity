@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useData } from "../context/DataContext";
 import { Wallet, WalletType } from "../types";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect from "./CustomSelect";
 import { cn, parseAmountWithSuffix } from "../utils";
 import { COLORS } from "../constants";
@@ -11,6 +11,9 @@ import {
   Lock,
   AlertCircle,
   X,
+  ArrowLeft,
+  ArrowRight,
+  Check,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import IconPicker from "./IconPicker";
@@ -75,6 +78,10 @@ const WalletModal: React.FC<Props> = ({
     );
   }, [walletToEdit, transactions]);
 
+  // Wizard state
+  const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState(0);
+
   const [mode, setMode] = useState<"create" | "import">("create");
   const [name, setName] = useState("");
   const [type, setType] = useState<WalletType>("cash");
@@ -83,6 +90,8 @@ const WalletModal: React.FC<Props> = ({
   const [selectedIcon, setSelectedIcon] = useState("Wallet");
 
   useEffect(() => {
+    setStep(1);
+    setDirection(0);
     if (walletToEdit) {
       setName(walletToEdit.name);
       setType(walletToEdit.type);
@@ -122,9 +131,35 @@ const WalletModal: React.FC<Props> = ({
   useScrollToError(error, scrollRef);
   useEscapeKey(true, onClose);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleNext = () => {
     setError("");
+    if (!name.trim()) {
+      setError(t("walletModal.errNoName"));
+      return;
+    }
+    const parsedBalance = parseAmountWithSuffix(initialBalance);
+    if (type === "cash" && parsedBalance < 0) {
+      setError(t("walletModal.errNegativeCash"));
+      return;
+    }
+    setDirection(1);
+    setStep(2);
+  };
+
+  const handleBack = () => {
+    setError("");
+    setDirection(-1);
+    setStep(1);
+  };
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setError("");
+
+    if (step === 1) {
+      handleNext();
+      return;
+    }
 
     if (!name.trim()) {
       setError(t("walletModal.errNoName"));
@@ -171,78 +206,40 @@ const WalletModal: React.FC<Props> = ({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[55] overflow-y-auto">
-      <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4">
-        <MotionDiv
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm tour-modal-overlay"
-          onClick={onClose}
-        />
-        <MotionDiv
-          initial={{ y: "100%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="bg-white dark:bg-zinc-900 sm:rounded-[2.5rem] rounded-t-[2.5rem] w-full sm:max-w-md relative z-10 shadow-2xl border border-slate-100 dark:border-white/10 flex flex-col max-h-[90vh]"
-        >
-        <div className="flex items-center justify-between px-8 pt-8 pb-0 shrink-0">
-          <h2 className="text-2xl font-bold">
-            {walletToEdit
-              ? t("walletModal.editWallet")
-              : t("walletModal.addNewWallet")}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
-            aria-label="Close"
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <div
-          ref={scrollRef}
-          className="p-8 overflow-y-auto custom-scrollbar flex-1"
-        >
+  const renderStepContent = () => {
+    switch (step) {
+      case 1:
+        return (
+          <div className="space-y-5">
+            {!walletToEdit && (
+              <div className="flex bg-slate-100 dark:bg-black p-1.5 rounded-2xl">
+                <button
+                  type="button"
+                  onClick={() => setMode("create")}
+                  className={cn(
+                    "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all",
+                    mode === "create"
+                      ? "bg-white dark:bg-zinc-800 shadow-md text-slate-900 dark:text-white"
+                      : "text-slate-500",
+                  )}
+                >
+                  {t("walletModal.manualSetup")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("import")}
+                  className={cn(
+                    "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all",
+                    mode === "import"
+                      ? "bg-white dark:bg-zinc-800 shadow-md text-slate-900 dark:text-white"
+                      : "text-slate-500",
+                  )}
+                >
+                  {t("walletModal.importData")}
+                </button>
+              </div>
+            )}
 
-          {!walletToEdit && (
-            <div className="flex bg-slate-100 dark:bg-black p-1.5 rounded-2xl mb-6">
-              <button
-                type="button"
-                onClick={() => setMode("create")}
-                className={cn(
-                  "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all",
-                  mode === "create"
-                    ? "bg-white dark:bg-zinc-800 shadow-md text-slate-900 dark:text-white"
-                    : "text-slate-500",
-                )}
-              >
-                {t("walletModal.manualSetup")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("import")}
-                className={cn(
-                  "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all",
-                  mode === "import"
-                    ? "bg-white dark:bg-zinc-800 shadow-md text-slate-900 dark:text-white"
-                    : "text-slate-500",
-                )}
-              >
-                {t("walletModal.importData")}
-              </button>
-            </div>
-          )}
-
-          {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-              <AlertCircle size={18} /> {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 {t("walletModal.nameLabel")}
@@ -322,6 +319,11 @@ const WalletModal: React.FC<Props> = ({
                 )}
               </div>
             </div>
+          </div>
+        );
+      case 2:
+        return (
+          <div className="space-y-5">
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
                 {t("walletModal.colorLabel")}
@@ -352,18 +354,132 @@ const WalletModal: React.FC<Props> = ({
                 onSelect={setSelectedIcon}
               />
             </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[55] overflow-y-auto">
+      <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4">
+        <MotionDiv
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm tour-modal-overlay"
+          onClick={onClose}
+        />
+        <MotionDiv
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          className="bg-white dark:bg-zinc-900 sm:rounded-[2.5rem] rounded-t-[2.5rem] w-full sm:max-w-md relative z-10 shadow-2xl border border-slate-100 dark:border-white/10 flex flex-col max-h-[90vh] overflow-hidden"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-8 pt-8 pb-4 shrink-0">
+            <div className="flex items-center gap-3">
+              {step > 1 && (
+                <button
+                  onClick={handleBack}
+                  className="p-2 -ml-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors text-slate-600 dark:text-zinc-300"
+                >
+                  <ArrowLeft size={20} />
+                </button>
+              )}
+              <div>
+                <h2 className="text-xl font-bold leading-tight">
+                  {walletToEdit
+                    ? t("walletModal.editWallet")
+                    : t("walletModal.addNewWallet")}
+                </h2>
+                <div className="flex gap-1 mt-1">
+                  {[1, 2].map((s) => (
+                    <div
+                      key={s}
+                      className={cn(
+                        "h-1 rounded-full transition-all duration-300",
+                        step === s
+                          ? "w-6 bg-brand-500"
+                          : s < step
+                          ? "w-3 bg-brand-500/50"
+                          : "w-3 bg-slate-200 dark:bg-zinc-800"
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
             <button
-              type="submit"
-              className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-bold text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-brand-500/20 tour-wallet-save"
+              onClick={onClose}
+              className="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
+              aria-label="Close"
             >
-              {mode === "import"
-                ? (t as any)("wallets.importIntoWallet", { name: name.trim() || t("wallets.newWallet") })
-                : walletToEdit
-                  ? t("walletModal.saveChanges")
-                  : t("walletModal.createWallet")}
+              <X size={20} />
             </button>
-          </form>
-        </div>
+          </div>
+
+          <div
+            ref={scrollRef}
+            className="p-8 overflow-y-auto custom-scrollbar flex-1"
+          >
+            {error && (
+              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 mb-4">
+                <AlertCircle size={18} /> {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5 h-full" noValidate>
+              <AnimatePresence mode="wait" custom={direction}>
+                <MotionDiv
+                  key={step}
+                  custom={direction}
+                  initial={{ x: direction * 20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: direction * -20, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="h-full"
+                >
+                  {renderStepContent()}
+                </MotionDiv>
+              </AnimatePresence>
+            </form>
+          </div>
+
+          {/* Footer */}
+          <div className="p-8 border-t border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-black/50 flex justify-end gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-4 bg-white dark:bg-zinc-850 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-white rounded-2xl font-bold hover:bg-slate-50 dark:hover:bg-zinc-850 transition-colors"
+            >
+              {t("common.cancel")}
+            </button>
+            {step < 2 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="flex-[2] py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-bold shadow-xl shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                {t("transactionModal.next")} <ArrowRight size={20} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSubmit()}
+                className="flex-[2] py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-bold shadow-xl shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                <Check size={20} />
+                {mode === "import"
+                  ? (t as any)("wallets.importIntoWallet", { name: name.trim() || t("wallets.newWallet") })
+                  : walletToEdit
+                    ? t("walletModal.saveChanges")
+                    : t("walletModal.createWallet")}
+              </button>
+            )}
+          </div>
         </MotionDiv>
       </div>
     </div>

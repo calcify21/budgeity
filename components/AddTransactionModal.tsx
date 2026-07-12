@@ -432,7 +432,8 @@ const AddTransactionModal: React.FC<Props> = ({
                             handlePadNext();
                           }
                         }}
-                        className="text-5xl font-bold text-slate-800 dark:text-white bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0 w-full max-w-[240px]"
+                        className="text-5xl font-bold text-slate-800 dark:text-white bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0 text-center"
+                        style={{ width: `${Math.max(1, (amountExpr || "").length || 1)}ch`, minWidth: "1ch" }}
                         placeholder="0"
                         autoFocus
                       />
