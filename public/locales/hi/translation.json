@@ -492,6 +492,14 @@
     "categoryCreated": "श्रेणी सफलतापूर्वक बनाई गई।",
     "errSave": "सेव करने में विफल।"
   },
+  "subCategoryModal": {
+    "title": "उप-श्रेणियाँ प्रबंधित करें",
+    "addSubPlaceholder": "उप-श्रेणी जोड़ें...",
+    "noSubCategories": "कोई उप-श्रेणी परिभाषित नहीं है।",
+    "saveChanges": "बदलाव सेव करें",
+    "subCategoriesUpdated": "उप-श्रेणियाँ सफलतापूर्वक अपडेट की गईं।",
+    "errDuplicate": "उप-श्रेणी पहले से मौजूद है।"
+  },
   "shoppingModal": {
     "editItem": "आइटम संपादित करें",
     "addShoppingItem": "शॉपिंग आइटम जोड़ें",

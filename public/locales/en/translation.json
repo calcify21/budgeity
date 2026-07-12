@@ -491,6 +491,14 @@
     "categoryCreated": "Category created successfully.",
     "errSave": "Failed to save category."
   },
+  "subCategoryModal": {
+    "title": "Manage Sub-categories",
+    "addSubPlaceholder": "Add sub-category...",
+    "noSubCategories": "No sub-categories defined.",
+    "saveChanges": "Save Changes",
+    "subCategoriesUpdated": "Sub-categories updated successfully.",
+    "errDuplicate": "Sub-category already exists."
+  },
   "shoppingModal": {
     "editItem": "Edit Item",
     "addShoppingItem": "Add Shopping Item",

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Category } from "../types";
 import CategoryModal from "../components/CategoryModal";
+import SubCategoryModal from "../components/SubCategoryModal";
 import { ConfirmModal } from "../components/ConfirmModal";
 import {
   Reorder,
@@ -42,6 +43,8 @@ const Categories: React.FC = () => {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(),
   );
+  const [isSubModalOpen, setIsSubModalOpen] = useState(false);
+  const [subCategoryEditing, setSubCategoryEditing] = useState<Category | undefined>(undefined);
 
   useEffect(() => {
     if (searchParams.get("add") === "true") {
@@ -171,6 +174,10 @@ const Categories: React.FC = () => {
               onToggleExpand={toggleExpand}
               onEdit={handleEdit}
               onDelete={(id) => setCategoryToDelete(id)}
+              onManageSubCategories={(c) => {
+                setSubCategoryEditing(c);
+                setIsSubModalOpen(true);
+              }}
               t={t}
             />
           ))
@@ -183,6 +190,15 @@ const Categories: React.FC = () => {
             onClose={() => setIsModalOpen(false)}
             categoryToEdit={editingCategory}
             initialType={activeTab}
+          />
+        )}
+        {isSubModalOpen && subCategoryEditing && (
+          <SubCategoryModal
+            onClose={() => {
+              setIsSubModalOpen(false);
+              setSubCategoryEditing(undefined);
+            }}
+            category={subCategoryEditing}
           />
         )}
       </AnimatePresence>
@@ -223,6 +239,7 @@ function CategoryRow({
   onToggleExpand,
   onEdit,
   onDelete,
+  onManageSubCategories,
   t,
 }: {
   cat: Category;
@@ -230,6 +247,7 @@ function CategoryRow({
   onToggleExpand: (id: string) => void;
   onEdit: (cat: Category) => void;
   onDelete: (id: string) => void;
+  onManageSubCategories: (cat: Category) => void;
   t: any;
 }) {
   const Icon = getCategoryIcon(cat.icon);
@@ -310,7 +328,7 @@ function CategoryRow({
                       </span>
                     ))}
                     <button
-                      onClick={() => onEdit(cat)}
+                      onClick={() => onManageSubCategories(cat)}
                       className="px-3 py-1 bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded-lg text-sm font-bold hover:bg-brand-200 transition-colors"
                     >
                       + Manage
@@ -322,7 +340,7 @@ function CategoryRow({
                       No sub-categories defined.
                     </span>
                     <button
-                      onClick={() => onEdit(cat)}
+                      onClick={() => onManageSubCategories(cat)}
                       className="text-xs font-bold text-brand-600 hover:underline"
                     >
                       {t("categories.addSubCategory")}

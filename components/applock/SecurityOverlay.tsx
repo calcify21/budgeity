@@ -153,18 +153,20 @@ const SecurityOverlay: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
+      className="fixed inset-0 z-[9999] overflow-y-auto"
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xl" />
+      <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xl" />
 
-      {/* Content */}
-      <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ delay: 0.1, type: "spring", damping: 25, stiffness: 200 }}
-        className="relative z-10 w-full max-w-sm mx-4 flex flex-col items-center"
-      >
+      {/* Scrollable container that centers content */}
+      <div className="relative min-h-full flex flex-col items-center justify-center p-4">
+        {/* Content */}
+        <motion.div
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: 0.1, type: "spring", damping: 25, stiffness: 200 }}
+          className="relative z-10 w-full max-w-sm flex flex-col items-center my-auto"
+        >
         {/* App Branding */}
         <div className="mb-4 flex flex-col items-center">
           <div className="w-14 h-14 rounded-[1.2rem] bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center shadow-2xl shadow-brand-500/40 mb-3">
@@ -385,6 +387,7 @@ const SecurityOverlay: React.FC = () => {
           )}
         </div>
       </motion.div>
+      </div>
     </motion.div>
   );
 };

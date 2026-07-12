@@ -491,6 +491,14 @@
     "categoryCreated": "Catégorie créée avec succès.",
     "errSave": "Échec de l'enregistrement."
   },
+  "subCategoryModal": {
+    "title": "Gérer les sous-catégories",
+    "addSubPlaceholder": "Ajouter une sous-catégorie...",
+    "noSubCategories": "Aucune sous-catégorie définie.",
+    "saveChanges": "Enregistrer",
+    "subCategoriesUpdated": "Sous-catégories mises à jour avec succès.",
+    "errDuplicate": "La sous-catégorie existe déjà."
+  },
   "shoppingModal": {
     "editItem": "Modifier l'Élément",
     "addShoppingItem": "Ajouter un Article",

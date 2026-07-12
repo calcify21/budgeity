@@ -159,7 +159,6 @@ type TranslationKeys =
   | "transactions.netTotal"
   | "wallets.description"
   | "wallets.myWallets"
-  | "wallets.importAll"
   | "wallets.newWallet"
   | "wallets.createNewWallet"
   | "wallets.archivedWallets"
@@ -399,7 +398,6 @@ type TranslationKeys =
   | "walletModal.initialLabel"
   | "walletModal.colorLabel"
   | "walletModal.iconLabel"
-  | "walletModal.createAndImport"
   | "walletModal.saveChanges"
   | "walletModal.createWallet"
   | "walletModal.errNoName"
@@ -464,6 +462,12 @@ type TranslationKeys =
   | "categoryModal.categoryUpdated"
   | "categoryModal.categoryCreated"
   | "categoryModal.errSave"
+  | "subCategoryModal.title"
+  | "subCategoryModal.addSubPlaceholder"
+  | "subCategoryModal.noSubCategories"
+  | "subCategoryModal.saveChanges"
+  | "subCategoryModal.subCategoriesUpdated"
+  | "subCategoryModal.errDuplicate"
   | "shoppingModal.editItem"
   | "shoppingModal.addShoppingItem"
   | "shoppingModal.itemName"
@@ -1058,7 +1062,6 @@ declare module "i18next" {
         wallets: {
           description: string;
           myWallets: string;
-          importAll: string;
           newWallet: string;
           createNewWallet: string;
           archivedWallets: string;
@@ -1320,7 +1323,6 @@ declare module "i18next" {
           initialLabel: string;
           colorLabel: string;
           iconLabel: string;
-          createAndImport: string;
           saveChanges: string;
           createWallet: string;
           errNoName: string;
@@ -1391,6 +1393,14 @@ declare module "i18next" {
           categoryUpdated: string;
           categoryCreated: string;
           errSave: string;
+        };
+        subCategoryModal: {
+          title: string;
+          addSubPlaceholder: string;
+          noSubCategories: string;
+          saveChanges: string;
+          subCategoriesUpdated: string;
+          errDuplicate: string;
         };
         shoppingModal: {
           editItem: string;
