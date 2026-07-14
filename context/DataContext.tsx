@@ -85,7 +85,7 @@ interface DataContextType extends AppState {
   deleteWallet: (id: string) => void;
   archiveWallet: (id: string, archive: boolean) => void;
 
-  deleteWalletWithTransactions: (id: string) => void;
+  deleteWalletWithTransactions: (id: string, fallbackWalletId?: string) => void;
   moveWalletTransactions: (fromWalletId: string, toWalletId: string) => void;
   importData: (
     newWallets: Wallet[],
@@ -1029,7 +1029,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
-  const deleteWalletWithTransactions = (id: string) => {
+  const deleteWalletWithTransactions = (id: string, fallbackWalletId?: string) => {
     // 1. Reverse the effect of transactions tied to this wallet
     let { wallets: w1, goals: g1 } = {
       wallets: state.wallets,
@@ -1086,11 +1086,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     // 4. Update Budgets (Remove budgets that were specifically for this wallet)
     const newBudgets = state.budgets.filter((b) => b.walletId !== id);
 
-    // 5. Update Recurring Transactions (Disable or filter?)
-    // It's safer to disable active recurring rules that used this wallet
+    // 5. Update Recurring Transactions (Migrate or disable)
     const newRecurring = state.recurringTransactions.map((r) => {
       if (r.walletId === id) {
-        return { ...r, isActive: false };
+        if (fallbackWalletId) {
+          return { ...r, walletId: fallbackWalletId };
+        } else {
+          return { ...r, isActive: false };
+        }
       }
       return r;
     });
@@ -1167,10 +1170,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
       r.categoryId === id ? { ...r, categoryId: "uncategorized" } : r,
     );
 
-    // 5. Update Budgets (Set to uncategorized instead of delete)
-    const newBudgets = state.budgets.map((b) =>
-      b.categoryId === id ? { ...b, categoryId: "uncategorized" } : b,
-    );
+    // 5. Update Budgets (Cascade delete budgets linked to this category)
+    const newBudgets = state.budgets.filter((b) => b.categoryId !== id);
 
     syncState({
       ...state,

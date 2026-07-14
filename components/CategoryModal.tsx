@@ -6,9 +6,9 @@ import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
 import { COLORS } from "../constants";
 import IconPicker from "./IconPicker";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
+import FormError from "./ui/FormError";
 import { motion, AnimatePresence } from "framer-motion";
 
 const MotionDiv = motion.div as any;
@@ -56,7 +56,6 @@ const CategoryModal: React.FC<Props> = ({
   const [error, setError] = useState("");
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(true, onClose);
 
   const handleNext = () => {
@@ -355,11 +354,7 @@ const CategoryModal: React.FC<Props> = ({
               </div>
             </div>
 
-            {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 mb-6">
-                <AlertCircle size={18} /> {error}
-              </div>
-            )}
+            <FormError error={error} />
 
             <form
               id="cat-form"

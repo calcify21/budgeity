@@ -13,9 +13,9 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
+import FormError from "./ui/FormError";
 
 interface Props {
   onClose: () => void;
@@ -33,7 +33,6 @@ const FeedbackModal: React.FC<Props> = ({ onClose }) => {
   const [error, setError] = useState("");
 
   const scrollRef = useRef<HTMLFormElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(true, onClose);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,6 +124,7 @@ const FeedbackModal: React.FC<Props> = ({ onClose }) => {
           className="p-6 space-y-6 overflow-y-auto flex-1 custom-scrollbar"
           ref={scrollRef}
         >
+          <FormError error={error} />
           {/* Type Selection */}
           <div className="flex bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
             {(["general", "bug", "feature"] as const).map((ft) => (

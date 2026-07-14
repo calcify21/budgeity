@@ -2,9 +2,9 @@ import React, { useState, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { X, User, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import FormError from "./ui/FormError";
 
 // Fix motion type
 const MotionDiv = motion.div as any;
@@ -25,7 +25,6 @@ const EditNameModal: React.FC<Props> = ({ onClose }) => {
   const [success, setSuccess] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,21 +95,7 @@ const EditNameModal: React.FC<Props> = ({ onClose }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
-              <AnimatePresence>
-                {error && (
-                  <MotionDiv
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="p-4 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-start gap-2">
-                      <AlertCircle size={18} className="shrink-0 mt-0.5" />
-                      <span>{error}</span>
-                    </div>
-                  </MotionDiv>
-                )}
-              </AnimatePresence>
+              <FormError error={error} />
 
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">

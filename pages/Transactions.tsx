@@ -800,6 +800,7 @@ const Transactions: React.FC = () => {
       <AnimatePresence>
         {viewingTx && (
           <TransactionDetailsModal
+            key="view-transaction-modal"
             transaction={viewingTx}
             onClose={() => setViewingTx(null)}
             onEdit={() => {
@@ -810,6 +811,7 @@ const Transactions: React.FC = () => {
         )}
         {(editingTx || isAddModalOpen) && (
           <AddTransactionModal
+            key="add-edit-transaction-modal"
             onClose={() => {
               setEditingTx(null);
               setIsAddModalOpen(false);

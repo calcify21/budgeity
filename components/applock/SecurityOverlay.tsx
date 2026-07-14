@@ -360,7 +360,7 @@ const SecurityOverlay: React.FC = () => {
                   {t("appLock.resetWarningTitle")}
                 </p>
               </div>
-              <p className="text-xs text-rose-300/70 mb-4">
+              <p className="text-xs text-rose-200 mb-4">
                 {t(
                   "appLock.resetWarning",
                   "A secure sign-in link will be sent to your email. You will be logged out and all lock data will be cleared.",

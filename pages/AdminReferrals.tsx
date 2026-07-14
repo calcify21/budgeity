@@ -127,7 +127,7 @@ const AdminReferrals: React.FC = () => {
   const getDisplayLabel = (source: string) => {
     if (source.startsWith("other:")) {
       const detail = source.substring("other:".length).trim();
-      return detail ? `Other (${detail})` : "Other";
+      return detail ? `${t("onboarding.referral.other")} (${detail})` : t("onboarding.referral.other");
     }
     const channel = CHANNELS[source];
     return channel ? channel.label : source;
@@ -148,11 +148,11 @@ const AdminReferrals: React.FC = () => {
     (max, current) => (current[1] > max[1] ? current : max),
     ["none", 0]
   );
-  const topChannelLabel = CHANNELS[topChannel[0]]?.label || "None";
+  const topChannelLabel = CHANNELS[topChannel[0]]?.label || t("transactionModal.none");
 
   // Select options for CustomSelect channel filter
   const selectOptions = [
-    { value: "all", label: "All Channels" },
+    { value: "all", label: t("adminReferrals.allChannels") },
     ...Object.entries(CHANNELS).map(([key, style]) => ({
       value: key,
       label: style.label,
@@ -208,7 +208,7 @@ const AdminReferrals: React.FC = () => {
         <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-zinc-800/80 p-6 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block mb-1">
-              Total Recorded Signups
+              {t("adminReferrals.totalRecorded")}
             </span>
             <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
               {totalCount}
@@ -223,13 +223,13 @@ const AdminReferrals: React.FC = () => {
         <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-zinc-800/80 p-6 rounded-3xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block mb-1">
-              Top Acquisition Channel
+              {t("adminReferrals.topAcquisition")}
             </span>
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white block truncate max-w-[200px]">
               {topChannelLabel}
             </span>
             <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 block mt-1">
-              {topChannel[1]} response{topChannel[1] !== 1 && "s"} ({totalCount > 0 ? Math.round((topChannel[1] / totalCount) * 100) : 0}%)
+              {topChannel[1]} {topChannel[1] === 1 ? t("adminReferrals.response") : t("adminReferrals.responses")} ({totalCount > 0 ? Math.round((topChannel[1] / totalCount) * 100) : 0}%)
             </span>
           </div>
           <div className="p-4 bg-purple-500/10 rounded-2xl text-purple-500 shrink-0">
@@ -240,7 +240,7 @@ const AdminReferrals: React.FC = () => {
         {/* Dynamic Channel Breakdown Card */}
         <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-zinc-800/80 p-6 rounded-3xl shadow-sm md:col-span-1">
           <h4 className="text-xs font-black text-slate-400 dark:text-zinc-500 uppercase tracking-widest mb-3">
-            Quick Shares
+            {t("adminReferrals.quickShares")}
           </h4>
           <div className="flex gap-1.5 h-6 rounded-full overflow-hidden w-full bg-slate-100 dark:bg-zinc-800">
             {Object.keys(CHANNELS).map((key) => {
@@ -277,7 +277,7 @@ const AdminReferrals: React.FC = () => {
       {/* Visual Acquisition Share Breakdown */}
       <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-zinc-800/80 p-6 rounded-[2.5rem] shadow-sm max-w-5xl mx-auto">
         <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6">
-          Detailed Channel Performance
+          {t("adminReferrals.detailedPerformance")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {Object.entries(CHANNELS).map(([key, style]) => {
@@ -322,7 +322,7 @@ const AdminReferrals: React.FC = () => {
         {/* Controls */}
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white shrink-0 self-start md:self-center">
-            Signups List
+            {t("adminReferrals.signupsList")}
           </h3>
 
           <div className="flex flex-col sm:flex-row gap-3 w-full md:max-w-xl">
@@ -331,7 +331,7 @@ const AdminReferrals: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors" size={16} />
               <input
                 type="text"
-                placeholder="Search user or email..."
+                placeholder={t("adminReferrals.searchPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl text-sm font-medium outline-none focus:ring-2 focus:ring-brand-500 dark:text-white transition-all"
@@ -344,7 +344,7 @@ const AdminReferrals: React.FC = () => {
                 value={filterSource}
                 onChange={setFilterSource}
                 options={selectOptions}
-                placeholder="Filter Channels"
+                placeholder={t("adminReferrals.filterPlaceholder")}
               />
             </div>
           </div>
@@ -354,7 +354,7 @@ const AdminReferrals: React.FC = () => {
         <div className="overflow-hidden">
           {filteredReferrals.length === 0 && !loading ? (
             <div className="text-center py-20 text-slate-400 dark:text-zinc-500 font-bold">
-              No matching signup records found.
+              {t("adminReferrals.noRecords")}
             </div>
           ) : (
             <div className="space-y-4">
@@ -378,7 +378,7 @@ const AdminReferrals: React.FC = () => {
                       
                       <div className="min-w-0">
                         <div className="font-extrabold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                          <span>{item.name || "Anonymous User"}</span>
+                          <span>{item.name || t("adminReferrals.anonymousUser")}</span>
                           <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1.5 ${style.bg} ${style.text}`}>
                             <Icon size={10} />
                             {getDisplayLabel(item.source)}
@@ -401,7 +401,7 @@ const AdminReferrals: React.FC = () => {
                                 dateStyle: "medium",
                                 timeStyle: "short",
                               })
-                            : "Just now"}
+                            : t("adminReferrals.justNow")}
                         </span>
                       </div>
 
@@ -409,7 +409,7 @@ const AdminReferrals: React.FC = () => {
                       <button
                         onClick={() => handleDelete(item.id)}
                         className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-all focus:outline-none shrink-0"
-                        title="Delete Record"
+                        title={t("adminReferrals.deleteRecord")}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -426,9 +426,9 @@ const AdminReferrals: React.FC = () => {
         isOpen={!!deleteId}
         onClose={() => setDeleteId(null)}
         onConfirm={confirmDelete}
-        title="Delete Signup Record?"
-        message="Are you sure you want to delete this record? This action cannot be undone."
-        confirmText="Delete"
+        title={t("adminReferrals.deleteTitle")}
+        message={t("adminReferrals.deleteMessage")}
+        confirmText={t("common.delete")}
         isDestructive
       />
     </div>

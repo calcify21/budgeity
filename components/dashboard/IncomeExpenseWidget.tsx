@@ -28,16 +28,29 @@ export const IncomeExpenseWidget: React.FC<IncomeExpenseWidgetProps> = ({
   );
 
   const { income, expense } = useMemo(() => {
+    console.log("IncomeExpenseWidget: filteredTransactions =", filteredTransactions);
+    console.log("IncomeExpenseWidget: wallets =", wallets);
+    
     // Basic income/expense filtering
     // In actual app, we exclude transfers and savings-wallet transactions
     const filtered = filteredTransactions.filter((t) => {
-      if (t.type === "transfer") return false;
-      const w = wallets.find((w) => w.id === (t.type === "income" ? t.toWalletId : t.fromWalletId));
-      if (w && w.type === "savings") return false;
+      if (t.type === "transfer") {
+        console.log(`IncomeExpenseWidget: Transaction ${t.id} filtered out (is transfer)`);
+        return false;
+      }
+      const walletId = t.type === "income" ? t.toWalletId : t.fromWalletId;
+      const w = wallets.find((w) => w.id === walletId);
+      console.log(`IncomeExpenseWidget: Transaction ${t.id} (${t.type}, amt: ${t.amount}) -> walletId: ${walletId}, found wallet:`, w);
+      if (w && w.type === "savings") {
+        console.log(`IncomeExpenseWidget: Transaction ${t.id} filtered out (wallet type is savings)`);
+        return false;
+      }
       return true;
     });
 
-    return calculateTotals(filtered);
+    const totals = calculateTotals(filtered);
+    console.log("IncomeExpenseWidget: calculated totals =", totals);
+    return totals;
   }, [filteredTransactions, wallets]);
 
   return (

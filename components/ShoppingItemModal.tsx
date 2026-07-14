@@ -3,9 +3,9 @@ import { X, Calendar, Hash, Tag, AlertCircle } from "lucide-react";
 import { ShoppingItem, Category, Wallet } from "../types";
 import CustomSelect from "./CustomSelect";
 import { cn } from "../utils";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import FormError from "./ui/FormError";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -46,7 +46,6 @@ const ShoppingItemModal: React.FC<Props> = ({
   const [error, setError] = useState("");
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
@@ -138,11 +137,7 @@ const ShoppingItemModal: React.FC<Props> = ({
                 ref={scrollRef}
                 className="p-6 overflow-y-auto space-y-4 flex-1"
               >
-                {error && (
-                  <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 rounded-xl text-sm flex items-center gap-2">
-                    <AlertCircle size={16} /> {error}
-                  </div>
-                )}
+                <FormError error={error} />
 
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2">

@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "../utils";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useTranslation } from "react-i18next";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import FormError from "./ui/FormError";
 
 // Fix motion type
 const MotionDiv = motion.div as any;
@@ -41,7 +41,6 @@ const ChangePasswordModal: React.FC<Props> = ({ onClose }) => {
   const [success, setSuccess] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,21 +124,7 @@ const ChangePasswordModal: React.FC<Props> = ({ onClose }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <AnimatePresence>
-                {error && (
-                  <MotionDiv
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="p-4 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-start gap-2">
-                      <AlertCircle size={18} className="shrink-0 mt-0.5" />
-                      <span>{error}</span>
-                    </div>
-                  </MotionDiv>
-                )}
-              </AnimatePresence>
+              <FormError error={error} />
 
               {/* Hidden username field for password managers */}
               <input

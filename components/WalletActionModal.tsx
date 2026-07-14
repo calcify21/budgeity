@@ -21,6 +21,7 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
   const {
     wallets,
     transactions,
+    recurringTransactions,
     deleteWalletWithTransactions,
     moveWalletTransactions,
     archiveWallet,
@@ -28,11 +29,18 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
   } = useData();
   const [action, setAction] = useState<ActionOption>("move");
   const [targetWalletId, setTargetWalletId] = useState("");
+  const [fallbackWalletId, setFallbackWalletId] = useState("");
 
   useEscapeKey(true, onClose);
 
   const wallet = wallets.find((w) => w.id === walletId);
   if (!wallet) return null;
+
+  // Check if wallet is tied to standard automated isAutoPay / autoAdd records
+  const autoPaySubscriptions = recurringTransactions.filter(
+    (r) => r.walletId === walletId && r.isActive && r.autoAdd
+  );
+  const hasAutoPay = autoPaySubscriptions.length > 0;
 
   // Count linked transactions
   const linkedTxs = transactions.filter(
@@ -40,7 +48,7 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
   );
   const txCount = linkedTxs.length;
 
-  // Filter wallets for move target (exclude current)
+  // Filter wallets for move target / fallback (exclude current)
   const otherWallets = wallets.filter((w) => w.id !== walletId && !w.archived);
 
   const handleConfirm = () => {
@@ -48,7 +56,8 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
       if (!targetWalletId) return;
       moveWalletTransactions(walletId, targetWalletId);
     } else if (action === "delete") {
-      deleteWalletWithTransactions(walletId);
+      if (hasAutoPay && !fallbackWalletId) return;
+      deleteWalletWithTransactions(walletId, fallbackWalletId || undefined);
     } else if (action === "archive") {
       archiveWallet(walletId, true);
     }
@@ -174,7 +183,7 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
 
                     {action === "delete" && (
                       <div
-                        className="mt-4 pl-11"
+                        className="mt-4 pl-11 animate-fade-in"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="bg-rose-100 dark:bg-rose-900/30 p-3 rounded-xl flex items-start gap-2 text-rose-700 dark:text-rose-300 text-xs mb-3">
@@ -185,6 +194,29 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
                             <strong>{wallet.name}</strong>.
                           </span>
                         </div>
+
+                        {hasAutoPay && (
+                          <div className="space-y-3">
+                            <div className="bg-amber-100 dark:bg-amber-900/30 p-3 rounded-xl flex items-start gap-2 text-amber-700 dark:text-amber-300 text-xs">
+                              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                              <span>
+                                This wallet is tied to <strong>{autoPaySubscriptions.length} Auto-Pay subscription(s)</strong>.
+                                Please select a fallback wallet to migrate these subscriptions to.
+                              </span>
+                            </div>
+                            <CustomSelect
+                              value={fallbackWalletId}
+                              onChange={setFallbackWalletId}
+                              options={otherWallets.map((w) => ({
+                                value: w.id,
+                                label: w.name,
+                                subLabel: formatAmount(w.balance),
+                                color: w.color,
+                              }))}
+                              placeholder="Select fallback wallet for subscriptions"
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -221,7 +253,10 @@ const WalletActionModal: React.FC<Props> = ({ isOpen, walletId, onClose }) => {
                 </button>
                 <button
                   onClick={handleConfirm}
-                  disabled={action === "move" && !targetWalletId}
+                  disabled={
+                    (action === "move" && !targetWalletId) ||
+                    (action === "delete" && hasAutoPay && !fallbackWalletId)
+                  }
                   className={cn(
                     "flex-1 py-3 font-bold text-white rounded-xl shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed",
                     action === "delete"

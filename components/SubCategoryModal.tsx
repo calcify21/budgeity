@@ -4,10 +4,10 @@ import { Category, SubCategory } from "../types";
 import { cn, getCategoryIcon, generateId } from "../utils";
 import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import FormError from "./ui/FormError";
 import { ConfirmModal } from "./ConfirmModal";
 
 const MotionDiv = motion.div as any;
@@ -30,7 +30,6 @@ const SubCategoryModal: React.FC<Props> = ({ onClose, category }) => {
   const [subToDelete, setSubToDelete] = useState<SubCategory | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(true, onClose);
 
   useEffect(() => {
@@ -170,11 +169,7 @@ const SubCategoryModal: React.FC<Props> = ({ onClose, category }) => {
               ref={scrollRef}
               className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6"
             >
-              {error && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-                  <AlertCircle size={18} /> {error}
-                </div>
-              )}
+              <FormError error={error} />
 
               {/* Add Sub Category Form */}
               <div>

@@ -22,9 +22,9 @@ import WalletModal from "./WalletModal";
 import CategoryModal from "./CategoryModal";
 import CustomDatePicker from "./CustomDatePicker";
 import CustomNumberPad from "./CustomNumberPad";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
+import FormError from "./ui/FormError";
 
 interface Props {
   onClose: () => void;
@@ -82,9 +82,6 @@ const AddTransactionModal: React.FC<Props> = ({
   const [showAddWallet, setShowAddWallet] = useState(false);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Custom Hook for Scrolling to Error
-  useScrollToError(error, scrollRef);
 
   // Escape key dismissal
   useEscapeKey(true, onClose);
@@ -783,20 +780,12 @@ const AddTransactionModal: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Validation Error Banner */}
-          {error && (
-            <div className="px-6 pt-4 animate-in fade-in slide-in-from-top-2">
-              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2">
-                <AlertCircle size={18} /> {error}
-              </div>
-            </div>
-          )}
-
           {/* Step Content with Animation */}
           <div
             ref={scrollRef}
             className="p-6 overflow-y-auto flex-1 custom-scrollbar"
           >
+            <FormError error={error} />
             <AnimatePresence mode="wait" custom={direction}>
               <MotionDiv
                 key={step}

@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../utils";
 import { useData } from "../../context/DataContext";
 import NavMoreSheet from "./NavMoreSheet";
+import { useAiSettings } from "../../hooks/useAiSettings";
 
 interface BottomNavProps {
   isMoreOpen: boolean;
@@ -53,6 +54,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
   const { t } = useTranslation();
   const location = useLocation();
   const { navPreferences } = useData();
+  const { enableAi } = useAiSettings();
 
   const isTablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -66,6 +68,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
   // Full catalog of possible items with outline and solid icons
   const allItems: Record<string, { icon: LucideIcon; label: string }> = {
     "/dashboard": { icon: LayoutDashboard, label: t("common.dashboard") },
+    ...(enableAi ? { "/ask-budgeity": { icon: Sparkles, label: "Ask Budgeity" } } : {}),
     "/analytics": { icon: BarChart3, label: t("common.analytics") },
     "/reports": { icon: FileBarChart2, label: t("common.reports") },
     "/transactions": { icon: ArrowRightLeft, label: t("common.transactions") },

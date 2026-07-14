@@ -45,6 +45,11 @@ type TranslationKeys =
   | "common.send_feedback"
   | "common.hidden_balances"
   | "common.show_balances"
+  | "common.hide_balances"
+  | "common.import_export"
+  | "common.households"
+  | "common.household_settings"
+  | "common.referrals"
   | "common.active_items"
   | "common.from"
   | "common.to"
@@ -238,6 +243,8 @@ type TranslationKeys =
   | "subscriptions.newSubscription"
   | "subscriptions.serviceName"
   | "subscriptions.serviceNamePlaceholder"
+  | "subscriptions.errNoName"
+  | "subscriptions.errInvalidAmount"
   | "subscriptions.autoPay"
   | "subscriptions.autoPayDesc"
   | "subscriptions.manualTag"
@@ -895,7 +902,24 @@ type TranslationKeys =
   | "analytics.add_section"
   | "analytics.all_widgets_hidden"
   | "analytics.no_widgets_enabled"
-  | "analytics.click_edit_instructions";
+  | "analytics.click_edit_instructions"
+  | "adminReferrals.totalRecorded"
+  | "adminReferrals.topAcquisition"
+  | "adminReferrals.quickShares"
+  | "adminReferrals.detailedPerformance"
+  | "adminReferrals.signupsList"
+  | "adminReferrals.searchPlaceholder"
+  | "adminReferrals.filterPlaceholder"
+  | "adminReferrals.allChannels"
+  | "adminReferrals.noRecords"
+  | "adminReferrals.anonymousUser"
+  | "adminReferrals.justNow"
+  | "adminReferrals.deleteTitle"
+  | "adminReferrals.deleteMessage"
+  | "adminReferrals.deleteSuccess"
+  | "adminReferrals.deleteRecord"
+  | "adminReferrals.response"
+  | "adminReferrals.responses";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -940,6 +964,11 @@ declare module "i18next" {
           send_feedback: string;
           hidden_balances: string;
           show_balances: string;
+          hide_balances: string;
+          import_export: string;
+          households: string;
+          household_settings: string;
+          referrals: string;
           active_items: string;
           from: string;
           to: string;
@@ -1147,6 +1176,8 @@ declare module "i18next" {
           newSubscription: string;
           serviceName: string;
           serviceNamePlaceholder: string;
+          errNoName: string;
+          errInvalidAmount: string;
           autoPay: string;
           autoPayDesc: string;
           manualTag: string;
@@ -1867,6 +1898,25 @@ declare module "i18next" {
           all_widgets_hidden: string;
           no_widgets_enabled: string;
           click_edit_instructions: string;
+        };
+        adminReferrals: {
+          totalRecorded: string;
+          topAcquisition: string;
+          quickShares: string;
+          detailedPerformance: string;
+          signupsList: string;
+          searchPlaceholder: string;
+          filterPlaceholder: string;
+          allChannels: string;
+          noRecords: string;
+          anonymousUser: string;
+          justNow: string;
+          deleteTitle: string;
+          deleteMessage: string;
+          deleteSuccess: string;
+          deleteRecord: string;
+          response: string;
+          responses: string;
         };
       };
     };

@@ -14,6 +14,7 @@ import {
   Wallet,
   Globe,
   Route,
+  Sparkles,
 } from "lucide-react";
 import {
   CURRENCIES,
@@ -27,6 +28,7 @@ import { useTour } from "../context/TourContext";
 import { useTranslation } from "react-i18next";
 import AppLockSettings from "../components/applock/AppLockSettings";
 import { useLocation } from "react-router-dom";
+import { useAiSettings } from "../hooks/useAiSettings";
 
 const Settings: React.FC = () => {
   const {
@@ -51,9 +53,22 @@ const Settings: React.FC = () => {
   const { startTour } = useTour();
   const { t, i18n } = useTranslation();
 
+  const {
+    enableAi,
+    floatingAssistant,
+    openFloatingAutomatically,
+    suggestedPrompts,
+    markdownRendering,
+    aiAnimations,
+    autoScroll,
+    updateSetting,
+    clearConversations,
+  } = useAiSettings();
+
   const [confirmResetData, setConfirmResetData] = useState(false);
   const [showAddWallet, setShowAddWallet] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   const location = useLocation();
 
@@ -459,6 +474,156 @@ const Settings: React.FC = () => {
 
       {/* Security — App Lock Settings */}
       <AppLockSettings />
+
+      {/* Artificial Intelligence */}
+      <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">
+        <h3 className="text-xl font-bold flex items-center gap-2">
+          <Sparkles className="text-brand-500" size={24} />{" "}
+          Artificial Intelligence
+        </h3>
+
+        {/* Enable AI Master Toggle */}
+        <div className="flex items-center justify-between">
+          <div className="text-left">
+            <div className="font-bold text-lg">Enable AI Assistant</div>
+            <div className="text-sm text-slate-500">
+              Master toggle to completely show or hide the AI assistant throughout the application.
+            </div>
+          </div>
+          <button
+            onClick={() => updateSetting("enableAi", !enableAi)}
+            className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${enableAi ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+          >
+            <span
+              className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${enableAi ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+            />
+          </button>
+        </div>
+
+        {enableAi && (
+          <div className="space-y-6 pt-6 border-t border-slate-100 dark:border-zinc-800">
+            {/* Floating Assistant FAB */}
+            <div className="flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">Floating AI Button</div>
+                <div className="text-sm text-slate-500">
+                  Show a floating AI button in the bottom-right corner for quick drawer access.
+                </div>
+              </div>
+              <button
+                onClick={() => updateSetting("floatingAssistant", !floatingAssistant)}
+                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${floatingAssistant ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${floatingAssistant ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                />
+              </button>
+            </div>
+
+            {/* Suggested Prompts */}
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">Suggested Prompts</div>
+                <div className="text-sm text-slate-500">
+                  Display helpful quick-starting chips when starting a new discussion.
+                </div>
+              </div>
+              <button
+                onClick={() => updateSetting("suggestedPrompts", !suggestedPrompts)}
+                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${suggestedPrompts ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${suggestedPrompts ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                />
+              </button>
+            </div>
+
+            {/* Markdown Rendering */}
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">Markdown Formatting</div>
+                <div className="text-sm text-slate-500">
+                  Render rich structures like lists, tables, bold text, and blockquotes.
+                </div>
+              </div>
+              <button
+                onClick={() => updateSetting("markdownRendering", !markdownRendering)}
+                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${markdownRendering ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${markdownRendering ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                />
+              </button>
+            </div>
+
+            {/* Animations */}
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">AI UI Animations</div>
+                <div className="text-sm text-slate-500">
+                  Enable smooth transitions and motion updates in the chat interface.
+                </div>
+              </div>
+              <button
+                onClick={() => updateSetting("aiAnimations", !aiAnimations)}
+                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${aiAnimations ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${aiAnimations ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                />
+              </button>
+            </div>
+
+            {/* Auto Scroll */}
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">Auto Scroll</div>
+                <div className="text-sm text-slate-500">
+                  Automatically scroll the viewport down to follow newly generated words.
+                </div>
+              </div>
+              <button
+                onClick={() => updateSetting("autoScroll", !autoScroll)}
+                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${autoScroll ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${autoScroll ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                />
+              </button>
+            </div>
+
+            {/* Clear History Button */}
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="text-left">
+                <div className="font-bold text-lg">Clear All Conversations</div>
+                <div className="text-sm text-rose-500/80">
+                  Delete all local discussion threads and message histories. This cannot be undone.
+                </div>
+              </div>
+              <button
+                onClick={() => setShowClearConfirm(true)}
+                className="px-4 py-2 bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-950 text-rose-600 font-bold rounded-xl hover:bg-rose-100 transition-colors whitespace-nowrap animate-pulse hover:animate-none"
+              >
+                Clear History
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <ConfirmModal
+        isOpen={showClearConfirm}
+        onClose={() => setShowClearConfirm(false)}
+        onConfirm={() => {
+          clearConversations();
+          success("All AI conversations have been cleared.");
+          setShowClearConfirm(false);
+        }}
+        title="Clear AI Conversations"
+        message="Are you sure you want to delete all stored AI chat conversations? This action is permanent and cannot be undone."
+        confirmText="Clear History"
+        isDestructive
+      />
 
       {/* Danger Zone */}
       <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">

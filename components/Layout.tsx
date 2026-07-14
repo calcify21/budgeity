@@ -68,6 +68,8 @@ import ChangePhotoModal from "./ChangePhotoModal";
 import AvatarCropModal from "./AvatarCropModal";
 import FullPhotoViewModal from "./FullPhotoViewModal";
 import ProfileDropdown from "./ProfileDropdown";
+import { useAiSettings } from "../hooks/useAiSettings";
+import { FloatingAiAssistant } from "./FloatingAiAssistant";
 
 // Custom Logout Icon for Specific Animation
 const CustomLogoutIcon = ({ size = 20 }: { size?: number }) => (
@@ -188,6 +190,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { t } = useTranslation();
   const location = useLocation();
+  const { enableAi } = useAiSettings();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isMobileNavSheetOpen, setIsMobileNavSheetOpen] = useState(false);
@@ -363,6 +366,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             className: "tour-nav-dashboard",
           },
+          ...(enableAi ? [
+            {
+              to: "/ask-budgeity",
+              icon: Sparkles,
+              label: "Ask Budgeity",
+              className: "tour-nav-ask-budgeity",
+            }
+          ] : []),
         ],
       },
       {
@@ -453,14 +464,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {
             to: "/export",
             icon: Download,
-            label: "Import & Export",
+            label: t("common.import_export"),
 
             className: "tour-nav-export",
           },
           {
             to: "/households",
             icon: Users,
-            label: "Households",
+            label: t("common.households"),
 
             className: "tour-nav-households",
           },
@@ -469,7 +480,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 {
                   to: "/household-settings",
                   icon: Home,
-                  label: "Household Settings",
+                  label: t("common.household_settings"),
       
                 },
               ]
@@ -516,7 +527,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {
             to: "/admin/referrals",
             icon: Users,
-            label: "Referrals",
+            label: t("common.referrals"),
 
             className:
               location.pathname === "/admin/referrals"
@@ -528,7 +539,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
 
     return items;
-  }, [t, activeWorkspace, isAdmin, location.pathname]);
+  }, [t, activeWorkspace, isAdmin, location.pathname, enableAi]);
 
   const filteredNavItems = navItems
     .map((section) => ({
@@ -719,7 +730,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {/* Invite Friends */}
           <div className="w-full">
             <Tooltip
-              content={isSidebarCollapsed ? "Invite Friends" : ""}
+              content={isSidebarCollapsed ? t("common.invite_friends") : ""}
               side="right"
               disabled={!isSidebarCollapsed}
             >
@@ -736,7 +747,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 />
                 {!isSidebarCollapsed && (
                   <span className="font-medium text-sm whitespace-nowrap">
-                    Invite Friends
+                    {t("common.invite_friends")}
                   </span>
                 )}
               </button>
@@ -746,7 +757,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {/* Feedback */}
           <div className="w-full">
             <Tooltip
-              content={isSidebarCollapsed ? "Send Feedback" : ""}
+              content={isSidebarCollapsed ? t("common.send_feedback") : ""}
               side="right"
               disabled={!isSidebarCollapsed}
             >
@@ -763,7 +774,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 />
                 {!isSidebarCollapsed && (
                   <span className="font-medium text-sm whitespace-nowrap">
-                    Send Feedback
+                    {t("common.send_feedback")}
                   </span>
                 )}
               </button>
@@ -776,8 +787,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               content={
                 isSidebarCollapsed
                   ? hideAmounts
-                    ? "Show Balances"
-                    : "Hide Balances"
+                    ? t("common.show_balances")
+                    : t("common.hide_balances")
                   : ""
               }
               side="right"
@@ -811,7 +822,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   )}
                   {!isSidebarCollapsed && (
                     <span className="font-medium text-sm whitespace-nowrap">
-                      {hideAmounts ? "Hidden Balances" : "Show Balances"}
+                      {hideAmounts ? t("common.hidden_balances") : t("common.show_balances")}
                     </span>
                   )}
                 </div>
@@ -1290,6 +1301,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           />
         )}
       </AnimatePresence>
+      <FloatingAiAssistant />
     </div>
   );
 };

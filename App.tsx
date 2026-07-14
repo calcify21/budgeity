@@ -25,6 +25,7 @@ const Subscriptions = React.lazy(() => import("./pages/Subscriptions"));
 const Export = React.lazy(() => import("./pages/ImportExport"));
 const Reports = React.lazy(() => import("./pages/Reports"));
 const ShoppingList = React.lazy(() => import("./pages/ShoppingList"));
+const AskBudgeity = React.lazy(() => import("./pages/AskBudgeity"));
 const Settings = React.lazy(() => import("./pages/Settings"));
 const AccountInfo = React.lazy(() => import("./pages/AccountInfo"));
 const HouseholdSettings = React.lazy(() => import("./pages/HouseholdSettings"));
@@ -269,6 +270,7 @@ const AppContent: React.FC = () => {
               <Route path="/export" element={<Export />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/shopping-list" element={<ShoppingList />} />
+              <Route path="/ask-budgeity" element={<AskBudgeity />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/account-info" element={<AccountInfo />} />
               <Route

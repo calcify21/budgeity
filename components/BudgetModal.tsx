@@ -16,9 +16,9 @@ import CustomSelect from "./CustomSelect";
 import { cn, parseAmountWithSuffix } from "../utils";
 import WalletModal from "./WalletModal";
 import CategoryModal from "./CategoryModal";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
+import FormError from "./ui/FormError";
 
 // Fix motion type
 const MotionDiv = motion.div as any;
@@ -87,11 +87,10 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
     }
   }, [budgetToEdit, categories]);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
   const { success, error: toastError } = useToast();
   const [error, setError] = useState("");
 
-  useScrollToError(error, scrollRef);
+  const scrollRef = useRef<HTMLDivElement>(null);
   useEscapeKey(true, onClose);
 
   const handleNext = () => {
@@ -442,11 +441,7 @@ const BudgetModal: React.FC<Props> = ({ onClose, budgetToEdit }) => {
             ref={scrollRef}
             className="px-8 pb-8 overflow-y-auto custom-scrollbar flex-1"
           >
-            {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 mb-6">
-                <AlertCircle size={18} /> {error}
-              </div>
-            )}
+            <FormError error={error} />
 
             <form
               onSubmit={handleSubmit}

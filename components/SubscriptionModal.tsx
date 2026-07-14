@@ -8,6 +8,7 @@ import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useData } from "../context/DataContext";
 import CustomCheckbox from "./CustomCheckbox";
 import { cn, parseAmountWithSuffix } from "../utils";
+import FormError from "./ui/FormError";
 
 const MotionDiv = motion.div as any;
 
@@ -109,12 +110,12 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
     setError("");
     if (step === 1) {
       if (!name.trim()) {
-        setError(t("subscriptions.serviceNamePlaceholder")); // fallback
+        setError(t("subscriptions.errNoName"));
         return;
       }
       const parsedAmount = parseAmountWithSuffix(amount);
       if (parsedAmount <= 0) {
-        setError(t("walletModal.errNegativeCash")); // fallback error for invalid amount
+        setError(t("subscriptions.errInvalidAmount"));
         return;
       }
       setDirection(1);
@@ -476,11 +477,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
 
               {/* Scrollable Content */}
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 custom-scrollbar">
-                {error && (
-                  <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 mb-4">
-                    <AlertCircle size={18} /> {error}
-                  </div>
-                )}
+                <FormError error={error} />
 
                 <form
                   id="subForm"

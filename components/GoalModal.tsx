@@ -9,7 +9,7 @@ import { COLORS } from "../constants";
 import { cn, parseAmountWithSuffix } from "../utils";
 import { useData } from "../context/DataContext";
 import { useEscapeKey } from "../hooks/useEscapeKey";
-import { useScrollToError } from "../hooks/useScrollToError";
+import FormError from "./ui/FormError";
 
 const MotionDiv = motion.div as any;
 
@@ -51,7 +51,6 @@ export const GoalModal: React.FC<GoalModalProps> = ({
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
 
   // Sync state with editing goal
   useEffect(() => {
@@ -293,11 +292,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
               {/* Scrollable Content */}
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 custom-scrollbar space-y-6">
-                {error && (
-                  <div className="p-4 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-bold rounded-2xl flex items-center gap-2">
-                    <AlertCircle size={18} /> {error}
-                  </div>
-                )}
+                <FormError error={error} />
 
                 <form id="goalForm" onSubmit={handleSaveGoal} className="space-y-6 h-full" noValidate>
                   <AnimatePresence mode="wait" custom={direction}>

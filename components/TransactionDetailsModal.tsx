@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useData } from "../context/DataContext";
 import { Transaction } from "../types";
 import { formatDate, getCategoryIcon } from "../utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   X,
   Pencil,
@@ -56,9 +56,9 @@ const TransactionDetailsModal: React.FC<Props> = ({
   };
 
   return (
-    <AnimatePresence>
+    <>
       <div className="fixed inset-0 z-[55] overflow-y-auto">
-        <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4">
+          <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4">
           <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -363,7 +363,7 @@ const TransactionDetailsModal: React.FC<Props> = ({
         confirmText={t("txDetails.delete")}
         isDestructive
       />
-    </AnimatePresence>
+    </>
   );
 };
 

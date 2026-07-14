@@ -40,6 +40,7 @@ import { useData } from "../../context/DataContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useToast } from "../../context/ToastContext";
+import { useAiSettings } from "../../hooks/useAiSettings";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { Reorder, useDragControls } from "framer-motion";
@@ -240,6 +241,7 @@ const NavMoreSheet: React.FC<NavMoreSheetProps> = ({
   const location = useLocation();
   const { navPreferences, updateNavPreferences, isAdmin } = useData();
   const { error } = useToast();
+  const { enableAi } = useAiSettings();
   const [isCustomizing, setIsCustomizing] = React.useState(false);
   const [localPinnedIds, setLocalPinnedIds] = React.useState<string[]>([]);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -273,6 +275,7 @@ const NavMoreSheet: React.FC<NavMoreSheetProps> = ({
         title: t("common.overview", "Overview"),
         items: [
           { to: "/dashboard", icon: LayoutDashboard, label: t("common.dashboard") },
+          ...(enableAi ? [{ to: "/ask-budgeity", icon: Sparkles, label: "Ask Budgeity" }] : []),
         ],
       },
       {
@@ -335,7 +338,7 @@ const NavMoreSheet: React.FC<NavMoreSheetProps> = ({
     }
 
     return items;
-  }, [t, activeWorkspace.type, isAdmin]);
+  }, [t, activeWorkspace.type, isAdmin, enableAi]);
 
   const navLinks = React.useMemo(() => {
     return navItems.flatMap((s) => s.items);

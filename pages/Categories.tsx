@@ -29,8 +29,13 @@ const ReorderGroup = Reorder.Group as any;
 const ReorderItem = Reorder.Item as any;
 
 const Categories: React.FC = () => {
-  const { categories, deleteCategory, reorderCategories, resetCategories } =
-    useData();
+  const {
+    categories,
+    deleteCategory,
+    reorderCategories,
+    resetCategories,
+    budgets,
+  } = useData();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,7 +49,13 @@ const Categories: React.FC = () => {
     new Set(),
   );
   const [isSubModalOpen, setIsSubModalOpen] = useState(false);
-  const [subCategoryEditing, setSubCategoryEditing] = useState<Category | undefined>(undefined);
+  const [subCategoryEditing, setSubCategoryEditing] = useState<
+    Category | undefined
+  >(undefined);
+
+  const linkedBudgetsCount = categoryToDelete
+    ? budgets.filter((b) => b.categoryId === categoryToDelete).length
+    : 0;
 
   useEffect(() => {
     if (searchParams.get("add") === "true") {
@@ -93,7 +104,10 @@ const Categories: React.FC = () => {
             {t("common.categories")}
           </h2>
           <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
-            {t("categories.description", "Create and manage custom categories and subcategories to classify your cash flows.")}
+            {t(
+              "categories.description",
+              "Create and manage custom categories and subcategories to classify your cash flows.",
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
@@ -210,7 +224,11 @@ const Categories: React.FC = () => {
           if (categoryToDelete) deleteCategory(categoryToDelete);
         }}
         title={t("categories.deleteCategory")}
-        message={t("categories.deleteCategoryMessage")}
+        message={
+          linkedBudgetsCount > 0
+            ? `${t("categories.deleteCategoryMessage")} Warning: There are ${linkedBudgetsCount} active budget(s) linked to this category that will be deleted.`
+            : t("categories.deleteCategoryMessage")
+        }
         confirmText={t("common.delete")}
         isDestructive
       />
@@ -277,7 +295,10 @@ function CategoryRow({
             <Icon size={20} />
           </div>
 
-          <div className="flex-1 cursor-pointer" onClick={() => onToggleExpand(cat.id)}>
+          <div
+            className="flex-1 cursor-pointer"
+            onClick={() => onToggleExpand(cat.id)}
+          >
             <div className="font-bold text-slate-800 dark:text-slate-100">
               {cat.name}
             </div>
@@ -303,7 +324,11 @@ function CategoryRow({
               onClick={() => onToggleExpand(cat.id)}
               className="p-2 text-slate-400 hover:text-brand-600 rounded-xl transition-colors"
             >
-              {isExpanded ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+              {isExpanded ? (
+                <ChevronDown size={20} />
+              ) : (
+                <ChevronRight size={20} />
+              )}
             </button>
           </div>
         </div>

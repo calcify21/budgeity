@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import IconPicker from "./IconPicker";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useTranslation } from "react-i18next";
+import FormError from "./ui/FormError";
 
 // Cast motion component to avoid type issues
 const MotionDiv = motion.div as any;
@@ -128,7 +128,6 @@ const WalletModal: React.FC<Props> = ({
   const [error, setError] = useState("");
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(true, onClose);
 
   const handleNext = () => {
@@ -425,11 +424,7 @@ const WalletModal: React.FC<Props> = ({
             ref={scrollRef}
             className="p-8 overflow-y-auto custom-scrollbar flex-1"
           >
-            {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 mb-4">
-                <AlertCircle size={18} /> {error}
-              </div>
-            )}
+            <FormError error={error} />
 
             <form onSubmit={handleSubmit} className="space-y-5 h-full" noValidate>
               <AnimatePresence mode="wait" custom={direction}>

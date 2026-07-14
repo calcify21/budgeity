@@ -3,9 +3,9 @@ import { useHousehold } from "../context/HouseholdContext";
 import { X, Home, Plus, Loader2, AlertCircle } from "lucide-react";
 import IconPicker from "./IconPicker";
 import { useToast } from "../context/ToastContext";
-import { useScrollToError } from "../hooks/useScrollToError";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { motion, AnimatePresence } from "framer-motion";
+import FormError from "./ui/FormError";
 
 const MotionDiv = motion.div as any;
 
@@ -24,7 +24,6 @@ const HouseholdModal: React.FC<HouseholdModalProps> = ({ isOpen, onClose }) => {
   const [error, setError] = useState("");
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollToError(error, scrollRef);
   useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
@@ -88,11 +87,7 @@ const HouseholdModal: React.FC<HouseholdModalProps> = ({ isOpen, onClose }) => {
           ref={scrollRef}
           className="p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar"
         >
-          {error && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-sm font-medium rounded-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-              <AlertCircle size={18} /> {error}
-            </div>
-          )}
+          <FormError error={error} />
 
           <div>
             <label className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
