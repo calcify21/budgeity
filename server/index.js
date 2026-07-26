@@ -91,6 +91,11 @@ const server = http.createServer(async (req, res) => {
     });
   } 
   
+  else if (req.url === '/ping' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', ts: Date.now() }));
+  }
+
   else {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Not Found' }));

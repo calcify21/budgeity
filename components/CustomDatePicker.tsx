@@ -19,6 +19,7 @@ interface Props {
   maxDate?: string;
   minDate?: string;
   mode?: "date" | "month" | "year";
+  compact?: boolean;
 }
 
 const DAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -40,11 +41,12 @@ const MONTHS = [
 const CustomDatePicker: React.FC<Props> = ({
   value,
   onChange,
-  label = "Date",
+  label,
   className,
   maxDate,
   minDate,
   mode = "date",
+  compact = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"days" | "months" | "years">("days");
@@ -266,18 +268,19 @@ const CustomDatePicker: React.FC<Props> = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "w-full px-3.5 py-2 bg-slate-50 dark:bg-zinc-900/50 border rounded-xl font-semibold text-sm transition-all flex items-center gap-2.5",
+          "w-full bg-white dark:bg-zinc-900 border font-semibold transition-all flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-500/20",
+          compact ? "px-2.5 py-1.5 text-xs rounded-xl" : "px-4 py-3 text-sm rounded-2xl",
           isOpen
             ? "border-brand-500 ring-2 ring-brand-500/20 bg-white dark:bg-zinc-900"
-            : "border-slate-200 dark:border-zinc-800 hover:bg-slate-100/70 dark:hover:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700",
+            : "border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700",
           className,
         )}
       >
-        <CalendarIcon size={16} className="text-brand-500 dark:text-brand-400 shrink-0" />
+        <CalendarIcon size={compact ? 12 : 16} className="text-brand-500 dark:text-brand-400 shrink-0" />
         <span
           className={cn(
             "flex-1 text-left truncate",
-            mode === "date" ? "text-sm" : "text-xs",
+            compact ? "text-xs" : (mode === "date" ? "text-sm" : "text-xs"),
             value
               ? "text-slate-800 dark:text-zinc-100 font-bold"
               : "text-slate-400 dark:text-zinc-500 font-medium",
@@ -290,7 +293,8 @@ const CustomDatePicker: React.FC<Props> = ({
           viewBox="0 0 20 20"
           fill="currentColor"
           className={cn(
-            "w-4 h-4 text-slate-400 dark:text-zinc-500 transition-transform duration-200 shrink-0",
+            "text-slate-400 dark:text-zinc-500 transition-transform duration-200 shrink-0",
+            compact ? "w-3 h-3" : "w-4 h-4",
             isOpen && "rotate-180 text-brand-500 dark:text-brand-400"
           )}
         >

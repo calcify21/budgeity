@@ -59,16 +59,14 @@ const BottomNav: React.FC<BottomNavProps> = ({
   const isTablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
-
-
   if (isDesktop) return null;
-
-
 
   // Full catalog of possible items with outline and solid icons
   const allItems: Record<string, { icon: LucideIcon; label: string }> = {
     "/dashboard": { icon: LayoutDashboard, label: t("common.dashboard") },
-    ...(enableAi ? { "/ask-budgeity": { icon: Sparkles, label: "Ask Budgeity" } } : {}),
+    ...(enableAi
+      ? { "/ask-budgeity": { icon: Sparkles, label: "Ask Budgeity" } }
+      : {}),
     "/analytics": { icon: BarChart3, label: t("common.analytics") },
     "/reports": { icon: FileBarChart2, label: t("common.reports") },
     "/transactions": { icon: ArrowRightLeft, label: t("common.transactions") },
@@ -78,7 +76,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
     "/budgets": { icon: PiggyBank, label: t("common.budgets") },
     "/shopping-list": { icon: ShoppingCart, label: t("common.shopping_list") },
     "/categories": { icon: Tags, label: t("common.categories") },
-    "/export": { icon: Download, label: "Import & Export" },
+    "/import-export": { icon: Download, label: "Import & Export" },
     "/household-settings": { icon: Home, label: "Household Settings" },
     "/households": { icon: Users, label: "Households" },
     "/settings": { icon: Settings, label: t("common.settings") },
@@ -132,68 +130,68 @@ const BottomNav: React.FC<BottomNavProps> = ({
           exit={{ y: 100, opacity: 0 }}
           className="tour-bottom-nav-container fixed z-50 bottom-3 sm:bottom-6 left-0 right-0 px-3 sm:px-4 flex justify-center pointer-events-none"
         >
-            <div
-              className={cn(
-                "bottom-nav-floating backdrop-blur-3xl border border-white/20 dark:border-white/10 flex items-center justify-evenly pb-[env(safe-area-inset-bottom,4px)] transition-all duration-300 w-full rounded-[2rem] sm:rounded-[2.5rem] p-1.5 sm:p-2 pointer-events-auto",
-                isTablet ? "max-w-[700px] px-6" : "max-w-[480px] px-1",
-              )}
-            >
-              {leftItems.map((item) => (
-                <NavItem
-                  key={item.to}
-                  item={item}
-                  isActive={location.pathname === item.to}
-                />
-              ))}
+          <div
+            className={cn(
+              "bottom-nav-floating backdrop-blur-3xl border border-white/20 dark:border-white/10 flex items-center justify-evenly pb-[env(safe-area-inset-bottom,4px)] transition-all duration-300 w-full rounded-[2rem] sm:rounded-[2.5rem] p-1.5 sm:p-2 pointer-events-auto",
+              isTablet ? "max-w-[700px] px-6" : "max-w-[480px] px-1",
+            )}
+          >
+            {leftItems.map((item) => (
+              <NavItem
+                key={item.to}
+                item={item}
+                isActive={location.pathname === item.to}
+              />
+            ))}
 
-              {/* Center Add Button */}
-              <div className="relative flex items-center justify-center shrink-0">
-                <motion.button
-                  onClick={onAddClick}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="tour-fab-add group relative flex items-center justify-center w-12 h-12 rounded-full shadow-lg shadow-brand-500/40 hover:shadow-brand-500/60 transition-all duration-500 focus:outline-none focus:ring-4 focus:ring-brand-500/30"
-                  aria-label="Add Transaction"
-                >
-                  <div className="absolute inset-[-4px] bg-gradient-to-r from-brand-400 via-indigo-500 to-purple-500 rounded-full opacity-50 blur-md group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                  <div className="absolute inset-0 rounded-full border border-brand-400/50 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
-                  <div className="absolute inset-0 rounded-full border border-indigo-400/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite_1s] pointer-events-none" />
-                  <div className="relative w-full h-full bg-gradient-to-br from-brand-500 to-indigo-600 rounded-full overflow-hidden flex items-center justify-center border border-white/20">
-                    <div className="absolute inset-0 w-full h-full bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.4)_50%,transparent_75%,transparent_100%)] bg-[length:250%_250%,100%_100%] bg-no-repeat [background-position:-100%_0,0_0] group-hover:[transition:background-position_2s_ease_infinite] group-hover:animate-[shimmer_2s_infinite]" />
-                    <motion.div
-                      className="relative z-10 text-white drop-shadow-md"
-                      initial={{ rotate: 0 }}
-                      whileHover={{ rotate: 180 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 200,
-                        damping: 10,
-                      }}
-                    >
-                      <Plus size={26} strokeWidth={3} />
-                    </motion.div>
-                  </div>
-                </motion.button>
-              </div>
-
-              {rightItems.map((item) => (
-                <NavItem
-                  key={item.to}
-                  item={item}
-                  isActive={location.pathname === item.to}
-                />
-              ))}
-
-              <button
-                onClick={() => setIsMoreOpen(true)}
-                className="tour-nav-more flex flex-col items-center justify-center min-w-[48px] sm:min-w-[64px] h-14 rounded-2xl text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors shrink-0"
+            {/* Center Add Button */}
+            <div className="relative flex items-center justify-center shrink-0">
+              <motion.button
+                onClick={onAddClick}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="tour-fab-add group relative flex items-center justify-center w-12 h-12 rounded-full shadow-lg shadow-brand-500/40 hover:shadow-brand-500/60 transition-all duration-500 focus:outline-none focus:ring-4 focus:ring-brand-500/30"
+                aria-label="Add Transaction"
               >
-                <div className="h-6 flex items-center justify-center">
-                  <Menu size={24} strokeWidth={1.5} />
+                <div className="absolute inset-[-4px] bg-gradient-to-r from-brand-400 via-indigo-500 to-purple-500 rounded-full opacity-50 blur-md group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <div className="absolute inset-0 rounded-full border border-brand-400/50 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
+                <div className="absolute inset-0 rounded-full border border-indigo-400/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite_1s] pointer-events-none" />
+                <div className="relative w-full h-full bg-gradient-to-br from-brand-500 to-indigo-600 rounded-full overflow-hidden flex items-center justify-center border border-white/20">
+                  <div className="absolute inset-0 w-full h-full bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.4)_50%,transparent_75%,transparent_100%)] bg-[length:250%_250%,100%_100%] bg-no-repeat [background-position:-100%_0,0_0] group-hover:[transition:background-position_2s_ease_infinite] group-hover:animate-[shimmer_2s_infinite]" />
+                  <motion.div
+                    className="relative z-10 text-white drop-shadow-md"
+                    initial={{ rotate: 0 }}
+                    whileHover={{ rotate: 180 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 200,
+                      damping: 10,
+                    }}
+                  >
+                    <Plus size={26} strokeWidth={3} />
+                  </motion.div>
                 </div>
-              </button>
+              </motion.button>
             </div>
-          </motion.div>
+
+            {rightItems.map((item) => (
+              <NavItem
+                key={item.to}
+                item={item}
+                isActive={location.pathname === item.to}
+              />
+            ))}
+
+            <button
+              onClick={() => setIsMoreOpen(true)}
+              className="tour-nav-more flex flex-col items-center justify-center min-w-[48px] sm:min-w-[64px] h-14 rounded-2xl text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors shrink-0"
+            >
+              <div className="h-6 flex items-center justify-center">
+                <Menu size={24} strokeWidth={1.5} />
+              </div>
+            </button>
+          </div>
+        </motion.div>
       </AnimatePresence>
 
       <NavMoreSheet
@@ -211,10 +209,10 @@ const BottomNav: React.FC<BottomNavProps> = ({
   );
 };
 
-const NavItem: React.FC<{ item: { to: string; icon: LucideIcon; label: string }; isActive: boolean }> = ({
-  item,
-  isActive,
-}) => {
+const NavItem: React.FC<{
+  item: { to: string; icon: LucideIcon; label: string };
+  isActive: boolean;
+}> = ({ item, isActive }) => {
   const Icon = item.icon;
 
   return (

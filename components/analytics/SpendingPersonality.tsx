@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Transaction } from "../../types";
 import { useData } from "../../context/DataContext";
-import { computeSpendingPersonality, excludeTransfers, computeSpendingNatureBreakdown } from "../../utils/analyticsEngine";
+import { computeSpendingPersonality, excludeTransfers, computeBudgetComplianceScore } from "../../utils/analyticsEngine";
 import { Sparkles } from "lucide-react";
 import Tooltip from "../Tooltip";
 
@@ -40,12 +40,11 @@ export const SpendingPersonality: React.FC<Props> = ({ transactions }) => {
     const smallTxs = expenseTxs.filter((t) => t.amount <= 200);
     const impulsePct = expenseTxs.length > 0 ? Math.round((smallTxs.length / expenseTxs.length) * 100) : 0;
 
-    const nature = computeSpendingNatureBreakdown(real, categories);
-    const essentialPct = nature.mustPct + nature.needPct;
+    const complianceVal = computeBudgetComplianceScore(real, budgets, categories);
 
     return [
       { label: "Savings Rate",      value: savingsRate, color: "bg-emerald-500", good: true },
-      { label: "Essential Spend",   value: essentialPct, color: "bg-blue-500", good: true },
+      { label: "Budget Compliance", value: Math.round(complianceVal), color: "bg-blue-500", good: true },
       { label: "Weekend Spending",  value: weekendPct, color: "bg-amber-500", good: false },
       { label: "Impulse Purchases", value: impulsePct, color: "bg-rose-500", good: false },
     ];
@@ -67,7 +66,7 @@ export const SpendingPersonality: React.FC<Props> = ({ transactions }) => {
   }
 
   return (
-    <Tooltip content="Your spending personality is calculated from savings rate, weekend spending patterns, impulse purchase frequency, and essential vs discretionary ratio.">
+    <Tooltip content="Your spending personality is calculated from savings rate, weekend spending patterns, impulse purchase frequency, and budget compliance.">
       <div className={`glass-card rounded-[2rem] p-6 bg-gradient-to-br ${gradients.from} ${gradients.to}`}>
         {/* Header */}
         <div className="flex items-center gap-2 mb-5">

@@ -3,7 +3,6 @@ import {
   Category,
   ReferralOption,
   Wallet,
-  SpendingNature,
   AnalyticsWidgetConfig,
   AnalyticsSection,
   DashboardWidgetConfig,
@@ -501,25 +500,7 @@ export const INITIAL_WALLETS: Wallet[] = [
   },
 ];
 
-// ── Spending Nature Mapping ──────────────────────────────────────────
-// Maps category IDs → default spending nature (Must / Need / Want)
-export const SPENDING_NATURE_MAP: Record<string, SpendingNature> = {
-  // Must — unavoidable critical expenses
-  cat_housing: "must",
-  cat_bills: "must",
-  cat_fees: "must",
 
-  // Need — important but adjustable
-  cat_food: "need",
-  cat_transport: "need",
-  cat_health: "need",
-  cat_education: "need",
-
-  // Want — discretionary spending
-  cat_shopping: "want",
-  cat_entertainment: "want",
-  cat_lifestyle: "want",
-};
 
 // ── Default Analytics Widgets ────────────────────────────────────────
 export const ANALYTICS_SECTION_DEFAULTS: AnalyticsSection[] = [
@@ -562,7 +543,6 @@ export const ANALYTICS_WIDGET_DEFAULTS: AnalyticsWidgetConfig[] = [
     order: 6,
     section: "Spending Behavior",
   },
-  { id: "mustNeedWant", enabled: true, order: 7, section: "Spending Behavior" },
   {
     id: "spendingByDay",
     enabled: true,

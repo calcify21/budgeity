@@ -381,13 +381,6 @@ type TranslationKeys =
   | "transactionModal.dateLabel"
   | "transactionModal.noteLabel"
   | "transactionModal.notePlaceholder"
-  | "transactionModal.spendingType"
-  | "transactionModal.must"
-  | "transactionModal.need"
-  | "transactionModal.want"
-  | "transactionModal.critical"
-  | "transactionModal.important"
-  | "transactionModal.discretionary"
   | "transactionModal.next"
   | "transactionModal.saveChanges"
   | "transactionModal.confirmTransaction"
@@ -1328,13 +1321,6 @@ declare module "i18next" {
           dateLabel: string;
           noteLabel: string;
           notePlaceholder: string;
-          spendingType: string;
-          must: string;
-          need: string;
-          want: string;
-          critical: string;
-          important: string;
-          discretionary: string;
           next: string;
           saveChanges: string;
           confirmTransaction: string;

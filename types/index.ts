@@ -1,7 +1,6 @@
 export type TransactionType = "income" | "expense" | "transfer";
 export type WalletType = "cash" | "bank" | "savings";
 export type RecurringFrequency = "daily" | "weekly" | "monthly" | "yearly" | "custom";
-export type SpendingNature = "must" | "need" | "want";
 export type TimeRange =
   | "this_month"
   | "last_month"
@@ -151,7 +150,6 @@ export interface Transaction {
   generatedFromRecurring?: boolean; // Exact duplicate prevention flag
   createdBy?: string;
   lastModifiedBy?: string;
-  spendingNature?: SpendingNature;
 }
 
 export interface RecurringTransaction {

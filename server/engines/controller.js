@@ -1,16 +1,23 @@
-import admin from 'firebase-admin';
-import path from 'path';
-import fs from 'fs';
-import crypto from 'crypto';
-import { callModel } from '../config/fallbackMatrix.js';
-import { runSupervisor } from './supervisor.js';
-import { runTransactionAgent } from './transactionAgent.js';
-import { runQueryAgent } from './queryAgent.js';
-import { compressTransactions } from '../utilities/tokenCompressor.js';
-import { resolveNamesToIds, validateAndSanitizeTransaction, enforceStrictSchema } from '../utilities/dataValidator.js';
-import { checkPromptSafety, validateConfidence } from '../utilities/promptSanitizer.js';
-import { logAuditEvent } from '../utilities/auditLogger.js';
-import { toolRegistry } from './toolRegistry.js';
+import admin from "firebase-admin";
+import path from "path";
+import fs from "fs";
+import crypto from "crypto";
+import { callModel } from "../config/fallbackMatrix.js";
+import { runSupervisor } from "./supervisor.js";
+import { runTransactionAgent } from "./transactionAgent.js";
+import { runQueryAgent } from "./queryAgent.js";
+import { compressTransactions } from "../utilities/tokenCompressor.js";
+import {
+  resolveNamesToIds,
+  validateAndSanitizeTransaction,
+  enforceStrictSchema,
+} from "../utilities/dataValidator.js";
+import {
+  checkPromptSafety,
+  validateConfidence,
+} from "../utilities/promptSanitizer.js";
+import { logAuditEvent } from "../utilities/auditLogger.js";
+import { toolRegistry } from "./toolRegistry.js";
 
 let firestoreDb = null;
 
@@ -20,13 +27,13 @@ let firestoreDb = null;
 export function initFirebaseAdmin() {
   if (firestoreDb) return firestoreDb;
 
-  const useEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === 'true';
-  const projectId = process.env.VITE_FIREBASE_PROJECT_ID || 'budgeity';
+  const useEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === "true";
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID || "budgeity";
 
   if (useEmulator) {
-    process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8085';
-    process.env.FIREBASE_AUTH_EMULATOR_HOST = 'localhost:9099';
-    console.log('[FirebaseAdmin] Emulator host enabled for controller.');
+    process.env.FIRESTORE_EMULATOR_HOST = "localhost:8085";
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = "localhost:9099";
+    console.log("[FirebaseAdmin] Emulator host enabled for controller.");
   }
 
   if (admin.apps.length > 0) {
@@ -35,18 +42,18 @@ export function initFirebaseAdmin() {
   }
 
   try {
-    const saPath = path.resolve(process.cwd(), 'service-account.json');
+    const saPath = path.resolve(process.cwd(), "service-account.json");
     if (fs.existsSync(saPath)) {
-      const sa = JSON.parse(fs.readFileSync(saPath, 'utf8'));
+      const sa = JSON.parse(fs.readFileSync(saPath, "utf8"));
       admin.initializeApp({
         credential: admin.credential.cert(sa),
-        projectId: sa.project_id
+        projectId: sa.project_id,
       });
     } else {
       admin.initializeApp({ projectId });
     }
   } catch (err) {
-    console.warn('[FirebaseAdmin] Controller init warn:', err.message);
+    console.warn("[FirebaseAdmin] Controller init warn:", err.message);
   }
 
   firestoreDb = admin.firestore();
@@ -55,7 +62,7 @@ export function initFirebaseAdmin() {
 
 /**
  * The Hardened Master API Execution Loop.
- * 
+ *
  * @param {string} prompt - User chat input prompt
  * @param {Object} userContext - Current user state containing wallets, categories, budgets, goals, transactions
  * @param {Object} options - Custom execution options
@@ -67,7 +74,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
   const modelsCalled = [];
   let intents = [];
   let success = false;
-  
+
   // 1. Stage 0 Safety Guard
   const safetyCheck = checkPromptSafety(prompt);
   if (!safetyCheck.safe) {
@@ -75,22 +82,22 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
       status: "SAFETY_VIOLATION",
       tldr: "Your message contains **blocked content** and has been rejected for safety reasons.",
       payload: {
-        reason: safetyCheck.reason
-      }
+        reason: safetyCheck.reason,
+      },
     };
-    
+
     // Log failed audit event
     await logAuditEvent({
       requestId,
       prompt,
-      intents: ['SAFETY_BLOCKED'],
+      intents: ["SAFETY_BLOCKED"],
       modelsCalled,
       latencyMs: Date.now() - startTime,
       success: false,
       tokenCounts: { input: 0, output: 0 },
-      costEst: 0
+      costEst: 0,
     });
-    
+
     return errorResponse;
   }
 
@@ -99,14 +106,22 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
   if (chatHistory.length > 0) {
     // Only send last 8 messages to prevent context bloat and token exhaustions
     const recentHistory = chatHistory.slice(-8);
-    formattedHistory = "=== Conversation History ===\n" + recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join("\n") + "\n============================\n\n";
+    formattedHistory =
+      "=== Conversation History ===\n" +
+      recentHistory
+        .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`)
+        .join("\n") +
+      "\n============================\n\n";
   }
 
   try {
     // 2. Call Simplified Supervisor
-    modelsCalled.push('SUPERVISOR');
-    const supervisorResult = await runSupervisor(formattedHistory + prompt, requestId);
-    intents = supervisorResult.intents || ['CHAT'];
+    modelsCalled.push("SUPERVISOR");
+    const supervisorResult = await runSupervisor(
+      formattedHistory + prompt,
+      requestId,
+    );
+    intents = supervisorResult.intents || ["CHAT"];
     const confidence = supervisorResult.confidence || 1.0;
 
     // 3. Stage 0 Confidence Guard
@@ -121,7 +136,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
         latencyMs: Date.now() - startTime,
         success: true,
         tokenCounts: { input: 100, output: 20 },
-        costEst: 0
+        costEst: 0,
       });
       return confidenceCheck;
     }
@@ -134,7 +149,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
     let updatedState = {
       wallets: [...(userContext.wallets || [])],
       goals: [...(userContext.goals || [])],
-      transactions: [...(userContext.transactions || [])]
+      transactions: [...(userContext.transactions || [])],
     };
 
     const compressed = compressTransactions(userContext.transactions || []);
@@ -142,29 +157,43 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
 
     // 4. Sequential Intent Processing Loop
     for (const intent of intents) {
-      if (intent === 'TRANSACTION') {
-        const containsDestructive = /\b(delete|remove|erase|clear|wipe)\b/i.test(prompt);
+      if (intent === "TRANSACTION") {
+        const containsDestructive =
+          /\b(delete|remove|erase|clear|wipe)\b/i.test(prompt);
 
         if (containsDestructive) {
           // Destructive intent: Query Parser first to identify target transaction
-          modelsCalled.push('TRANSACTION');
-          const parsedTx = await runTransactionAgent(prompt, {
-            categories: userContext.categories,
-            wallets: userContext.wallets,
-            recentTransactions: compressed.recentTransactions
-          }, requestId);
+          modelsCalled.push("TRANSACTION");
+          const parsedTx = await runTransactionAgent(
+            prompt,
+            {
+              categories: userContext.categories,
+              wallets: userContext.wallets,
+              recentTransactions: compressed.recentTransactions,
+            },
+            requestId,
+          );
 
-          if (parsedTx.action === 'DELETE' || (parsedTx.transaction && parsedTx.transaction.id)) {
+          if (
+            parsedTx.action === "DELETE" ||
+            (parsedTx.transaction && parsedTx.transaction.id)
+          ) {
             const targetId = parsedTx.transaction.id;
-            const actualTx = (userContext.transactions || []).find(tx => tx.id === targetId);
+            const actualTx = (userContext.transactions || []).find(
+              (tx) => tx.id === targetId,
+            );
 
             if (actualTx) {
               // Halt pipeline and return explicit confirmation contract payload
-              modelsCalled.push('RESPONSE_GENERATOR');
-              const confirmationPrompt = `Create a delete confirmation statement for a transaction of amount $${actualTx.amount.toFixed(2)} with note "${actualTx.note || ''}" on date ${actualTx.date}. Warn that user confirmation is required.`;
-              const confirmationTldr = await callModel('RESPONSE_GENERATOR', `You are the Budgeity Response assistant. Create a brief delete confirmation warning.
+              modelsCalled.push("RESPONSE_GENERATOR");
+              const confirmationPrompt = `Create a delete confirmation statement for a transaction of amount $${actualTx.amount.toFixed(2)} with note "${actualTx.note || ""}" on date ${actualTx.date}. Warn that user confirmation is required.`;
+              const confirmationTldr = await callModel(
+                "RESPONSE_GENERATOR",
+                `You are the Budgeity Response assistant. Create a brief delete confirmation warning.
 Prompt: ${confirmationPrompt}
-Rule: Return a crisp, brief, non-technical TL;DR summary using bold text anchors for actions and cash metrics. No conversational fluff.`, { requestId });
+Rule: Return a crisp, brief, non-technical TL;DR summary using bold text anchors for actions and cash metrics. No conversational fluff.`,
+                { requestId },
+              );
 
               // Log audit event before return
               await logAuditEvent({
@@ -175,7 +204,7 @@ Rule: Return a crisp, brief, non-technical TL;DR summary using bold text anchors
                 latencyMs: Date.now() - startTime,
                 success: true,
                 tokenCounts: { input: 500, output: 120 },
-                costEst: 0
+                costEst: 0,
               });
 
               return {
@@ -184,67 +213,95 @@ Rule: Return a crisp, brief, non-technical TL;DR summary using bold text anchors
                 tldr: confirmationTldr.trim(),
                 payload: {
                   transactionId: targetId,
-                  transaction: actualTx
-                }
+                  transaction: actualTx,
+                },
               };
             }
           }
         }
 
         // Standard transaction parsing (CREATE or UPDATE)
-        modelsCalled.push('TRANSACTION');
-        const parsedTx = await runTransactionAgent(prompt, {
-          categories: userContext.categories,
-          wallets: userContext.wallets,
-          recentTransactions: compressed.recentTransactions
-        }, requestId);
+        modelsCalled.push("TRANSACTION");
+        const parsedTx = await runTransactionAgent(
+          prompt,
+          {
+            categories: userContext.categories,
+            wallets: userContext.wallets,
+            recentTransactions: compressed.recentTransactions,
+          },
+          requestId,
+        );
 
         // Backend String-to-ID Resolution
         const resolvedTx = resolveNamesToIds(parsedTx.transaction, userContext);
-        
+
         // Sanitization & wallet injection
-        const sanitizedTx = validateAndSanitizeTransaction(resolvedTx, defaultWalletId);
+        const sanitizedTx = validateAndSanitizeTransaction(
+          resolvedTx,
+          defaultWalletId,
+        );
 
         // Enforce mutation schema versioning v1
-        const schemaEnvelope = enforceStrictSchema(parsedTx.action, sanitizedTx);
+        const schemaEnvelope = enforceStrictSchema(
+          parsedTx.action,
+          sanitizedTx,
+        );
 
-        if (schemaEnvelope.action === 'CREATE_TRANSACTION') {
-          const runResult = toolRegistry.createTransaction(schemaEnvelope.payload, updatedState, requestId);
+        if (schemaEnvelope.action === "CREATE_TRANSACTION") {
+          const runResult = toolRegistry.createTransaction(
+            schemaEnvelope.payload,
+            updatedState,
+            requestId,
+          );
           updatedState = runResult.updatedState;
           toolLogs.push(runResult.log);
           writeRequired = true;
-        } 
-        
-        else if (schemaEnvelope.action === 'UPDATE_TRANSACTION') {
-          const runResult = toolRegistry.updateTransaction(schemaEnvelope.payload, updatedState, requestId);
+        } else if (schemaEnvelope.action === "UPDATE_TRANSACTION") {
+          const runResult = toolRegistry.updateTransaction(
+            schemaEnvelope.payload,
+            updatedState,
+            requestId,
+          );
           updatedState = runResult.updatedState;
           toolLogs.push(runResult.log);
           writeRequired = true;
         }
-      } 
-      
-      else if (intent === 'QUERY') {
+      } else if (intent === "QUERY") {
         // Run Fetch Ledger Stats tool
-        const statsResult = toolRegistry.fetchLedgerStats(updatedState, requestId);
+        const statsResult = toolRegistry.fetchLedgerStats(
+          updatedState,
+          requestId,
+        );
         toolLogs.push(statsResult.log);
 
         // Fetch structured facts from query agent
-        modelsCalled.push('QUERY');
-        queryFacts = await runQueryAgent(formattedHistory + prompt, userContext, compressed, requestId);
-        toolLogs.push(`[${requestId}] Query Fact Agent extracted structured numbers/computations.`);
-      } 
-      
-      else if (intent === 'CALCULATION') {
-        const statsResult = toolRegistry.fetchLedgerStats(updatedState, requestId);
+        modelsCalled.push("QUERY");
+        queryFacts = await runQueryAgent(
+          formattedHistory + prompt,
+          userContext,
+          compressed,
+          requestId,
+        );
+        toolLogs.push(
+          `[${requestId}] Query Fact Agent extracted structured numbers/computations.`,
+        );
+      } else if (intent === "CALCULATION") {
+        const statsResult = toolRegistry.fetchLedgerStats(
+          updatedState,
+          requestId,
+        );
         toolLogs.push(statsResult.log);
 
         // Treat calculations as structured fact querying
-        modelsCalled.push('QUERY');
-        queryFacts = await runQueryAgent(prompt, userContext, compressed, requestId);
+        modelsCalled.push("QUERY");
+        queryFacts = await runQueryAgent(
+          prompt,
+          userContext,
+          compressed,
+          requestId,
+        );
         toolLogs.push(`[${requestId}] Calculation facts parsed and analyzed.`);
-      } 
-      
-      else if (intent === 'CHAT') {
+      } else if (intent === "CHAT") {
         // Retrieve Product Guide documentation
         const guideDocs = toolRegistry.searchGuideDocs(requestId);
         docsContext = guideDocs.content;
@@ -258,49 +315,85 @@ Rule: Return a crisp, brief, non-technical TL;DR summary using bold text anchors
         const db = initFirebaseAdmin();
         const uid = userContext.uid;
         const wsId = userContext.activeWorkspaceId || uid;
-        const wsType = userContext.activeWorkspaceType || 'personal';
+        const wsType = userContext.activeWorkspaceType || "personal";
 
-        const docRef = wsType === 'personal'
-          ? db.collection('users').doc(uid)
-          : db.collection('households').doc(wsId).collection('data').doc('finance');
+        const docRef =
+          wsType === "personal"
+            ? db.collection("users").doc(uid)
+            : db
+                .collection("households")
+                .doc(wsId)
+                .collection("data")
+                .doc("finance");
 
-        await docRef.set({
-          transactions: updatedState.transactions,
-          wallets: updatedState.wallets,
-          goals: updatedState.goals,
-          _meta: {
-            lastUpdated: new Date().toISOString(),
-            lastUpdatedBy: uid,
-            hardenedAgentUpdate: true
-          }
-        }, { merge: true });
-        
-        toolLogs.push(`[${requestId}] Synced ledger updates to Firestore database.`);
+        await docRef.set(
+          {
+            transactions: updatedState.transactions,
+            wallets: updatedState.wallets,
+            goals: updatedState.goals,
+            _meta: {
+              lastUpdated: new Date().toISOString(),
+              lastUpdatedBy: uid,
+              hardenedAgentUpdate: true,
+            },
+          },
+          { merge: true },
+        );
+
+        toolLogs.push(
+          `[${requestId}] Synced ledger updates to Firestore database.`,
+        );
       } catch (dbErr) {
-        console.error('[Controller] Firestore write error:', dbErr.message);
-        toolLogs.push(`[${requestId}] Failed to sync changes to database: ${dbErr.message}`);
+        console.error("[Controller] Firestore write error:", dbErr.message);
+        toolLogs.push(
+          `[${requestId}] Failed to sync changes to database: ${dbErr.message}`,
+        );
       }
     }
 
     // 6. Stage 3: Unified Response Generator
-    modelsCalled.push('RESPONSE_GENERATOR');
+    modelsCalled.push("RESPONSE_GENERATOR");
+
+    const categoryNames = {};
+    (userContext?.categories || []).forEach((c) => {
+      categoryNames[c.id] = c.name;
+    });
+    const shoppingListFriendly = (userContext.shoppingList || []).map(
+      (item) => ({
+        id: item.id,
+        name: item.name,
+        estimatedAmount: item.estimatedAmount,
+        quantity: item.quantity,
+        categoryName:
+          categoryNames[item.categoryId] || item.categoryId || "uncategorized",
+        status: item.status,
+        priority: item.priority,
+      }),
+    );
+
     const generatorPrompt = `You are the Budgeity Response Assistant.
 Based on the execution tool logs, raw factual calculations, and guide context, compile the final answer to the user.
 
-${formattedHistory ? `=== Previous Conversation ===\n${formattedHistory}\n` : ''}
+${formattedHistory ? `=== Previous Conversation ===\n${formattedHistory}\n` : ""}
 User Question: "${prompt}"
 Tool Registry Logs: ${JSON.stringify(toolLogs)}
 Query Facts: ${JSON.stringify(queryFacts || {})}
-Guide Context Reference: ${docsContext ? 'Available' : 'Unavailable'}
-${docsContext ? `=== Guide Context ===\n${docsContext}\n=====================` : ''}
+Active Shopping List: ${JSON.stringify(shoppingListFriendly)}
+Guide Context Reference: ${docsContext ? "Available" : "Unavailable"}
+${docsContext ? `=== Guide Context ===\n${docsContext}\n=====================` : ""}
 
 Presentation Rule:
 Return a crisp, brief, non-technical TL;DR summary using bold text anchors for actions and cash metrics. No conversational fluff or introductory text. Always format amounts with currency symbols (e.g., $100.00).
+CRITICAL: Never hallucinate, invent, or make up placeholder/fake data. If a specific data collection (such as the shopping list, wallets, transactions, budgets, or goals) is empty, not provided, or does not exist in the context, explicitly state that you don't have access. Do not assume or generate fake values (like "shopping item for $0.00").
 
 Example output format:
 Created **$15.00** expense under **Food**. Your total spending is updated to **$450.00**.`;
 
-    const finalResponse = await callModel('RESPONSE_GENERATOR', generatorPrompt, { requestId });
+    const finalResponse = await callModel(
+      "RESPONSE_GENERATOR",
+      generatorPrompt,
+      { requestId },
+    );
 
     success = true;
 
@@ -313,7 +406,7 @@ Created **$15.00** expense under **Food**. Your total spending is updated to **$
       latencyMs: Date.now() - startTime,
       success,
       tokenCounts: { input: 1200, output: 250 },
-      costEst: 0
+      costEst: 0,
     });
 
     return {
@@ -324,12 +417,12 @@ Created **$15.00** expense under **Food**. Your total spending is updated to **$
       responseData: {
         requestId,
         toolLogs,
-        queryFacts
-      }
+        queryFacts,
+      },
     };
   } catch (error) {
-    console.error('[Controller] Execution loop crash error:', error.message);
-    
+    console.error("[Controller] Execution loop crash error:", error.message);
+
     // Log crash audit event
     await logAuditEvent({
       requestId,
@@ -339,7 +432,7 @@ Created **$15.00** expense under **Food**. Your total spending is updated to **$
       latencyMs: Date.now() - startTime,
       success: false,
       tokenCounts: { input: 0, output: 0 },
-      costEst: 0
+      costEst: 0,
     });
 
     return {
@@ -347,8 +440,8 @@ Created **$15.00** expense under **Food**. Your total spending is updated to **$
       tldr: "An **internal error** prevented me from processing your request. Please try again.",
       payload: {
         requestId,
-        error: error.message
-      }
+        error: error.message,
+      },
     };
   }
 }
@@ -356,12 +449,20 @@ Created **$15.00** expense under **Food**. Your total spending is updated to **$
 /**
  * Enforces confirmed transaction deletes.
  */
-export async function executeConfirmedDelete(transactionId, userContext, options = {}) {
+export async function executeConfirmedDelete(
+  transactionId,
+  userContext,
+  options = {},
+) {
   const startTime = Date.now();
   const requestId = options.requestId || crypto.randomUUID();
-  
+
   // Call delete registry tool
-  const runResult = toolRegistry.deleteTransaction(transactionId, userContext, requestId);
+  const runResult = toolRegistry.deleteTransaction(
+    transactionId,
+    userContext,
+    requestId,
+  );
   if (!runResult.success) {
     throw new Error(runResult.log);
   }
@@ -372,22 +473,30 @@ export async function executeConfirmedDelete(transactionId, userContext, options
     const db = initFirebaseAdmin();
     const uid = userContext.uid;
     const wsId = userContext.activeWorkspaceId || uid;
-    const wsType = userContext.activeWorkspaceType || 'personal';
+    const wsType = userContext.activeWorkspaceType || "personal";
 
-    const docRef = wsType === 'personal'
-      ? db.collection('users').doc(uid)
-      : db.collection('households').doc(wsId).collection('data').doc('finance');
+    const docRef =
+      wsType === "personal"
+        ? db.collection("users").doc(uid)
+        : db
+            .collection("households")
+            .doc(wsId)
+            .collection("data")
+            .doc("finance");
 
-    await docRef.set({
-      transactions: updatedState.transactions,
-      wallets: updatedState.wallets,
-      goals: updatedState.goals,
-      _meta: {
-        lastUpdated: new Date().toISOString(),
-        lastUpdatedBy: uid,
-        hardenedAgentDelete: true
-      }
-    }, { merge: true });
+    await docRef.set(
+      {
+        transactions: updatedState.transactions,
+        wallets: updatedState.wallets,
+        goals: updatedState.goals,
+        _meta: {
+          lastUpdated: new Date().toISOString(),
+          lastUpdatedBy: uid,
+          hardenedAgentDelete: true,
+        },
+      },
+      { merge: true },
+    );
   }
 
   // Recalculate metrics for response generator
@@ -406,23 +515,25 @@ Updated Metrics:
 Presentation Rule:
 Return a crisp, brief, non-technical TL;DR summary using bold text anchors for actions and cash metrics. No conversational fluff or introductory text. Always format amounts with currency symbols.`;
 
-  const finalResponse = await callModel('RESPONSE_GENERATOR', generatorPrompt, { requestId });
+  const finalResponse = await callModel("RESPONSE_GENERATOR", generatorPrompt, {
+    requestId,
+  });
 
   // Log Audit Event
   await logAuditEvent({
     requestId,
     prompt: `CONFIRMED_DELETE_${transactionId}`,
-    intents: ['TRANSACTION'],
-    modelsCalled: ['RESPONSE_GENERATOR'],
+    intents: ["TRANSACTION"],
+    modelsCalled: ["RESPONSE_GENERATOR"],
     latencyMs: Date.now() - startTime,
     success: true,
     tokenCounts: { input: 300, output: 80 },
-    costEst: 0
+    costEst: 0,
   });
 
   return {
     status: "SUCCESS",
     tldr: finalResponse.trim(),
-    updatedState
+    updatedState,
   };
 }

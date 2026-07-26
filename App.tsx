@@ -267,7 +267,8 @@ const AppContent: React.FC = () => {
               <Route path="/recurring" element={<Navigate to="/subscriptions" replace />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/categories" element={<Categories />} />
-              <Route path="/export" element={<Export />} />
+              <Route path="/import-export" element={<Export />} />
+              <Route path="/export" element={<Navigate to="/import-export" replace />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/shopping-list" element={<ShoppingList />} />
               <Route path="/ask-budgeity" element={<AskBudgeity />} />

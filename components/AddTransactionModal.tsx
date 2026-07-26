@@ -12,8 +12,7 @@ import {
 } from "lucide-react";
 import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
-import { Transaction, TransactionType, SpendingNature } from "../types";
-import { SPENDING_NATURE_MAP } from "../constants";
+import { Transaction, TransactionType } from "../types";
 import { cn, getCategoryIcon, evaluateExpression } from "../utils";
 import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect, { SelectOption } from "./CustomSelect";
@@ -72,7 +71,7 @@ const AddTransactionModal: React.FC<Props> = ({
   const [toWallet, setToWallet] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
-  const [spendingNature, setSpendingNature] = useState<SpendingNature | "">("");
+
 
   // UI State
   const [error, setError] = useState("");
@@ -115,7 +114,7 @@ const AddTransactionModal: React.FC<Props> = ({
 
       setCategoryId(transactionToEdit.categoryId);
       setSubCategoryId(transactionToEdit.subCategoryId || "");
-      setSpendingNature(transactionToEdit.spendingNature || "");
+
     } else {
       // Default Wallet Logic
       let defaultSelection = "";
@@ -263,8 +262,6 @@ const AddTransactionModal: React.FC<Props> = ({
         type === "expense" ? null : type === "transfer" ? toWallet : fromWallet,
       categoryId: type === "transfer" ? "cat_transfer" : categoryId,
       subCategoryId: subCategoryId || undefined,
-      spendingNature:
-        type === "expense" && spendingNature ? spendingNature : undefined,
     };
 
     // Check for Savings Spending
@@ -430,7 +427,10 @@ const AddTransactionModal: React.FC<Props> = ({
                           }
                         }}
                         className="text-5xl font-bold text-slate-800 dark:text-white bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0 text-center"
-                        style={{ width: `${Math.max(1, (amountExpr || "").length || 1)}ch`, minWidth: "1ch" }}
+                        style={{
+                          width: `${Math.max(1, (amountExpr || "").length || 1)}ch`,
+                          minWidth: "1ch",
+                        }}
                         placeholder="0"
                         autoFocus
                       />
@@ -485,7 +485,11 @@ const AddTransactionModal: React.FC<Props> = ({
 
               {type !== "expense" && (
                 <CustomSelect
-                  label={type === "transfer" ? t("transactionModal.toWallet") : t("transactionModal.depositTo")}
+                  label={
+                    type === "transfer"
+                      ? t("transactionModal.toWallet")
+                      : t("transactionModal.depositTo")
+                  }
                   value={type === "income" ? fromWallet : toWallet}
                   onChange={type === "income" ? setFromWallet : setToWallet}
                   options={walletOptions}
@@ -514,11 +518,6 @@ const AddTransactionModal: React.FC<Props> = ({
                       onClick={() => {
                         if (categoryId !== cat.id) setSubCategoryId("");
                         setCategoryId(cat.id);
-                        // Auto-set spending nature from category mapping
-                        if (type === "expense" && !spendingNature) {
-                          const defaultNature = SPENDING_NATURE_MAP[cat.id];
-                          if (defaultNature) setSpendingNature(defaultNature);
-                        }
                       }}
                       className={cn(
                         "flex flex-col items-center justify-center p-3 rounded-2xl border transition-all gap-2 aspect-square",
@@ -547,7 +546,9 @@ const AddTransactionModal: React.FC<Props> = ({
                   <div className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-zinc-800">
                     <FileText size={18} />
                   </div>
-                  <span className="text-[11px] font-bold">{t("transactionModal.newCategory")}</span>
+                  <span className="text-[11px] font-bold">
+                    {t("transactionModal.newCategory")}
+                  </span>
                 </button>
               </div>
             </div>
@@ -626,62 +627,12 @@ const AddTransactionModal: React.FC<Props> = ({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t("transactionModal.notePlaceholder")}
-                  className="w-full p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl font-medium focus:ring-2 focus:ring-brand-500 outline-none resize-none"
+                  className="w-full p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl font-medium focus:ring-2 focus:ring-brand-500 outline-none resize-none"
                 />
               </div>
             </div>
 
-            {/* Spending Nature Selector — expense only */}
-            {type === "expense" && (
-              <div className="mt-4">
-                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  {t("transactionModal.spendingType")}
-                </label>
-                <div className="flex gap-2">
-                  {[
-                    {
-                      key: "must" as SpendingNature,
-                      label: t("transactionModal.must"),
-                      color: "bg-rose-500",
-                      desc: t("transactionModal.critical"),
-                    },
-                    {
-                      key: "need" as SpendingNature,
-                      label: t("transactionModal.need"),
-                      color: "bg-amber-500",
-                      desc: t("transactionModal.important"),
-                    },
-                    {
-                      key: "want" as SpendingNature,
-                      label: t("transactionModal.want"),
-                      color: "bg-violet-500",
-                      desc: t("transactionModal.discretionary"),
-                    },
-                  ].map((opt) => (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() =>
-                        setSpendingNature(
-                          spendingNature === opt.key ? "" : opt.key,
-                        )
-                      }
-                      className={cn(
-                        "flex-1 py-3 rounded-2xl border-2 font-bold text-sm transition-all",
-                        spendingNature === opt.key
-                          ? `border-current ${opt.color} text-white shadow-lg`
-                          : "border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 hover:border-slate-300",
-                      )}
-                    >
-                      <span className="block">{opt.label}</span>
-                      <span className="text-[10px] opacity-70 font-semibold">
-                        {opt.desc}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+
           </div>
         );
     }
@@ -718,22 +669,34 @@ const AddTransactionModal: React.FC<Props> = ({
               )}
               <div>
                 <h2 className="text-xl font-bold">
-                  {transactionToEdit ? t("transactionModal.editTransaction") : t("transactionModal.newTransaction")}
+                  {transactionToEdit
+                    ? t("transactionModal.editTransaction")
+                    : t("transactionModal.newTransaction")}
                 </h2>
                 <div className="flex gap-1.5 mt-2">
-                  {[t("transactionModal.stepAmount"), t("transactionModal.stepCategory"), t("transactionModal.stepDetails")].map((_, i) => {
+                  {[
+                    t("transactionModal.stepAmount"),
+                    t("transactionModal.stepCategory"),
+                    t("transactionModal.stepDetails"),
+                  ].map((_, i) => {
                     const targetStep = i + 1;
-                    const isTransferStep = type === "transfer" && targetStep === 2;
-                    
+                    const isTransferStep =
+                      type === "transfer" && targetStep === 2;
+
                     if (isTransferStep) return null; // Hide category step for transfers visually
-                    
-                    const isNextAvailable = targetStep === step + 1 || (type === "transfer" && step === 1 && targetStep === 3);
+
+                    const isNextAvailable =
+                      targetStep === step + 1 ||
+                      (type === "transfer" && step === 1 && targetStep === 3);
 
                     return (
                       <button
                         key={i}
                         type="button"
-                        disabled={targetStep === step || (!isNextAvailable && targetStep > step)}
+                        disabled={
+                          targetStep === step ||
+                          (!isNextAvailable && targetStep > step)
+                        }
                         onClick={() => {
                           if (targetStep < step) {
                             setError("");
@@ -751,7 +714,7 @@ const AddTransactionModal: React.FC<Props> = ({
                               ? "w-8 bg-brand-500"
                               : isNextAvailable
                                 ? "w-5 bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 cursor-pointer"
-                                : "w-5 bg-slate-200 dark:bg-zinc-800 opacity-40 hover:opacity-40 cursor-not-allowed"
+                                : "w-5 bg-slate-200 dark:bg-zinc-800 opacity-40 hover:opacity-40 cursor-not-allowed",
                         )}
                         aria-label={`Go to Step ${targetStep}`}
                       />
@@ -816,7 +779,9 @@ const AddTransactionModal: React.FC<Props> = ({
                 className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg rounded-2xl shadow-xl shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 tour-trans-save"
               >
                 <Check size={20} />{" "}
-                {transactionToEdit ? t("transactionModal.saveChanges") : t("transactionModal.confirmTransaction")}
+                {transactionToEdit
+                  ? t("transactionModal.saveChanges")
+                  : t("transactionModal.confirmTransaction")}
               </button>
             )}
           </div>
@@ -848,7 +813,9 @@ const AddTransactionModal: React.FC<Props> = ({
         confirmText="Confirm Spend"
       />
       <AnimatePresence>
-        {showAddWallet && <WalletModal onClose={() => setShowAddWallet(false)} />}
+        {showAddWallet && (
+          <WalletModal onClose={() => setShowAddWallet(false)} />
+        )}
       </AnimatePresence>
       <AnimatePresence>
         {showAddCategory && (

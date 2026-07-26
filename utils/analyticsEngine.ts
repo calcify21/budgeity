@@ -5,20 +5,9 @@ import {
   Goal,
   Wallet,
   RecurringTransaction,
-  SpendingNature,
 } from "../types";
-import { SPENDING_NATURE_MAP } from "../constants";
 
-// ── Helpers ──────────────────────────────────────────────────────────
 
-/** Get the effective spending nature: explicit field > category mapping > "want" fallback */
-export const getEffectiveNature = (
-  tx: Transaction,
-  _categories?: Category[],
-): SpendingNature => {
-  if (tx.spendingNature) return tx.spendingNature;
-  return SPENDING_NATURE_MAP[tx.categoryId] || "want";
-};
 
 /** Filter out internal transfers (wallet↔wallet, goal transfers) */
 export const excludeTransfers = (txs: Transaction[]): Transaction[] =>
@@ -136,7 +125,7 @@ export interface BudgetComplianceItem {
   categoryId: string;
 }
 
-const computeBudgetComplianceScore = (
+export const computeBudgetComplianceScore = (
   transactions: Transaction[],
   budgets: Budget[],
   categories: Category[],
@@ -198,45 +187,7 @@ export const computeBudgetCompliance = (
   });
 };
 
-// ── Spending Nature Breakdown ────────────────────────────────────────
 
-export interface NatureBreakdown {
-  must: number;
-  need: number;
-  want: number;
-  total: number;
-  mustPct: number;
-  needPct: number;
-  wantPct: number;
-}
-
-export const computeSpendingNatureBreakdown = (
-  transactions: Transaction[],
-  categories: Category[],
-): NatureBreakdown => {
-  const expenses = transactions.filter((t) => t.type === "expense");
-  let must = 0,
-    need = 0,
-    want = 0;
-
-  expenses.forEach((t) => {
-    const nature = getEffectiveNature(t, categories);
-    if (nature === "must") must += t.amount;
-    else if (nature === "need") need += t.amount;
-    else want += t.amount;
-  });
-
-  const total = must + need + want;
-  return {
-    must,
-    need,
-    want,
-    total,
-    mustPct: total > 0 ? Math.round((must / total) * 100) : 0,
-    needPct: total > 0 ? Math.round((need / total) * 100) : 0,
-    wantPct: total > 0 ? Math.round((want / total) * 100) : 0,
-  };
-};
 
 // ── Heatmap Data ─────────────────────────────────────────────────────
 
@@ -457,9 +408,6 @@ export const computeSpendingPersonality = (
       ? smallTxs.length / real.filter((t) => t.type === "expense").length
       : 0;
 
-  // Nature breakdown
-  const nature = computeSpendingNatureBreakdown(real, categories);
-
   // Decision
   if (savingsRate >= 30) {
     return {
@@ -485,12 +433,13 @@ export const computeSpendingPersonality = (
         "A large percentage of your transactions are small purchases. These add up!",
     };
   }
-  if (nature.mustPct + nature.needPct >= 75) {
+  const compliance = computeBudgetComplianceScore(real, budgets, categories);
+  if (budgets.length > 0 && compliance >= 80) {
     return {
       type: "The Planner",
       emoji: "📋",
       description:
-        "Most of your spending is on essentials. You're thoughtful about money.",
+        "You stick to your budgets and plan your expenses carefully.",
     };
   }
   if (savingsRate >= 15) {

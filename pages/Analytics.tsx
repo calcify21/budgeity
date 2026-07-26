@@ -73,7 +73,6 @@ import { ExpensesOverTime } from "../components/analytics/ExpensesOverTime";
 import { IncomeVsExpense } from "../components/analytics/IncomeVsExpense";
 import { SpendingByDay } from "../components/analytics/SpendingByDay";
 import { SpendingHeatmap } from "../components/analytics/SpendingHeatmap";
-import { MustNeedWant } from "../components/analytics/MustNeedWant";
 import { BudgetCompliance } from "../components/analytics/BudgetCompliance";
 import { DailyAverageSpend } from "../components/analytics/DailyAverageSpend";
 import { SmallPurchaseLeak } from "../components/analytics/SmallPurchaseLeak";
@@ -104,7 +103,6 @@ const WIDGET_META: Record<string, {
   incomeVsExpense:      { label: "Income vs Expense",      defaultSection: "Spending Behavior", icon: ArrowLeftRight, color: "text-blue-500 bg-blue-500/10",        fullRow: true  },
   spendingByDay:        { label: "Spending by Day",        defaultSection: "Spending Behavior", icon: CalendarDays,   color: "text-amber-500 bg-amber-500/10",     fullRow: false },
   spendingHeatmap:      { label: "Spending Heatmap",       defaultSection: "Spending Behavior", icon: Flame,          color: "text-orange-500 bg-orange-500/10",   fullRow: true  },
-  mustNeedWant:         { label: "Must vs Need vs Want",   defaultSection: "Spending Behavior", icon: Layers,         color: "text-fuchsia-500 bg-fuchsia-500/10", fullRow: false },
   largestExpense:       { label: "Largest Expense",        defaultSection: "Spending Behavior", icon: Crown,          color: "text-rose-500 bg-rose-500/10",       fullRow: false },
   transactionFrequency: { label: "Transaction Frequency",  defaultSection: "Spending Behavior", icon: Hash,           color: "text-slate-500 bg-slate-500/10",     fullRow: false },
   budgetCompliance:     { label: "Budget Compliance",      defaultSection: "Budget Control",    icon: Target,         color: "text-emerald-500 bg-emerald-500/10", fullRow: true  },
@@ -593,7 +591,6 @@ const Analytics: React.FC = () => {
       case "incomeVsExpense":      return <IncomeVsExpense {...txProps} />;
       case "spendingByDay":        return <SpendingByDay {...txProps} />;
       case "spendingHeatmap":      return <SpendingHeatmap {...txProps} />;
-      case "mustNeedWant":         return <MustNeedWant {...txProps} />;
       case "budgetCompliance":     return <BudgetCompliance {...txProps} />;
       case "dailyAverageSpend":    return <DailyAverageSpend {...txProps} />;
       case "smallPurchaseLeak":    return <SmallPurchaseLeak {...txProps} />;

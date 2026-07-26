@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
   X,
-  Send,
+  ArrowUp,
   CornerDownLeft,
   Copy,
   RotateCw,
@@ -54,7 +54,7 @@ export const FloatingAiAssistant: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { wallets, categories, budgets, goals, transactions, defaultWalletId, theme } = useData();
+  const { wallets, categories, budgets, goals, transactions, defaultWalletId, theme, shoppingList } = useData();
   const { activeWorkspace } = useHousehold();
   const {
     enableAi,
@@ -298,7 +298,8 @@ export const FloatingAiAssistant: React.FC = () => {
       categories,
       budgets,
       goals,
-      transactions: transactions || []
+      transactions: transactions || [],
+      shoppingList: shoppingList || []
     };
 
     // Current page context inclusion
@@ -792,13 +793,6 @@ export const FloatingAiAssistant: React.FC = () => {
               <div className="p-4 border-t border-slate-100 dark:border-zinc-900 bg-white dark:bg-zinc-950">
                 <div className="relative flex items-end gap-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-1.5 focus-within:border-brand-500 dark:focus-within:border-brand-500 transition-colors">
                   
-                  {/* Future attachment trigger placeholder */}
-                  <button
-                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-zinc-800 text-slate-400 dark:text-zinc-500 rounded-xl transition-all shrink-0 cursor-not-allowed"
-                    title="Upload Receipt (Future)"
-                  >
-                    <Paperclip size={18} />
-                  </button>
 
                   <textarea
                     ref={textareaRef}
@@ -816,18 +810,21 @@ export const FloatingAiAssistant: React.FC = () => {
                   />
 
                   {/* Send Action Trigger */}
-                  <button
+                  <motion.button
+                    whileHover={inputValue.trim() && !isThinking ? { scale: 1.1, translateY: -1 } : {}}
+                    whileTap={inputValue.trim() && !isThinking ? { scale: 0.9, translateY: 1 } : {}}
+                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
                     onClick={() => sendMessage(inputValue)}
                     disabled={!inputValue.trim() || isThinking}
                     className={cn(
-                      "p-2.5 rounded-xl flex items-center justify-center transition-all shrink-0 select-none cursor-pointer",
+                      "w-8 h-8 rounded-full flex items-center justify-center shrink-0 select-none cursor-pointer border border-transparent transition-colors duration-300",
                       inputValue.trim() && !isThinking
-                        ? "bg-brand-500 hover:bg-brand-600 text-white shadow-sm"
-                        : "text-slate-300 dark:text-zinc-700 bg-transparent cursor-not-allowed"
+                        ? "bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/25"
+                        : "text-slate-350 dark:text-zinc-650 bg-slate-100 dark:bg-zinc-800 cursor-not-allowed"
                     )}
                   >
-                    <Send size={16} />
-                  </button>
+                    <ArrowUp size={16} />
+                  </motion.button>
                 </div>
                 <div className="text-[10px] text-center text-slate-400 mt-2">
                   Press Enter to send. Shift+Enter for newline.

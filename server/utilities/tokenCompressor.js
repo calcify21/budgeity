@@ -57,8 +57,7 @@ export function compressTransactions(transactions) {
     note: t.note || '',
     date: t.date,
     fromWalletId: t.fromWalletId || null,
-    toWalletId: t.toWalletId || null,
-    spendingNature: t.spendingNature || null
+    toWalletId: t.toWalletId || null
   }));
 
   return {

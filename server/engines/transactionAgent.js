@@ -57,8 +57,7 @@ Output JSON Structure:
     "fromWallet": "Cash" | "Savings" | null,
     "toWallet": "Cash" | "Savings" | null,
     "note": "CLEANSED_NOTE",
-    "date": "YYYY-MM-DD",
-    "spendingNature": "must" | "need" | "want"
+    "date": "YYYY-MM-DD"
   }
 }
 

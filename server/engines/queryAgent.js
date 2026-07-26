@@ -27,6 +27,16 @@ export async function runQueryAgent(prompt, userContext, compressedData, request
     toWalletId: t.toWalletId
   }));
 
+  const shoppingListFriendly = (userContext.shoppingList || []).map(item => ({
+    id: item.id,
+    name: item.name,
+    estimatedAmount: item.estimatedAmount,
+    quantity: item.quantity,
+    categoryName: categoryNames[item.categoryId] || item.categoryId || 'uncategorized',
+    status: item.status,
+    priority: item.priority
+  }));
+
   const systemPrompt = `You are the Query Fact Agent for Budgeity.
 Your job is to analyze the user's question and map it to a raw structured JSON fact block using the database context.
 Do NOT write conversational English text, explanations, or introductory fluff. Return ONLY a strict JSON payload.
@@ -37,6 +47,7 @@ Context:
 - Active Budgets: ${JSON.stringify(userContext.budgets || [])}
 - Savings Goals: ${JSON.stringify(userContext.goals || [])}
 - Wallets: ${JSON.stringify(userContext.wallets || [])}
+- Shopping List: ${JSON.stringify(shoppingListFriendly)}
 - Current Date (Local): ${new Date().toISOString().split('T')[0]}
 
 User query: "${prompt}"
@@ -56,10 +67,13 @@ Output Schema:
   ],
   "matchingTransactions": [
     { "id": "transaction-id", "amount": number, "categoryName": "Food", "note": "lunch", "date": "YYYY-MM-DD" }
+  ],
+  "matchingShoppingItems": [
+    { "id": "item-id", "name": "milk", "estimatedAmount": 3.50, "quantity": 1, "categoryName": "Food", "status": "active" }
   ]
 }
 
-Fill in only metrics and transactions relevant to answering the query. Ensure the output has no markdown code blocks.`;
+Fill in only metrics, transactions, and shopping items relevant to answering the query. Never invent, hallucinate, or guess metrics, transactions, or shopping items that are not explicitly present in the provided context. If no data matches or is found, return empty structures or 0. Ensure the output has no markdown code blocks.`;
 
   try {
     const rawResponse = await callModel('QUERY', systemPrompt, {

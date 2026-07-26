@@ -462,7 +462,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             className: "tour-nav-categories",
           },
           {
-            to: "/export",
+            to: "/import-export",
             icon: Download,
             label: t("common.import_export"),
 

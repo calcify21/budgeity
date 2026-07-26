@@ -1,19 +1,26 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import * as XLSX from "xlsx";
 import { useData } from "../context/DataContext";
 import { X, Upload, Check, AlertCircle, Download } from "lucide-react";
 import { cn, generateId, parseExcelDate } from "../utils";
 import CustomSelect from "./CustomSelect";
+import CustomDatePicker from "./CustomDatePicker";
+import WalletModal from "./WalletModal";
+import CategoryModal from "./CategoryModal";
+import SubCategoryModal from "./SubCategoryModal";
 import { useTranslation } from "react-i18next";
 import { Transaction, Wallet, Category } from "../types";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Props {
   onClose?: () => void;
   targetWalletId: string; // can be 'all'
   isInline?: boolean; // If true, rendering embedded in a page box instead of modal overlay
+  onStepChange?: (step: number) => void;
 }
 
-const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = false }) => {
+const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = false, onStepChange }) => {
   const { importData, categories, wallets, formatAmount } =
     useData();
   const { t } = useTranslation();
@@ -31,9 +38,67 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
     wallet: "",
   });
   const [previewData, setPreviewData] = useState<any[]>([]);
-  const [walletsToCreate, setWalletsToCreate] = useState<string[]>([]);
-  const [categoriesToCreate, setCategoriesToCreate] = useState<string[]>([]);
+  const [originalPreviewData, setOriginalPreviewData] = useState<any[]>([]);
   const [fileName, setFileName] = useState("");
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [showAddSubCategory, setShowAddSubCategory] = useState(false);
+  const [showAddWallet, setShowAddWallet] = useState(false);
+  const [addingRowIndex, setAddingRowIndex] = useState<number | null>(null);
+
+  const walletsToCreate = useMemo(() => {
+    const newWallets = new Set<string>();
+    previewData.forEach((p) => {
+      if (p.fromWalletId?.startsWith("NEW:"))
+        newWallets.add(p.fromWalletId.replace("NEW:", ""));
+      if (p.toWalletId?.startsWith("NEW:"))
+        newWallets.add(p.toWalletId.replace("NEW:", ""));
+    });
+    return Array.from(newWallets);
+  }, [previewData]);
+
+  const categoriesToCreate = useMemo(() => {
+    const newCats = new Set<string>();
+    previewData.forEach((p) => {
+      if (p.categoryId?.startsWith("NEW_CAT:"))
+        newCats.add(p.categoryId.replace("NEW_CAT:", ""));
+    });
+    return Array.from(newCats);
+  }, [previewData]);
+
+  const updatePreviewRow = (idx: number, field: string, value: any) => {
+    setPreviewData((prev) => {
+      const next = [...prev];
+      const updatedRow = { ...next[idx], [field]: value };
+      
+      // If type changes, auto-update fromWalletId / toWalletId and categoryId
+      if (field === "type") {
+        const t = value as "income" | "expense";
+        const currentWallet = next[idx].type === "expense" ? next[idx].fromWalletId : next[idx].toWalletId;
+        updatedRow.fromWalletId = t === "expense" ? currentWallet : null;
+        updatedRow.toWalletId = t === "income" ? currentWallet : null;
+        
+        const firstCat = categories.find((c) => c.type === t);
+        if (firstCat) {
+          updatedRow.categoryId = firstCat.id;
+          updatedRow.subCategoryId = undefined;
+        }
+      }
+      
+      // If categoryId changes, reset subcategory
+      if (field === "categoryId") {
+        updatedRow.subCategoryId = undefined;
+      }
+      
+      next[idx] = updatedRow;
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (onStepChange) {
+      onStepChange(step);
+    }
+  }, [step, onStepChange]);
 
   const resetWizard = () => {
     setStep(1);
@@ -49,8 +114,6 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
       wallet: "",
     });
     setPreviewData([]);
-    setWalletsToCreate([]);
-    setCategoriesToCreate([]);
     setFileName("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -201,7 +264,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
 
           // 1. Try to find main category
           let mainCat = categories.find(
-            (c) => c.name.toLowerCase() === mainStr,
+            (c) => c.name.trim().toLowerCase() === mainStr && c.type === type,
           );
 
           // Fallback: If no subInput but mainStr has parentheses, parse it (backward compatibility)
@@ -215,10 +278,10 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
             if (parts) {
               const pMain = parts[1].trim();
               const pSub = parts[2].trim();
-              mainCat = categories.find((c) => c.name.toLowerCase() === pMain);
+              mainCat = categories.find((c) => c.name.trim().toLowerCase() === pMain && c.type === type);
               if (mainCat) {
                 const sub = mainCat.subCategories?.find(
-                  (s) => s.name.toLowerCase() === pSub,
+                  (s) => s.name.trim().toLowerCase() === pSub,
                 );
                 if (sub) return { catId: mainCat.id, subId: sub.id };
                 return { catId: mainCat.id, createSub: pSub };
@@ -230,21 +293,13 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
           if (mainCat) {
             if (subStr) {
               const sub = mainCat.subCategories?.find(
-                (s) => s.name.toLowerCase() === subStr,
+                (s) => s.name.trim().toLowerCase() === subStr,
               );
               if (sub) return { catId: mainCat.id, subId: sub.id };
               return { catId: mainCat.id, createSub: subStr };
             }
             return { catId: mainCat.id };
           }
-
-          // Fuzzy Match as fallback
-          const fuzzyMatch = categories.find(
-            (c) =>
-              c.name.toLowerCase().includes(mainStr) ||
-              mainStr.includes(c.name.toLowerCase()),
-          );
-          if (fuzzyMatch) return { catId: fuzzyMatch.id };
 
           return { createMain: catInput, createSub: subInput };
         };
@@ -257,8 +312,8 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
           if (res) {
             if (res.createMain) {
               const uniqueKey = res.createSub
-                ? `${res.createMain}|${res.createSub}`
-                : res.createMain;
+                ? `${type}:${res.createMain}|${res.createSub}`
+                : `${type}:${res.createMain}`;
               finalCategoryId = `NEW_CAT:${uniqueKey}`;
             } else if (res.createSub) {
               // Main exists, sub doesn't
@@ -361,25 +416,8 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
       })
       .filter((row): row is NonNullable<typeof row> => row !== null);
 
-    // Extract New Wallets to Create
-    const newWallets = new Set<string>();
-    processed.forEach((p) => {
-      if (p.fromWalletId?.startsWith("NEW:"))
-        newWallets.add(p.fromWalletId.replace("NEW:", ""));
-      if (p.toWalletId?.startsWith("NEW:"))
-        newWallets.add(p.toWalletId.replace("NEW:", ""));
-    });
-    setWalletsToCreate(Array.from(newWallets));
-
-    // Extract New Categories to Create
-    const newCats = new Set<string>();
-    processed.forEach((p) => {
-      if (p.categoryId?.startsWith("NEW_CAT:"))
-        newCats.add(p.categoryId.replace("NEW_CAT:", ""));
-    });
-    setCategoriesToCreate(Array.from(newCats));
-
     setPreviewData(processed);
+    setOriginalPreviewData(JSON.parse(JSON.stringify(processed)));
     setStep(3);
   };
 
@@ -408,11 +446,29 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
 
     // We need to group by Main Category to handle subcategories correctly
     const catGroups = new Map<string, Set<string>>(); // MainName -> Set<SubName>
+    const catTypes = new Map<string, "income" | "expense">(); // MainName -> type
 
     categoriesToCreate.forEach((key) => {
-      const [main, sub] = key.split("|");
+      let type: "income" | "expense" = "expense";
+      let main = "";
+      let sub = "";
+
+      if (key.startsWith("income:") || key.startsWith("expense:")) {
+        const colonIdx = key.indexOf(":");
+        type = key.substring(0, colonIdx) as "income" | "expense";
+        const rest = key.substring(colonIdx + 1);
+        const parts = rest.split("|");
+        main = parts[0];
+        sub = parts[1] || "";
+      } else {
+        const parts = key.split("|");
+        main = parts[0];
+        sub = parts[1] || "";
+      }
+
       if (!catGroups.has(main)) catGroups.set(main, new Set());
       if (sub) catGroups.get(main)?.add(sub);
+      if (type) catTypes.set(main, type);
     });
 
     catGroups.forEach((subSet, mainName) => {
@@ -427,7 +483,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
         mainCat = {
           id: generateId(),
           name: mainName,
-          type: "expense", // Default
+          type: catTypes.get(mainName) || "expense",
           icon: "Circle",
           color: "#94a3b8",
           subCategories: [],
@@ -470,18 +526,22 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
       // Categories
       if (cat && cat.startsWith("NEW_CAT:")) {
         const key = cat.replace("NEW_CAT:", "");
-        const [main, sub] = key.split("|");
+        let cleanKey = key;
+        if (key.startsWith("income:") || key.startsWith("expense:")) {
+          cleanKey = key.substring(key.indexOf(":") + 1);
+        }
+        const [main, sub] = cleanKey.split("|");
 
         if (sub) {
           // Mapped as "MainId|SubId"
-          const ids = newCatsMap.get(key);
+          const ids = newCatsMap.get(key) || newCatsMap.get(cleanKey) || newCatsMap.get(`${main}|${sub}`);
           if (ids) {
             const [mId, sId] = ids.split("|");
             cat = mId;
             subCat = sId;
           }
         } else {
-          cat = newCatsMap.get(main) || categories[0].id;
+          cat = newCatsMap.get(cleanKey) || categories[0].id;
         }
       }
 
@@ -508,26 +568,28 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
     ...headers.map((h) => ({ value: h, label: h })),
   ];
 
+  const templateHeaders = [
+    "Date",
+    "Amount",
+    "Description",
+    "Category",
+    "Subcategory",
+    "Type (income/expense/transfer)",
+    "Wallet",
+  ];
+  const examples = [
+    ["2026-07-20", "50.00", "Weekly Groceries", "Food", "Groceries", "expense", "Cash"],
+    ["2026-07-21", "2500.00", "Monthly Paycheck", "Salary", "", "income", "Bank Account"],
+    ["2026-07-22", "300.00", "Moved to savings", "Transfer", "", "transfer", "Bank Account -> Savings"],
+    ["2026-07-23", "12.50", "Coffee (Auto-creates 'Pocket Money' wallet)", "Food", "Dining Out", "expense", "Pocket Money"],
+    ["2026-07-24", "85.00", "Electric Bill (Auto-creates 'Home Bills' category)", "Home Bills", "Electricity", "expense", "Bank Account"],
+  ];
+
   const handleDownloadTemplate = () => {
-    const templateHeaders = [
-      "Date",
-      "Amount",
-      "Description",
-      "Category",
-      "Subcategory",
-      "Type (income/expense)",
-      "Wallet",
-    ];
-    const examples = [
-      ["2024-02-15", "50.00", "Grocery Shopping", "Food", "Groceries", "expense", "Cash"],
-      ["2024-02-16", "1200.00", "Salary", "Salary", "", "income", "Bank"],
-      ["2024-02-17", "15.50", "Coffee with friends", "Entertainment", "Dining Out", "expense", "Cash"],
-    ];
-
     const csvRows = [templateHeaders.join(",")];
-    examples.forEach((row) => csvRows.push(row.join(",")));
+    examples.forEach((row) => csvRows.push(row.map(val => `"${val.replace(/"/g, '""')}"`).join(",")));
 
-    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csvRows.join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -537,10 +599,29 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
     document.body.removeChild(link);
   };
 
+  const handleDownloadExcelTemplate = () => {
+    const ws = XLSX.utils.aoa_to_sheet([templateHeaders, ...examples]);
+    
+    // Set column widths
+    ws["!cols"] = [
+      { wch: 12 }, // Date
+      { wch: 10 }, // Amount
+      { wch: 45 }, // Description
+      { wch: 20 }, // Category
+      { wch: 15 }, // Subcategory
+      { wch: 25 }, // Type
+      { wch: 25 }, // Wallet
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Budgeity Import Template");
+    XLSX.writeFile(wb, "budgeity_import_template.xlsx");
+  };
+
   const mainWizardContent = (
-    <div className={cn("flex flex-col h-full justify-between gap-6", isInline ? "" : "p-2")}>
+    <div className={cn("flex flex-col h-full justify-between gap-6", isInline ? "" : "p-6 md:p-8 max-w-6xl mx-auto w-full h-full overflow-hidden")}>
       {/* Wizard Header (Only show if modal or has steps) */}
-      <div className={cn("flex justify-between items-center", isInline ? "pb-0" : "mb-6 pb-4 border-b border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-black/50 -mx-6 -mt-6 p-6 rounded-t-2xl")}>
+      <div className={cn("flex justify-between items-center", isInline ? "pb-0" : "pb-4 border-b border-slate-200 dark:border-zinc-800/80")}>
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-brand-500/10 text-brand-600 dark:text-brand-400 rounded-2xl flex items-center justify-center">
             <Upload size={24} />
@@ -551,25 +632,31 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
                 ? (t as any)("wallets.importIntoWallet", { name: wallets.find((w) => w.id === targetWalletId)?.name })
                 : (t as any)("wallets.importTransactions")}
             </h2>
-            {fileName && <p className="text-[11px] font-bold text-brand-500 mt-0.5">Active file: {fileName}</p>}
+            <p className="text-xs text-slate-400 mt-1">
+              Upload a CSV or Excel file to bulk import transactions into your wallets.
+            </p>
+            {fileName && <p className="text-[11px] font-bold text-brand-500 mt-1">Active file: {fileName}</p>}
           </div>
         </div>
         
         <div className="flex items-center gap-3">
-          {step > 1 && (
-            <button
-              onClick={resetWizard}
-              className="text-xs font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-zinc-800 rounded-full"
+          {step > 1 ? (
+            <button 
+              onClick={resetWizard} 
+              className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
+              title="Start Over"
             >
-              <X size={12} />
-              <span>Start Over</span>
-            </button>
-          )}
-
-          {!isInline && onClose && (
-            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
               <X size={20} />
             </button>
+          ) : (
+            !isInline && onClose && (
+              <button 
+                onClick={onClose} 
+                className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <X size={20} />
+              </button>
+            )
           )}
         </div>
       </div>
@@ -593,7 +680,7 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
       </div>
 
       {/* Step View Switcher */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-1">
+      <div className={cn("flex-1 p-1 pb-6", isInline ? "" : "overflow-y-auto custom-scrollbar")}>
         {step === 1 && (
           <div className="space-y-6">
             <div
@@ -612,12 +699,18 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
               />
             </div>
 
-            <div className="flex justify-center">
+            <div className="flex justify-center gap-6">
               <button
                 onClick={handleDownloadTemplate}
-                className="text-xs text-brand-600 font-medium hover:underline flex items-center gap-1.5"
+                className="text-xs text-brand-600 font-bold hover:underline flex items-center gap-1.5"
               >
                 <Download size={14} /> Download CSV Template
+              </button>
+              <button
+                onClick={handleDownloadExcelTemplate}
+                className="text-xs text-emerald-600 font-bold hover:underline flex items-center gap-1.5"
+              >
+                <Download size={14} /> Download Excel Template
               </button>
             </div>
           </div>
@@ -648,17 +741,17 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
                 </div>
               ))}
             </div>
-            <div className="flex gap-3 mt-4">
+            <div className="flex gap-3 mt-5">
               <button
                 onClick={resetWizard}
-                className="flex-1 py-3 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all active:scale-95"
+                className="flex-1 py-4 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-2xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all hover:scale-[1.01] active:scale-95"
               >
                 Start Over
               </button>
               <button
                 onClick={processImport}
                 disabled={!mapping.date || !mapping.amount || !mapping.wallet}
-                className="flex-[2] py-3 bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold hover:bg-brand-700 active:scale-95 transition-all shadow-md"
+                className="flex-[2] py-4 bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl text-sm font-bold hover:bg-brand-700 hover:scale-[1.01] active:scale-95 transition-all shadow-xl shadow-brand-500/20"
               >
                 Preview Import
               </button>
@@ -668,9 +761,19 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
 
         {step === 3 && (
           <div className="space-y-4">
-            <h4 className="font-semibold text-xs text-slate-800 dark:text-zinc-300">
-              Import Preview ({previewData.length} records found)
-            </h4>
+            <div className="flex justify-between items-center">
+              <h4 className="font-semibold text-xs text-slate-800 dark:text-zinc-300">
+                Import Preview ({previewData.length} records found)
+              </h4>
+              {previewData.length > 0 && (
+                <button
+                  onClick={() => setPreviewData(JSON.parse(JSON.stringify(originalPreviewData)))}
+                  className="text-[10px] text-brand-600 font-bold hover:underline flex items-center gap-1 bg-brand-50 dark:bg-brand-500/10 px-2.5 py-1 rounded-lg hover:bg-brand-100 transition-colors"
+                >
+                  Reset to Original
+                </button>
+              )}
+            </div>
 
             {walletsToCreate.length > 0 && (
               <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 text-[11px] rounded-xl border border-emerald-100 dark:border-emerald-950/40">
@@ -681,50 +784,259 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
             {categoriesToCreate.length > 0 && (
               <div className="p-3 bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 text-[11px] rounded-xl border border-blue-100 dark:border-blue-950/40">
                 <strong>{categoriesToCreate.length} new categories</strong> will be created:{" "}
-                {categoriesToCreate.map((c) => c.replace("|", " > ")).join(", ")}
+                {categoriesToCreate.map((c) => {
+                  let clean = c;
+                  if (c.startsWith("income:") || c.startsWith("expense:")) {
+                    clean = c.substring(c.indexOf(":") + 1);
+                  }
+                  return clean.replace("|", " > ");
+                }).join(", ")}
               </div>
             )}
 
-            <div className="max-h-48 overflow-y-auto border border-slate-100 dark:border-zinc-800 rounded-xl text-xs">
-              <table className="w-full text-left">
-                <thead className="bg-slate-50 dark:bg-zinc-800 sticky top-0 font-bold text-slate-500">
+            {(() => {
+              const mismatched = categoriesToCreate
+                .map((key) => {
+                  let type = "expense";
+                  let main = "";
+                  if (key.startsWith("income:") || key.startsWith("expense:")) {
+                    const colonIdx = key.indexOf(":");
+                    type = key.substring(0, colonIdx);
+                    main = key.substring(colonIdx + 1).split("|")[0];
+                  } else {
+                    main = key.split("|")[0];
+                  }
+                  return { name: main, type };
+                })
+                .filter((newCat) => {
+                  const oppositeType = newCat.type === "income" ? "expense" : "income";
+                  return categories.some(
+                    (c) =>
+                      c.name.trim().toLowerCase() === newCat.name.trim().toLowerCase() &&
+                      c.type === oppositeType
+                  );
+                });
+
+              if (mismatched.length === 0) return null;
+
+              return (
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-400 text-[11px] rounded-xl border border-amber-100 dark:border-amber-950/40 space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold">
+                    <AlertCircle size={14} className="text-amber-600 dark:text-amber-400" />
+                    Warning: Potential Category Mismatch
+                  </div>
+                  <p>
+                    The following categories already exist in your system with a different type (e.g. as income instead of expense). Importing them will create duplicates:
+                  </p>
+                  <ul className="list-disc pl-4 mt-1 font-semibold">
+                    {mismatched.map((m, idx) => (
+                      <li key={idx}>
+                        &ldquo;{m.name}&rdquo; (importing as {m.type}, already exists as {m.type === "income" ? "expense" : "income"})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
+
+            <div className="border border-slate-100 dark:border-zinc-800 rounded-2xl text-xs bg-white dark:bg-zinc-900 shadow-inner overflow-visible">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-slate-50 dark:bg-zinc-800 sticky top-0 font-bold text-slate-500 z-10">
                   <tr>
-                    <th className="p-2">Date</th>
-                    <th className="p-2">Note</th>
-                    <th className="p-2">Amount</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Date</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Type</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Wallet</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Category</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Subcategory</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800">Note</th>
+                    <th className="p-3 border-b border-slate-100 dark:border-zinc-800 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {previewData.slice(0, 10).map((row, i) => {
+                <tbody className="divide-y divide-slate-50 dark:divide-zinc-800/50">
+                  {previewData.map((row, i) => {
+                    const matchedCat = categories.find((c) => c.id === row.categoryId);
+                    const subCats = matchedCat?.subCategories || [];
+
+                    // Extract display category name for NEW_CAT:
+                    let displayCatName = "";
+                    if (row.categoryId?.startsWith("NEW_CAT:")) {
+                      const key = row.categoryId.replace("NEW_CAT:", "");
+                      displayCatName = key.startsWith("income:") || key.startsWith("expense:")
+                        ? key.substring(key.indexOf(":") + 1).split("|")[0]
+                        : key.split("|")[0];
+                    }
+
                     return (
-                      <tr key={i} className="border-t border-slate-50 dark:border-zinc-800">
-                        <td className="p-2 whitespace-nowrap">{new Date(row.date).toLocaleDateString()}</td>
-                        <td className="p-2 truncate max-w-[120px]">{row.note || "-"}</td>
-                        <td className={cn("p-2 font-semibold", row.type === "income" ? "text-emerald-600" : "text-rose-600")}>
-                          {formatAmount(row.amount)}
+                      <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/20 transition-colors">
+                        {/* Date Cell */}
+                        <td className="p-2 min-w-[140px]">
+                          <CustomDatePicker
+                            compact={true}
+                            value={row.date ? new Date(row.date).toISOString().split("T")[0] : ""}
+                            onChange={(dateStr) => updatePreviewRow(i, "date", dateStr)}
+                            className="bg-transparent border-0"
+                          />
+                        </td>
+
+                        {/* Type Cell */}
+                        <td className="p-2 min-w-[110px]">
+                          <CustomSelect
+                            compact={true}
+                            value={row.type}
+                            onChange={(val) => updatePreviewRow(i, "type", val as "income" | "expense" | "transfer")}
+                            options={[
+                              { value: "expense", label: "Expense" },
+                              { value: "income", label: "Income" },
+                              { value: "transfer", label: "Transfer" },
+                            ]}
+                          />
+                        </td>
+
+                        {/* Wallet Cell */}
+                        <td className="p-2 min-w-[170px]" colSpan={row.type === "transfer" ? 3 : 1}>
+                          {row.type === "transfer" ? (
+                            <div className="flex items-center gap-4 w-full">
+                              <div className="flex items-center gap-1.5 flex-1">
+                                <span className="text-[10px] font-bold text-slate-400">From:</span>
+                                <CustomSelect
+                                  compact={true}
+                                  value={row.fromWalletId || ""}
+                                  onChange={(val) => updatePreviewRow(i, "fromWalletId", val)}
+                                  onAddNew={() => {
+                                    setAddingRowIndex(i);
+                                    setShowAddWallet(true);
+                                  }}
+                                  options={[
+                                    ...wallets.map((w) => ({ value: w.id, label: w.name })),
+                                    ...(row.fromWalletId?.startsWith("NEW:") ? [{ value: row.fromWalletId, label: row.fromWalletId.replace("NEW:", "") }] : []),
+                                  ]}
+                                />
+                              </div>
+                              <div className="flex items-center gap-1.5 flex-1">
+                                <span className="text-[10px] font-bold text-slate-400">To:</span>
+                                <CustomSelect
+                                  compact={true}
+                                  value={row.toWalletId || ""}
+                                  onChange={(val) => updatePreviewRow(i, "toWalletId", val)}
+                                  onAddNew={() => {
+                                    setAddingRowIndex(i);
+                                    setShowAddWallet(true);
+                                  }}
+                                  options={[
+                                    ...wallets.map((w) => ({ value: w.id, label: w.name })),
+                                    ...(row.toWalletId?.startsWith("NEW:") ? [{ value: row.toWalletId, label: row.toWalletId.replace("NEW:", "") }] : []),
+                                  ]}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <CustomSelect
+                              compact={true}
+                              value={row.type === "income" ? (row.toWalletId || "") : (row.fromWalletId || "")}
+                              onChange={(val) => {
+                                if (row.type === "income") {
+                                  updatePreviewRow(i, "toWalletId", val);
+                                } else {
+                                  updatePreviewRow(i, "fromWalletId", val);
+                                }
+                              }}
+                              onAddNew={() => {
+                                setAddingRowIndex(i);
+                                setShowAddWallet(true);
+                              }}
+                              options={[
+                                ...wallets.map((w) => ({ value: w.id, label: w.name })),
+                                ...(row.type === "income" && row.toWalletId?.startsWith("NEW:") ? [{ value: row.toWalletId, label: row.toWalletId.replace("NEW:", "") }] : []),
+                                ...(row.type !== "income" && row.fromWalletId?.startsWith("NEW:") ? [{ value: row.fromWalletId, label: row.fromWalletId.replace("NEW:", "") }] : []),
+                              ]}
+                            />
+                          )}
+                        </td>
+
+                        {/* Category Cell */}
+                        {row.type !== "transfer" && (
+                          <td className="p-2 min-w-[140px]">
+                            <CustomSelect
+                              compact={true}
+                              value={row.categoryId}
+                              onChange={(val) => updatePreviewRow(i, "categoryId", val)}
+                              onAddNew={() => {
+                                setAddingRowIndex(i);
+                                setShowAddCategory(true);
+                              }}
+                              options={[
+                                ...categories
+                                  .filter((c) => c.type === row.type)
+                                  .map((c) => ({ value: c.id, label: c.name })),
+                                ...(row.categoryId?.startsWith("NEW_CAT:")
+                                  ? [{ value: row.categoryId, label: displayCatName }]
+                                  : []),
+                              ]}
+                            />
+                          </td>
+                        )}
+
+                        {/* Subcategory Cell */}
+                        {row.type !== "transfer" && (
+                          <td className="p-2 min-w-[140px]">
+                            <CustomSelect
+                              compact={true}
+                              value={row.subCategoryId || ""}
+                              onChange={(val) => updatePreviewRow(i, "subCategoryId", val || undefined)}
+                              onAddNew={matchedCat ? () => {
+                                setAddingRowIndex(i);
+                                setShowAddSubCategory(true);
+                              } : undefined}
+                              options={[
+                                { value: "", label: "No Subcategory" },
+                                ...subCats.map((sc) => ({ value: sc.id, label: sc.name })),
+                              ]}
+                              placeholder="No Subcategory"
+                            />
+                          </td>
+                        )}
+
+                        {/* Note Cell */}
+                        <td className="p-2 min-w-[160px]">
+                          <input
+                            type="text"
+                            value={row.note || ""}
+                            onChange={(e) => updatePreviewRow(i, "note", e.target.value)}
+                            placeholder="Add description..."
+                            className="w-full bg-transparent border-0 focus:ring-1 focus:ring-brand-500 rounded-lg p-1 text-slate-800 dark:text-zinc-200 focus:bg-white dark:focus:bg-zinc-800 focus:outline-none"
+                          />
+                        </td>
+
+                        {/* Amount Cell */}
+                        <td className="p-2 min-w-[100px] text-right">
+                          <input
+                            type="number"
+                            step="any"
+                            value={row.amount}
+                            onChange={(e) => updatePreviewRow(i, "amount", parseFloat(e.target.value) || 0)}
+                            className={cn(
+                              "w-full bg-transparent border-0 focus:ring-1 focus:ring-brand-500 rounded-lg p-1 text-right font-semibold focus:bg-white dark:focus:bg-zinc-800 focus:outline-none",
+                              row.type === "income" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"
+                            )}
+                          />
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-              {previewData.length > 10 && (
-                <p className="text-[10px] text-slate-400 text-center py-2 border-t border-slate-50 dark:border-zinc-800">
-                  Showing first 10 of {previewData.length} records.
-                </p>
-              )}
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 mt-4">
               <button
                 onClick={resetWizard}
-                className="flex-1 py-3 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold"
+                className="flex-1 py-4 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 rounded-2xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all hover:scale-[1.01] active:scale-95"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmImport}
-                className="flex-[2] py-3 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 flex items-center justify-center gap-1.5 shadow-md shadow-brand-500/25 active:scale-95 transition-all"
+                className="flex-[2] py-4 bg-brand-600 text-white rounded-2xl text-sm font-bold hover:bg-brand-700 flex items-center justify-center gap-1.5 hover:scale-[1.01] active:scale-95 transition-all"
               >
                 <Check size={16} />{" "}
                 {targetWalletId !== "all" && wallets.find((w) => w.id === targetWalletId)
@@ -734,6 +1046,40 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
             </div>
           </div>
         )}
+
+        {/* Creation Modals */}
+        <AnimatePresence>
+          {showAddCategory && addingRowIndex !== null && (
+            <CategoryModal
+              onClose={() => {
+                setShowAddCategory(false);
+                setAddingRowIndex(null);
+              }}
+              initialType={previewData[addingRowIndex]?.type || "expense"}
+            />
+          )}
+          {showAddSubCategory && addingRowIndex !== null && (() => {
+            const row = previewData[addingRowIndex];
+            const cat = categories.find((c) => c.id === row?.categoryId);
+            return cat ? (
+              <SubCategoryModal
+                onClose={() => {
+                  setShowAddSubCategory(false);
+                  setAddingRowIndex(null);
+                }}
+                category={cat}
+              />
+            ) : null;
+          })()}
+          {showAddWallet && (
+            <WalletModal
+              onClose={() => {
+                setShowAddWallet(false);
+                setAddingRowIndex(null);
+              }}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -743,19 +1089,22 @@ const ImportWizard: React.FC<Props> = ({ onClose, targetWalletId, isInline = fal
     return mainWizardContent;
   }
 
-  return (
-    <div className="fixed inset-0 z-[55] overflow-y-auto">
-      <div className="flex min-h-full items-center justify-center p-4">
-        <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          onClick={onClose}
-        />
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 overflow-hidden">
+      {/* Semi-transparent backdrop overlay to block mouse clicks behind it */}
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm z-0" onClick={step > 1 ? resetWizard : onClose} />
 
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-2xl relative z-10 p-6 shadow-2xl flex flex-col max-h-[90vh]">
-          {mainWizardContent}
-        </div>
-      </div>
-    </div>
+      <motion.div
+        initial={{ y: "100%", scale: 0.95 }}
+        animate={{ y: 0, scale: 1 }}
+        exit={{ y: "100%", scale: 0.95 }}
+        transition={{ type: "spring", damping: 28, stiffness: 200 }}
+        className="w-full max-w-6xl h-[85vh] bg-white dark:bg-zinc-900 rounded-3xl flex flex-col shadow-2xl relative z-10 overflow-hidden"
+      >
+        {mainWizardContent}
+      </motion.div>
+    </div>,
+    document.body
   );
 };
 

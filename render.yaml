@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: budgeity-ai-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENROUTER_API_KEY
+        sync: false          # Set this manually in Render dashboard
+      - key: GOOGLE_AGENT_KEY
+        sync: false          # Set this manually in Render dashboard
+      - key: GOOGLE_SUPERVISOR_KEY
+        sync: false          # Set this manually in Render dashboard
+    healthCheckPath: /ping
+    autoDeploy: true
