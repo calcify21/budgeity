@@ -376,6 +376,7 @@
   },
   "transactionModal": {
     "stepAmount": "Montant",
+    "stepWallet": "Portefeuille",
     "stepCategory": "Catégorie",
     "stepDetails": "Détails",
     "errNoAmount": "Veuillez entrer un montant",

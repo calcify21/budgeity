@@ -356,6 +356,7 @@ type TranslationKeys =
   | "settings.reset_data_desc"
   | "settings.reset_button"
   | "transactionModal.stepAmount"
+  | "transactionModal.stepWallet"
   | "transactionModal.stepCategory"
   | "transactionModal.stepDetails"
   | "transactionModal.errNoAmount"
@@ -1296,6 +1297,7 @@ declare module "i18next" {
         };
         transactionModal: {
           stepAmount: string;
+          stepWallet: string;
           stepCategory: string;
           stepDetails: string;
           errNoAmount: string;

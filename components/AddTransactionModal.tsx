@@ -9,6 +9,8 @@ import {
   ArrowLeft,
   Check,
   Calculator,
+  Plus,
+  Wallet,
 } from "lucide-react";
 import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
@@ -16,6 +18,7 @@ import { Transaction, TransactionType } from "../types";
 import { cn, getCategoryIcon, evaluateExpression } from "../utils";
 import { motion, AnimatePresence } from "framer-motion";
 import CustomSelect, { SelectOption } from "./CustomSelect";
+import { CustomRadioGroup } from "./CustomRadioGroup";
 import { ConfirmModal } from "./ConfirmModal";
 import WalletModal from "./WalletModal";
 import CategoryModal from "./CategoryModal";
@@ -35,7 +38,7 @@ interface Props {
 const MotionDiv = motion.div as any;
 
 // Step Definitions
-const STEPS = ["Amount", "Category", "Details"];
+const STEPS = ["Amount", "Wallet", "Category", "Details"];
 
 const AddTransactionModal: React.FC<Props> = ({
   onClose,
@@ -80,6 +83,7 @@ const AddTransactionModal: React.FC<Props> = ({
   const [pendingTx, setPendingTx] = useState<any>(null);
   const [showAddWallet, setShowAddWallet] = useState(false);
   const [showAddCategory, setShowAddCategory] = useState(false);
+  const [transferTab, setTransferTab] = useState<"from" | "to">("from");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Escape key dismissal
@@ -137,8 +141,6 @@ const AddTransactionModal: React.FC<Props> = ({
     }
   }, [transactionToEdit, defaultWalletId]);
 
-  // Auto-focus removed as we use custom keypad
-
   // Custom Keypad Handlers
   const handlePadInput = (value: string) => {
     setAmountExpr((prev) => {
@@ -161,84 +163,91 @@ const AddTransactionModal: React.FC<Props> = ({
   };
 
   const handlePadNext = () => {
-    setError("");
-
-    let expr = amountExpr;
-    if (!expr && document.querySelector(".driver-active")) {
-      expr = "100";
-      setAmountExpr("100");
-    }
-
-    if (!expr) {
-      setError(t("transactionModal.errNoAmount"));
-      return;
-    }
-    const val = evaluateExpression(expr);
-    setAmountValue(val);
-
-    if (val <= 0) {
-      setError(t("transactionModal.errInvalidAmount"));
-      return;
-    }
-
-    if (type !== "income" && !fromWallet) {
-      setError(t("transactionModal.errNoSourceWallet"));
-      return;
-    }
-    if (type === "transfer") {
-      if (!toWallet) {
-        setError(t("transactionModal.errNoDestWallet"));
-        return;
-      }
-      if (fromWallet === toWallet) {
-        setError(t("transactionModal.errSameWallet"));
-        return;
-      }
-    }
-
-    // If transfer, skip category step?
-    // User didn't explicitly ask, but transfers usually don't need category selection.
-    // We'll auto-set 'cat_transfer' and skip to Step 3.
-    if (type === "transfer") {
-      setCategoryId("cat_transfer");
-      setDirection(1);
-      setStep(3);
-      return;
-    }
-
-    setDirection(1);
-    setStep(2); // Move to Category Step
+    handleNext();
   };
 
   // Navigation Logic
   const handleNext = () => {
     setError("");
 
-    // Step 1 Validation is now handled by handlePadNext
+    // Step 1 Validation (Amount)
     if (step === 1) {
-      handlePadNext(); // Delegate to keypad's next logic
+      let expr = amountExpr;
+      if (!expr && document.querySelector(".driver-active")) {
+        expr = "100";
+        setAmountExpr("100");
+      }
+
+      if (!expr) {
+        setError(t("transactionModal.errNoAmount"));
+        return;
+      }
+      const val = evaluateExpression(expr);
+      setAmountValue(val);
+
+      if (val <= 0) {
+        setError(t("transactionModal.errInvalidAmount"));
+        return;
+      }
+
+      setDirection(1);
+      setStep(2); // Move to Wallet Step
       return;
     }
 
-    // Step 2 Validation (Category)
+    // Step 2 Validation (Wallet)
     if (step === 2) {
+      if (type !== "income" && !fromWallet) {
+        setError(t("transactionModal.errNoSourceWallet"));
+        return;
+      }
+      if (type === "income" && !fromWallet) {
+        setError(t("transactionModal.errNoSourceWallet"));
+        return;
+      }
+      if (type === "transfer") {
+        if (!toWallet) {
+          setError(t("transactionModal.errNoDestWallet"));
+          return;
+        }
+        if (fromWallet === toWallet) {
+          setError(t("transactionModal.errSameWallet"));
+          return;
+        }
+        setCategoryId("cat_transfer");
+        setDirection(1);
+        setStep(4); // Skip Category for transfers
+        return;
+      }
+
+      setDirection(1);
+      setStep(3); // Move to Category Step
+      return;
+    }
+
+    // Step 3 Validation (Category)
+    if (step === 3) {
       if (!categoryId) {
         setError(t("transactionModal.errNoCategory"));
         return;
       }
-    }
 
-    setDirection(1);
-    setStep((prev) => prev + 1);
+      setDirection(1);
+      setStep(4); // Move to Details Step
+      return;
+    }
   };
 
   const handleBack = () => {
     setError("");
     setDirection(-1);
     if (step === 1) onClose();
-    else if (step === 3 && type === "transfer")
-      setStep(1); // Jump back to 1 if transfer
-    else setStep((prev) => prev - 1);
+    else if (step === 2) setStep(1);
+    else if (step === 3) setStep(2);
+    else if (step === 4) {
+      if (type === "transfer") setStep(2); // Jump back to Wallet for transfer
+      else setStep(3);
+    }
   };
 
   const handleFinish = () => {
@@ -391,11 +400,11 @@ const AddTransactionModal: React.FC<Props> = ({
             </div>
 
             {/* Calculator Amount Input */}
-            <div className="text-center py-6 tour-trans-amount">
+            <div className="text-center py-4 tour-trans-amount">
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center justify-center gap-2">
                 <Calculator size={14} /> {t("transactionModal.amountLabel")}
               </label>
-              <div className="flex-1 flex flex-col items-center justify-center min-h-[400px]">
+              <div className="flex-1 flex flex-col items-center justify-center min-h-[340px]">
                 <div className="w-full max-w-xs space-y-6">
                   {/* Display Amount */}
                   <div className="text-center space-y-2">
@@ -423,7 +432,7 @@ const AddTransactionModal: React.FC<Props> = ({
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
-                            handlePadNext();
+                            handleNext();
                           }
                         }}
                         className="text-5xl font-bold text-slate-800 dark:text-white bg-transparent border-none outline-none focus:outline-none focus:ring-0 p-0 text-center"
@@ -440,7 +449,7 @@ const AddTransactionModal: React.FC<Props> = ({
                       <div className="text-sm font-medium text-slate-400 animate-in fade-in slide-in-from-top-1">
                         ={" "}
                         {formatAmount(evaluateExpression(amountExpr))
-                          .replace(/[€$£₹]/g, "") // remove symbol if needed, or keep it
+                          .replace(/[€$£₹]/g, "")
                           .trim()}
                       </div>
                     )}
@@ -452,55 +461,88 @@ const AddTransactionModal: React.FC<Props> = ({
                     onDelete={handlePadDelete}
                     onClear={handlePadClear}
                   />
-
-                  {/* Next button removed - using Footer button only */}
                 </div>
               </div>
-            </div>
-
-            {/* Wallet Selection */}
-            <div className="space-y-4">
-              {type !== "income" && (
-                <CustomSelect
-                  label={t("transactionModal.fromWallet")}
-                  value={fromWallet}
-                  onChange={setFromWallet}
-                  options={walletOptions}
-                  onAddNew={() => setShowAddWallet(true)}
-                />
-              )}
-
-              {type === "transfer" && (
-                <div className="relative my-2">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-100 dark:border-white/5"></div>
-                  </div>
-                  <div className="relative flex justify-center">
-                    <div className="bg-slate-50 dark:bg-zinc-900 px-2 text-slate-400">
-                      <ArrowRight size={16} className="rotate-90" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {type !== "expense" && (
-                <CustomSelect
-                  label={
-                    type === "transfer"
-                      ? t("transactionModal.toWallet")
-                      : t("transactionModal.depositTo")
-                  }
-                  value={type === "income" ? fromWallet : toWallet}
-                  onChange={type === "income" ? setFromWallet : setToWallet}
-                  options={walletOptions}
-                  onAddNew={() => setShowAddWallet(true)}
-                />
-              )}
             </div>
           </div>
         );
 
-      case 2: // CATEGORY
+      case 2: // WALLET
+        return (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {type === "income"
+                  ? t("transactionModal.depositTo", { defaultValue: "Deposit To" })
+                  : type === "transfer"
+                    ? "Transfer Wallets"
+                    : t("transactionModal.fromWallet", { defaultValue: "From Wallet" })}
+              </h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                {type === "income"
+                  ? "Choose where to deposit this income."
+                  : type === "transfer"
+                    ? "Select source (From) and destination (To) wallets."
+                    : "Select which wallet or goal to pay from."}
+              </p>
+            </div>
+
+            {type === "transfer" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                    {t("transactionModal.fromWallet", { defaultValue: "From Wallet" })}
+                  </label>
+                  <CustomRadioGroup
+                    options={walletOptions}
+                    value={fromWallet}
+                    onChange={(val) => {
+                      setFromWallet(val);
+                      if (val === toWallet) setToWallet("");
+                    }}
+                    onAddNew={() => setShowAddWallet(true)}
+                    addNewLabel={t("walletModal.addNewWallet", { defaultValue: "Add New Wallet" })}
+                  />
+                </div>
+
+                <div className="relative my-1 flex items-center justify-center">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200 dark:border-zinc-800"></div>
+                  </div>
+                  <div className="relative bg-white dark:bg-zinc-900 px-3">
+                    <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-zinc-700 shadow-sm">
+                      <ArrowRight size={14} className="rotate-90" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                    {t("transactionModal.toWallet", { defaultValue: "To Wallet" })}
+                  </label>
+                  <CustomRadioGroup
+                    options={walletOptions}
+                    value={toWallet}
+                    onChange={setToWallet}
+                    excludeValue={fromWallet}
+                    onAddNew={() => setShowAddWallet(true)}
+                    addNewLabel={t("walletModal.addNewWallet", { defaultValue: "Add New Wallet" })}
+                  />
+                </div>
+              </div>
+            ) : (
+              <CustomRadioGroup
+                options={walletOptions}
+                value={fromWallet}
+                onChange={setFromWallet}
+                onAddNew={() => setShowAddWallet(true)}
+                addNewLabel={t("walletModal.addNewWallet", { defaultValue: "Add New Wallet" })}
+              />
+            )}
+          </div>
+        );
+
+      case 3: // CATEGORY
         return (
           <div className="space-y-6 h-full flex flex-col">
             <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-2">
@@ -580,7 +622,7 @@ const AddTransactionModal: React.FC<Props> = ({
           </div>
         );
 
-      case 3: // DETAILS
+      case 4: // DETAILS
         return (
           <div className="space-y-6">
             {/* Summary Card */}
@@ -631,8 +673,6 @@ const AddTransactionModal: React.FC<Props> = ({
                 />
               </div>
             </div>
-
-
           </div>
         );
     }
@@ -676,18 +716,19 @@ const AddTransactionModal: React.FC<Props> = ({
                 <div className="flex gap-1.5 mt-2">
                   {[
                     t("transactionModal.stepAmount"),
+                    t("transactionModal.stepWallet", { defaultValue: "Wallet" }),
                     t("transactionModal.stepCategory"),
                     t("transactionModal.stepDetails"),
                   ].map((_, i) => {
                     const targetStep = i + 1;
                     const isTransferStep =
-                      type === "transfer" && targetStep === 2;
+                      type === "transfer" && targetStep === 3;
 
                     if (isTransferStep) return null; // Hide category step for transfers visually
 
                     const isNextAvailable =
                       targetStep === step + 1 ||
-                      (type === "transfer" && step === 1 && targetStep === 3);
+                      (type === "transfer" && step === 2 && targetStep === 4);
 
                     return (
                       <button
@@ -766,7 +807,7 @@ const AddTransactionModal: React.FC<Props> = ({
 
           {/* Footer Actions */}
           <div className="p-6 border-t border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-black/50 shrink-0">
-            {step < 3 ? (
+            {step < 4 ? (
               <button
                 onClick={handleNext}
                 className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg rounded-2xl shadow-xl shadow-brand-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 tour-trans-next"

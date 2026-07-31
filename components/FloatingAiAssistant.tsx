@@ -177,11 +177,14 @@ export const FloatingAiAssistant: React.FC = () => {
     return () => clearInterval(interval);
   }, [isThinking]);
 
-  // Return empty if AI is disabled or Floating Button is toggled off
+  // Return empty (AI FAB is hidden for now as requested)
+  return null;
+  /*
   const hideFABPages = ["/login", "/logout", "/onboarding", "/privacy-policy", "/terms-of-service", "/ask-budgeity"];
   if (!enableAi || !floatingAssistant || hideFABPages.includes(location.pathname)) {
     return null;
   }
+  */
 
   // Get first name for welcome screen
   const userName = user?.displayName?.split(" ")[0] || "there";

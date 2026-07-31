@@ -376,6 +376,7 @@
   },
   "transactionModal": {
     "stepAmount": "Amount",
+    "stepWallet": "Wallet",
     "stepCategory": "Category",
     "stepDetails": "Details",
     "errNoAmount": "Please enter an amount",

@@ -377,6 +377,7 @@
   },
   "transactionModal": {
     "stepAmount": "राशि",
+    "stepWallet": "वॉलेट",
     "stepCategory": "श्रेणी",
     "stepDetails": "विवरण",
     "errNoAmount": "कृपया राशि दर्ज करें",
