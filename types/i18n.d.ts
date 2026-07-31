@@ -388,6 +388,10 @@ type TranslationKeys =
   | "transactionModal.deleteTitle"
   | "transactionModal.deleteMessage"
   | "transactionModal.delete"
+  | "transactionModal.transferWallets"
+  | "transactionModal.depositDesc"
+  | "transactionModal.transferDesc"
+  | "transactionModal.expenseDesc"
   | "walletModal.editWallet"
   | "walletModal.addNewWallet"
   | "walletModal.manualSetup"
@@ -1329,6 +1333,10 @@ declare module "i18next" {
           deleteTitle: string;
           deleteMessage: string;
           delete: string;
+          transferWallets: string;
+          depositDesc: string;
+          transferDesc: string;
+          expenseDesc: string;
         };
         walletModal: {
           editWallet: string;

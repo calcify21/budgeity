@@ -408,7 +408,11 @@
     "confirmTransaction": "लेन-देन पुष्ट करें",
     "deleteTitle": "लेन-देन हटाएँ?",
     "deleteMessage": "इस कार्रवाई को पूर्ववत नहीं किया जा सकता।",
-    "delete": "हटाएँ"
+    "delete": "हटाएँ",
+    "transferWallets": "ट्रांसफर वॉलेट्स",
+    "depositDesc": "चुनें कि यह आय कहाँ जमा करनी है।",
+    "transferDesc": "स्रोत (से) और गंतव्य (में) वॉलेट चुनें।",
+    "expenseDesc": "चुनें कि किस वॉलेट या लक्ष्य से भुगतान करना है।"
   },
   "walletModal": {
     "editWallet": "वॉलेट संपादित करें",

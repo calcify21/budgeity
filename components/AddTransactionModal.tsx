@@ -475,15 +475,15 @@ const AddTransactionModal: React.FC<Props> = ({
                 {type === "income"
                   ? t("transactionModal.depositTo", { defaultValue: "Deposit To" })
                   : type === "transfer"
-                    ? "Transfer Wallets"
+                    ? t("transactionModal.transferWallets", { defaultValue: "Transfer Wallets" })
                     : t("transactionModal.fromWallet", { defaultValue: "From Wallet" })}
               </h3>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                 {type === "income"
-                  ? "Choose where to deposit this income."
+                  ? t("transactionModal.depositDesc", { defaultValue: "Choose where to deposit this income." })
                   : type === "transfer"
-                    ? "Select source (From) and destination (To) wallets."
-                    : "Select which wallet or goal to pay from."}
+                    ? t("transactionModal.transferDesc", { defaultValue: "Select source (From) and destination (To) wallets." })
+                    : t("transactionModal.expenseDesc", { defaultValue: "Select which wallet or goal to pay from." })}
               </p>
             </div>
 

@@ -407,7 +407,11 @@
     "confirmTransaction": "Confirmer la Transaction",
     "deleteTitle": "Supprimer la Transaction ?",
     "deleteMessage": "Cette action est irréversible.",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "transferWallets": "Portefeuilles de Transfert",
+    "depositDesc": "Choisissez où déposer ce revenu.",
+    "transferDesc": "Sélectionnez les portefeuilles source (De) et destination (À).",
+    "expenseDesc": "Sélectionnez le portefeuille ou l'objectif à partir duquel payer."
   },
   "walletModal": {
     "editWallet": "Modifier le Portefeuille",

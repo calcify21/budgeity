@@ -407,7 +407,11 @@
     "confirmTransaction": "Confirm Transaction",
     "deleteTitle": "Delete Transaction?",
     "deleteMessage": "This action cannot be undone.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "transferWallets": "Transfer Wallets",
+    "depositDesc": "Choose where to deposit this income.",
+    "transferDesc": "Select source (From) and destination (To) wallets.",
+    "expenseDesc": "Select which wallet or goal to pay from."
   },
   "walletModal": {
     "editWallet": "Edit Wallet",
