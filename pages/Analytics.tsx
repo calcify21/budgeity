@@ -95,34 +95,39 @@ const WIDGET_META: Record<string, {
   color: string;
   fullRow: boolean;
 }> = {
-  financialHealthScore: { label: "Financial Health Score", defaultSection: "Financial Health",  icon: ShieldCheck,    color: "text-emerald-500 bg-emerald-500/10", fullRow: false },
-  summaryCards:         { label: "Summary Cards",          defaultSection: "Financial Health",  icon: LayoutGrid,     color: "text-sky-500 bg-sky-500/10",         fullRow: true  },
-  categoryDistribution: { label: "Category Distribution",  defaultSection: "Spending Behavior", icon: PieChartIcon,   color: "text-violet-500 bg-violet-500/10",   fullRow: false },
-  subcategoryBreakdown: { label: "Subcategory Breakdown",  defaultSection: "Spending Behavior", icon: AlignLeft,      color: "text-indigo-500 bg-indigo-500/10",   fullRow: false },
-  expensesOverTime:     { label: "Expenses Over Time",     defaultSection: "Spending Behavior", icon: Activity,       color: "text-rose-500 bg-rose-500/10",       fullRow: true  },
-  incomeVsExpense:      { label: "Income vs Expense",      defaultSection: "Spending Behavior", icon: ArrowLeftRight, color: "text-blue-500 bg-blue-500/10",        fullRow: true  },
-  spendingByDay:        { label: "Spending by Day",        defaultSection: "Spending Behavior", icon: CalendarDays,   color: "text-amber-500 bg-amber-500/10",     fullRow: false },
-  spendingHeatmap:      { label: "Spending Heatmap",       defaultSection: "Spending Behavior", icon: Flame,          color: "text-orange-500 bg-orange-500/10",   fullRow: true  },
-  largestExpense:       { label: "Largest Expense",        defaultSection: "Spending Behavior", icon: Crown,          color: "text-rose-500 bg-rose-500/10",       fullRow: false },
-  transactionFrequency: { label: "Transaction Frequency",  defaultSection: "Spending Behavior", icon: Hash,           color: "text-slate-500 bg-slate-500/10",     fullRow: false },
-  budgetCompliance:     { label: "Budget Compliance",      defaultSection: "Budget Control",    icon: Target,         color: "text-emerald-500 bg-emerald-500/10", fullRow: true  },
-  dailyAverageSpend:    { label: "Daily Average & Safe Spend", defaultSection: "Budget Control", icon: Calculator,    color: "text-cyan-500 bg-cyan-500/10",       fullRow: false },
-  smallPurchaseLeak:    { label: "Small Purchase Leak",    defaultSection: "Budget Control",    icon: Droplets,       color: "text-amber-500 bg-amber-500/10",     fullRow: false },
-  subscriptionOverview: { label: "Subscription Overview",  defaultSection: "Budget Control",    icon: RefreshCw,      color: "text-teal-500 bg-teal-500/10",       fullRow: false },
-  netWorthTrend:        { label: "Net Worth Trend",        defaultSection: "Financial Growth",  icon: TrendingUp,     color: "text-emerald-500 bg-emerald-500/10", fullRow: true  },
-  savingsGoalsProgress: { label: "Savings Goals",          defaultSection: "Financial Growth",  icon: PiggyBank,      color: "text-violet-500 bg-violet-500/10",   fullRow: false },
-  walletDistribution:   { label: "Wallet Distribution",    defaultSection: "Financial Growth",  icon: Wallet,         color: "text-blue-500 bg-blue-500/10",        fullRow: false },
-  categoryTrend:        { label: "Category Trends",        defaultSection: "Financial Growth",  icon: BarChart2,      color: "text-indigo-500 bg-indigo-500/10",   fullRow: true  },
-  spendingPersonality:  { label: "Spending Personality",   defaultSection: "Smart Insights",    icon: Sparkles,       color: "text-violet-500 bg-violet-500/10",   fullRow: false },
-  smartInsights:        { label: "Smart Insights",         defaultSection: "Smart Insights",    icon: Lightbulb,      color: "text-amber-500 bg-amber-500/10",     fullRow: true  },
+  financialHealthScore: { label: "Financial Health Score", defaultSection: "Financial Overview",   icon: ShieldCheck,    color: "text-emerald-500 bg-emerald-500/10", fullRow: false },
+  summaryCards:         { label: "Summary Cards",          defaultSection: "Financial Overview",   icon: LayoutGrid,     color: "text-sky-500 bg-sky-500/10",         fullRow: true  },
+  categoryDistribution: { label: "Category Distribution",  defaultSection: "Spending Analytics",   icon: PieChartIcon,   color: "text-violet-500 bg-violet-500/10",   fullRow: false },
+  subcategoryBreakdown: { label: "Subcategory Breakdown",  defaultSection: "Spending Analytics",   icon: AlignLeft,      color: "text-indigo-500 bg-indigo-500/10",   fullRow: false },
+  expensesOverTime:     { label: "Expenses Over Time",     defaultSection: "Spending Analytics",   icon: Activity,       color: "text-rose-500 bg-rose-500/10",       fullRow: true  },
+  incomeVsExpense:      { label: "Income vs Expense",      defaultSection: "Spending Analytics",   icon: ArrowLeftRight, color: "text-blue-500 bg-blue-500/10",        fullRow: true  },
+  spendingByDay:        { label: "Spending by Day",        defaultSection: "Spending Analytics",   icon: CalendarDays,   color: "text-amber-500 bg-amber-500/10",     fullRow: false },
+  spendingHeatmap:      { label: "Spending Heatmap",       defaultSection: "Spending Analytics",   icon: Flame,          color: "text-orange-500 bg-orange-500/10",   fullRow: true  },
+  largestExpense:       { label: "Largest Expense",        defaultSection: "Spending Analytics",   icon: Crown,          color: "text-rose-500 bg-rose-500/10",       fullRow: false },
+  transactionFrequency: { label: "Transaction Frequency",  defaultSection: "Spending Analytics",   icon: Hash,           color: "text-slate-500 bg-slate-500/10",     fullRow: false },
+  budgetCompliance:     { label: "Budget Compliance",      defaultSection: "Budget & Cash Control",icon: Target,         color: "text-emerald-500 bg-emerald-500/10", fullRow: true  },
+  dailyAverageSpend:    { label: "Daily Average & Safe Spend", defaultSection: "Budget & Cash Control", icon: Calculator,color: "text-cyan-500 bg-cyan-500/10",       fullRow: false },
+  smallPurchaseLeak:    { label: "Small Purchase Leak",    defaultSection: "Budget & Cash Control",icon: Droplets,       color: "text-amber-500 bg-amber-500/10",     fullRow: false },
+  subscriptionOverview: { label: "Subscription Overview",  defaultSection: "Budget & Cash Control",icon: RefreshCw,      color: "text-teal-500 bg-teal-500/10",       fullRow: false },
+  netWorthTrend:        { label: "Net Worth Trend",        defaultSection: "Wealth & Growth",      icon: TrendingUp,     color: "text-emerald-500 bg-emerald-500/10", fullRow: true  },
+  savingsGoalsProgress: { label: "Savings Goals",          defaultSection: "Wealth & Growth",      icon: PiggyBank,      color: "text-violet-500 bg-violet-500/10",   fullRow: false },
+  walletDistribution:   { label: "Wallet Distribution",    defaultSection: "Wealth & Growth",      icon: Wallet,         color: "text-blue-500 bg-blue-500/10",        fullRow: false },
+  categoryTrend:        { label: "Category Trends",        defaultSection: "Wealth & Growth",      icon: BarChart2,      color: "text-indigo-500 bg-indigo-500/10",   fullRow: true  },
+  spendingPersonality:  { label: "Spending Personality",   defaultSection: "Smart AI Insights",    icon: Sparkles,       color: "text-violet-500 bg-violet-500/10",   fullRow: false },
+  smartInsights:        { label: "Smart Insights",         defaultSection: "Smart AI Insights",    icon: Lightbulb,      color: "text-amber-500 bg-amber-500/10",     fullRow: true  },
 };
 
 const SECTION_ACCENT: Record<string, string> = {
-  "Financial Health":  "from-emerald-500 to-teal-400",
-  "Spending Behavior": "from-indigo-500 to-blue-400",
-  "Budget Control":    "from-amber-500 to-orange-400",
-  "Financial Growth":  "from-violet-500 to-purple-400",
-  "Smart Insights":    "from-amber-400 to-yellow-300",
+  "Financial Overview":   "from-emerald-500 to-teal-400",
+  "Financial Health":     "from-emerald-500 to-teal-400",
+  "Spending Analytics":   "from-indigo-500 to-blue-400",
+  "Spending Behavior":    "from-indigo-500 to-blue-400",
+  "Budget & Cash Control":"from-amber-500 to-orange-400",
+  "Budget Control":       "from-amber-500 to-orange-400",
+  "Wealth & Growth":      "from-violet-500 to-purple-400",
+  "Financial Growth":     "from-violet-500 to-purple-400",
+  "Smart AI Insights":    "from-amber-400 to-yellow-300",
+  "Smart Insights":       "from-amber-400 to-yellow-300",
 };
 
 // ─── ID helpers ───────────────────────────────────────────────────────────────
@@ -281,9 +286,8 @@ const Analytics: React.FC = () => {
     transactions,
     wallets,
     analyticsWidgets = [],
-    updateAnalyticsWidgets,
     analyticsSections: savedSections,
-    updateAnalyticsSections,
+    updateAnalyticsLayout,
     currency,
   } = useData();
 
@@ -396,8 +400,7 @@ const Analytics: React.FC = () => {
   const handleSave = () => {
     const updatedWidgets = localWidgets.map((w, i) => ({ ...w, order: i + 1 }));
     const updatedSections = localSections.map((s, i) => ({ ...s, order: i + 1 }));
-    updateAnalyticsWidgets(updatedWidgets);
-    updateAnalyticsSections(updatedSections);
+    updateAnalyticsLayout(updatedWidgets, updatedSections);
     setIsEditing(false);
   };
 
@@ -472,81 +475,82 @@ const Analytics: React.FC = () => {
         const ids = prev.map((s) => toSectionDndId(s.id));
         const oldIdx = ids.indexOf(toSectionDndId(activeSectionId));
         const newIdx = ids.indexOf(toSectionDndId(overSectionId));
-        if (oldIdx === -1 || newIdx === -1) return prev;
+        if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return prev;
         return arrayMove(prev, oldIdx, newIdx).map((s, i) => ({ ...s, order: i + 1 }));
       });
       return;
     }
 
-    // ── Widget reorder/move while dragging ────────────────────────────────────
+    // ── Cross-section widget move while dragging ──────────────────────────────
     if (!activeIsSection) {
       const widgetId      = active.id as string;
       const activeSection = findWidgetSection(widgetId);
+      const targetSection = overIsSection
+        ? fromSectionDndId(over.id)
+        : findWidgetSection(over.id);
 
-      // Determine target section:
-      // - If dropped on a section card → that section
-      // - If dropped on a widget → that widget's section
-      let targetSection: string | null = null;
-      if (overIsSection) {
-        targetSection = fromSectionDndId(over.id);
-      } else {
-        targetSection = findWidgetSection(over.id);
-      }
-
-      if (!activeSection || !targetSection) return;
-
-      if (activeSection !== targetSection) {
-        // Cross-section move
+      if (activeSection && targetSection && activeSection !== targetSection) {
         setLocalWidgets((prev) => {
           const moved = prev.map((w) =>
-            w.id === widgetId ? { ...w, section: targetSection!, enabled: true } : w,
+            w.id === widgetId ? { ...w, section: targetSection, enabled: true } : w,
           );
-
-          // If dropped on a widget in the target section, insert at that position
-          if (!overIsSection) {
-            const targetSectionWidgets = moved.filter((w) => w.enabled && w.section === targetSection);
-            const overIdx = targetSectionWidgets.findIndex((w) => w.id === over.id);
-            const activeIdx = targetSectionWidgets.findIndex((w) => w.id === widgetId);
-            if (overIdx !== -1 && activeIdx !== -1) {
-              const reordered = arrayMove(targetSectionWidgets, activeIdx, overIdx);
-              const allEnabled = localSections.flatMap((s) =>
-                s.id === targetSection ? reordered : moved.filter((w) => w.enabled && w.section === s.id),
-              );
-              return [...allEnabled, ...moved.filter((w) => !w.enabled)].map((w, i) => ({ ...w, order: i + 1 }));
-            }
-          }
-
-          // Dropped on section header — append to end of section
           const allEnabled = localSections.flatMap((s) =>
             moved.filter((w) => w.enabled && w.section === s.id),
           );
           return [...allEnabled, ...moved.filter((w) => !w.enabled)].map((w, i) => ({ ...w, order: i + 1 }));
         });
-      } else {
-        // Same-section drag reorder
-        if (!overIsSection) {
-          setLocalWidgets((prev) => {
-            const sectionWidgets = prev.filter((w) => w.enabled && w.section === activeSection);
-            const oldIdx = sectionWidgets.findIndex((w) => w.id === widgetId);
-            const newIdx = sectionWidgets.findIndex((w) => w.id === over.id);
-            if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return prev;
-
-            const reordered = arrayMove(sectionWidgets, oldIdx, newIdx);
-            // Rebuild maintaining section order
-            const allEnabled = localSections.flatMap((s) =>
-              s.id === activeSection ? reordered : prev.filter((w) => w.enabled && w.section === s.id),
-            );
-            return [...allEnabled, ...prev.filter((w) => !w.enabled)].map((w, i) => ({ ...w, order: i + 1 }));
-          });
-        }
       }
     }
   }, [findWidgetSection, localSections]);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
     setActiveId(null);
     setOverId(null);
-  }, []);
+    if (!over || active.id === over.id) return;
+
+    const activeIsSection = fromSectionDndId(active.id) !== null;
+    const overIsSection   = fromSectionDndId(over.id) !== null;
+
+    if (activeIsSection && overIsSection) {
+      const activeSectionId = fromSectionDndId(active.id)!;
+      const overSectionId   = fromSectionDndId(over.id)!;
+      setLocalSections((prev) => {
+        const ids = prev.map((s) => toSectionDndId(s.id));
+        const oldIdx = ids.indexOf(toSectionDndId(activeSectionId));
+        const newIdx = ids.indexOf(toSectionDndId(overSectionId));
+        if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return prev;
+        return arrayMove(prev, oldIdx, newIdx).map((s, i) => ({ ...s, order: i + 1 }));
+      });
+      return;
+    }
+
+    if (!activeIsSection) {
+      const widgetId = active.id as string;
+      setLocalWidgets((prev) => {
+        const activeWidget = prev.find((w) => w.id === widgetId);
+        if (!activeWidget) return prev;
+
+        const targetSection = overIsSection
+          ? fromSectionDndId(over.id)
+          : prev.find((w) => w.id === over.id)?.section;
+
+        if (!targetSection) return prev;
+
+        const sectionWidgets = prev.filter((w) => w.enabled && w.section === targetSection);
+        const oldIdx = sectionWidgets.findIndex((w) => w.id === widgetId);
+        const newIdx = overIsSection ? sectionWidgets.length - 1 : sectionWidgets.findIndex((w) => w.id === over.id);
+
+        if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return prev;
+
+        const reordered = arrayMove(sectionWidgets, oldIdx, newIdx);
+        const allEnabled = localSections.flatMap((s) =>
+          s.id === targetSection ? reordered : prev.filter((w) => w.enabled && w.section === s.id),
+        );
+        return [...allEnabled, ...prev.filter((w) => !w.enabled)].map((w, i) => ({ ...w, order: i + 1 }));
+      });
+    }
+  }, [localSections]);
 
   // ── Derived values ──
   const enabledWidgets  = useMemo(() => localWidgets.filter((w) => w.enabled),  [localWidgets]);
@@ -645,7 +649,7 @@ const Analytics: React.FC = () => {
   // ─── RENDER ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-6 pb-32 px-1 lg:pr-8">
+    <div className="space-y-8 pb-32 px-1 lg:pr-8">
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
@@ -727,15 +731,15 @@ const Analytics: React.FC = () => {
       {/* ══════════════════════════════════════════════════════════════════ */}
       {isEditing && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
           className="space-y-6 py-2"
         >
           {/* Available (disabled) widgets panel */}
           {disabledWidgets.length > 0 && (
-            <div className="bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/20 rounded-2xl p-5 shadow-sm">
-              <p className="text-xs font-bold text-brand-700 dark:text-brand-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Plus size={14} /> {t("analytics.add_widgets", "Add Widgets")}
+            <div className="bg-gradient-to-br from-brand-500/5 via-indigo-500/5 to-purple-500/5 dark:from-brand-500/10 dark:to-purple-500/10 border border-brand-500/20 rounded-3xl p-5 shadow-xs backdrop-blur-md">
+              <p className="text-xs font-extrabold text-brand-600 dark:text-brand-300 uppercase tracking-widest mb-3.5 flex items-center gap-2">
+                <Plus size={14} className="text-brand-500" /> {t("analytics.add_widgets", "Available Widgets")}
               </p>
               <div className="flex flex-wrap gap-2.5">
                 {disabledWidgets.map((w) => {
@@ -746,13 +750,13 @@ const Analytics: React.FC = () => {
                     <button
                       key={w.id}
                       onClick={() => handleEnableWidget(w.id)}
-                      className="flex items-center gap-2 px-3.5 py-2.5 bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 hover:border-brand-400 dark:hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 shadow-sm hover:shadow transition-all"
+                      className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:border-brand-400 dark:hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-300 shadow-xs hover:shadow-md transition-all active:scale-95"
                     >
-                      <div className={`w-5 h-5 rounded-md flex items-center justify-center ${meta.color}`}>
+                      <div className={`w-5 h-5 rounded-lg flex items-center justify-center ${meta.color}`}>
                         <Icon size={12} />
                       </div>
                       {meta.label}
-                      <Plus size={13} className="text-brand-500 ml-0.5" />
+                      <Plus size={13} className="text-brand-500 ml-1" />
                     </button>
                   );
                 })}
@@ -760,8 +764,9 @@ const Analytics: React.FC = () => {
             </div>
           )}
 
-          <p className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider px-1">
-            {t("analytics.drag_instructions", "Drag widgets between sections · Drag ⠿ on section headers to reorder · Click × to hide")}
+          <p className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider px-1 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-500 inline-block animate-pulse" />
+            {t("analytics.drag_instructions", "Drag widgets to reorder · Drag section headers · Click × to hide")}
           </p>
 
           {/* ── Single DndContext for everything ── */}
@@ -847,7 +852,7 @@ const Analytics: React.FC = () => {
           {/* Add section button */}
           <button
             onClick={handleAddSection}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-brand-400 dark:hover:border-brand-500 text-slate-400 dark:text-zinc-500 hover:text-brand-500 dark:hover:text-brand-400 rounded-2xl text-sm font-semibold transition-all hover:bg-brand-50/50 dark:hover:bg-brand-500/5"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-brand-400 dark:hover:border-brand-500 text-slate-500 dark:text-zinc-400 hover:text-brand-500 dark:hover:text-brand-400 rounded-2xl text-xs font-bold transition-all hover:bg-brand-50/40 dark:hover:bg-brand-500/5"
           >
             <FolderPlus size={16} />
             {t("analytics.add_section", "Add Section")}
@@ -883,16 +888,23 @@ const Analytics: React.FC = () => {
             groupedBySection.map(({ section, widgets }) => {
               const gradient = SECTION_ACCENT[section.id] || "from-brand-500 to-indigo-400";
               return (
-                <div key={section.id} className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-1 h-7 rounded-full bg-gradient-to-b ${gradient} shrink-0`} />
-                    <h3 className="text-base font-black text-slate-800 dark:text-zinc-100 tracking-wider uppercase">
-                      {section.name}
-                    </h3>
-                    <div className="flex-1 h-px bg-gradient-to-r from-slate-200 to-transparent dark:from-white/8" />
+                <div key={section.id} className="space-y-5">
+                  {/* Styled Section Heading */}
+                  <div className="flex items-center justify-between gap-4 pt-2">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-1.5 h-6 rounded-full bg-gradient-to-b ${gradient} shadow-xs shrink-0`} />
+                      <h3 className="text-sm font-extrabold text-slate-800 dark:text-zinc-100 tracking-wider uppercase flex items-center gap-2.5">
+                        {section.name}
+                        <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 bg-slate-100 dark:bg-white/5 px-2.5 py-0.5 rounded-full normal-case border border-slate-200/50 dark:border-white/5">
+                          {widgets.length} {widgets.length === 1 ? "widget" : "widgets"}
+                        </span>
+                      </h3>
+                    </div>
+                    <div className="flex-1 h-px bg-gradient-to-r from-slate-200/80 via-slate-200/30 to-transparent dark:from-white/10 dark:via-white/5 dark:to-transparent ml-2" />
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  {/* Widget Bento Grid */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <AnimatePresence mode="popLayout">
                       {widgets.map((w) => {
                         const meta = WIDGET_META[w.id];
@@ -901,12 +913,12 @@ const Analytics: React.FC = () => {
                           <motion.div
                             key={w.id}
                             layout
-                            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0,  scale: 1    }}
-                            exit={{    opacity: 0, y: -8, scale: 0.97 }}
-                            transition={{ type: "spring", damping: 28, stiffness: 220 }}
+                            exit={{    opacity: 0, y: -8, scale: 0.98 }}
+                            transition={{ type: "spring", damping: 26, stiffness: 210 }}
                             className={cn(
-                              "min-h-0",
+                              "min-h-0 rounded-3xl transition-all duration-200",
                               meta.fullRow ? "col-span-1 lg:col-span-2" : "col-span-1",
                             )}
                           >

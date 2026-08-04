@@ -168,6 +168,7 @@ interface DataContextType extends AppState {
   updateDashboardWidgets: (widgets: DashboardWidgetConfig[]) => void;
   updateAnalyticsWidgets: (widgets: AnalyticsWidgetConfig[]) => void;
   updateAnalyticsSections: (sections: AnalyticsSection[]) => void;
+  updateAnalyticsLayout: (widgets: AnalyticsWidgetConfig[], sections: AnalyticsSection[]) => void;
   updateAnalyticsSectionNames: (names: Record<string, string>) => void;
   setLanguage: (lang: string) => void;
 }
@@ -1943,6 +1944,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
     syncState({ ...state, analyticsSections: sections });
   };
 
+  const updateAnalyticsLayout = (widgets: AnalyticsWidgetConfig[], sections: AnalyticsSection[]) => {
+    syncState({ ...state, analyticsWidgets: widgets, analyticsSections: sections });
+  };
+
   const updateAnalyticsSectionNames = (names: Record<string, string>) => {
     syncState({ ...state, analyticsSectionNames: names });
   };
@@ -2008,6 +2013,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({
         updateDashboardWidgets,
         updateAnalyticsWidgets,
         updateAnalyticsSections,
+        updateAnalyticsLayout,
         updateAnalyticsSectionNames,
         setLanguage,
       }}

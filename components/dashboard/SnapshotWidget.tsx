@@ -31,12 +31,9 @@ export const SnapshotWidget: React.FC<SnapshotWidgetProps> = ({
   const { transactions, formatAmount, wallets } = useData();
 
   const metrics = useMemo(() => {
-    const filtered = filterTransactionsByRange(transactions, timeRange, customStartDate, customEndDate).filter((t) => {
-      if (t.type === "transfer") return false;
-      const w = wallets.find((w) => w.id === (t.type === "income" ? t.toWalletId : t.fromWalletId));
-      if (w && w.type === "savings") return false;
-      return true;
-    });
+    const filtered = filterTransactionsByRange(transactions, timeRange, customStartDate, customEndDate).filter(
+      (t) => t.type !== "transfer"
+    );
 
     const { income, expense } = calculateTotals(filtered);
     const savingsRate = calculateSavingsRate(income, expense);
