@@ -1,3 +1,6 @@
+# --- Apache Server Error Handling & Routing for Budgeity ---
+ErrorDocument 404 /budgeity/404.html
+
 <IfModule mod_expires.c>
   ExpiresActive On
   # Never cache the main index.html file

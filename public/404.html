@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="emerald">
+  <head>
+    <script>
+      (function () {
+        try {
+          // Read Budgeity theme preference and local state
+          var theme = localStorage.getItem("budgeity_theme_preference") || "dark";
+          var isDark =
+            theme === "dark" ||
+            (theme === "auto" &&
+              (new Date().getHours() >= 19 || new Date().getHours() < 7));
+
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+
+          // Read active workspace accent color
+          var storageKey = "budgeity_local_v1";
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf(storageKey) === 0) {
+              try {
+                var data = JSON.parse(localStorage.getItem(k));
+                if (data && data.accentTheme) {
+                  document.documentElement.setAttribute("data-theme", data.accentTheme);
+                  break;
+                }
+              } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 - Page Not Found | Budgeity</title>
+    <meta
+      name="description"
+      content="Oops! The page you're looking for doesn't exist on Budgeity."
+    />
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="canonical" href="https://calc.aurabyte.in/budgeity/404" />
+
+    <!-- Google Fonts & Lucide Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- FontAwesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Tailwind CSS with Budgeity brand variables -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: 'rgb(var(--brand-50, 236 253 245) / <alpha-value>)',
+                100: 'rgb(var(--brand-100, 209 250 229) / <alpha-value>)',
+                500: 'rgb(var(--brand-500, 16 185 129) / <alpha-value>)',
+                600: 'rgb(var(--brand-600, 5 150 105) / <alpha-value>)',
+                700: 'rgb(var(--brand-700, 4 120 87) / <alpha-value>)',
+                900: 'rgb(var(--brand-900, 6 78 59) / <alpha-value>)',
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              heading: ['Outfit', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --brand-50: 236 253 245;
+        --brand-100: 209 250 229;
+        --brand-500: 16 185 129;
+        --brand-600: 5 150 105;
+        --brand-700: 4 120 87;
+        --brand-900: 6 78 59;
+      }
+
+      :root[data-theme="ocean"] {
+        --brand-50: 239 246 255;
+        --brand-100: 219 234 254;
+        --brand-500: 59 130 246;
+        --brand-600: 37 99 235;
+        --brand-700: 29 78 216;
+        --brand-900: 30 58 138;
+      }
+
+      :root[data-theme="purple"] {
+        --brand-50: 250 245 255;
+        --brand-100: 243 232 255;
+        --brand-500: 139 92 246;
+        --brand-600: 124 58 237;
+        --brand-700: 109 40 217;
+        --brand-900: 76 29 149;
+      }
+
+      :root[data-theme="sunset"] {
+        --brand-50: 255 247 237;
+        --brand-100: 255 237 213;
+        --brand-500: 249 115 22;
+        --brand-600: 234 88 12;
+        --brand-700: 194 65 12;
+        --brand-900: 124 45 18;
+      }
+
+      :root[data-theme="rose"] {
+        --brand-50: 255 241 242;
+        --brand-100: 255 228 230;
+        --brand-500: 244 63 94;
+        --brand-600: 225 29 72;
+        --brand-700: 190 18 60;
+        --brand-900: 136 19 55;
+      }
+
+      :root[data-theme="slate"] {
+        --brand-50: 248 250 252;
+        --brand-100: 241 245 249;
+        --brand-500: 100 116 139;
+        --brand-600: 71 85 105;
+        --brand-700: 51 65 85;
+        --brand-900: 15 23 42;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+
+      h1, h2, h3, .heading-font {
+        font-family: 'Outfit', sans-serif;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen flex flex-col justify-between bg-slate-50 dark:bg-black text-slate-900 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-brand-500/30">
+    <!-- Navbar (Exact Budgeity Floating Nav Shell) -->
+    <nav class="fixed top-0 sm:top-4 left-0 sm:left-1/2 sm:-translate-x-1/2 w-full sm:w-[calc(100%-2rem)] max-w-6xl z-50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl border-b sm:border border-slate-200/60 dark:border-zinc-800/60 shadow-sm sm:shadow-xl rounded-none sm:rounded-3xl transition-all duration-300">
+      <div class="px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+        <a href="./" class="flex items-center gap-2 sm:gap-3 shrink-0 hover:opacity-90 transition-opacity">
+          <img src="pwa-192x192.png" alt="Budgeity" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl" />
+          <span class="font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
+            Budgeity
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-slate-100/80 dark:bg-zinc-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-zinc-700 hover:text-brand-600 dark:hover:text-brand-400 transition-all duration-300 shrink-0"
+            title="Toggle Light / Dark Mode"
+          >
+            <i data-lucide="moon" id="lucideMoon" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            <i data-lucide="sun" id="lucideSun" class="w-5 h-5 sm:w-6 sm:h-6 hidden"></i>
+          </button>
+
+          <a
+            href="./#/login"
+            class="px-4 py-2 sm:px-5 sm:py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-brand-500/20 text-xs sm:text-sm shrink-0"
+          >
+            Open App
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Body -->
+    <main class="w-full flex-1 flex flex-col items-center justify-center pt-28 pb-12 px-4">
+      <div class="w-full max-w-lg mx-auto text-center flex flex-col items-center justify-center">
+        
+        <!-- 404 Illustration with Ambient Dynamic Accent Radial Glow -->
+        <div class="relative flex justify-center items-center w-full mb-8">
+          <div class="absolute inset-0 max-w-xs mx-auto bg-gradient-to-r from-brand-500/25 via-brand-600/20 to-indigo-500/25 rounded-full blur-3xl opacity-70 dark:opacity-40 animate-pulse"></div>
+          <img
+            src="assets/images/404.png"
+            alt="Oops, page is lost"
+            class="relative mx-auto w-72 sm:w-80 max-w-full drop-shadow-xl transition-transform hover:scale-105 duration-300 block"
+            onerror="this.style.display='none'"
+          />
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-3 tracking-tight text-slate-900 dark:text-white heading-font">
+          Oops, page not found
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-500 dark:text-zinc-400 mb-8 max-w-md mx-auto leading-relaxed">
+          The page or financial view you're looking for doesn't exist or has been moved.
+        </p>
+
+        <!-- Budgeity Quick Navigation Feature Shortcut Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-lg mx-auto mb-8">
+          <a href="./#/dashboard" class="flex flex-col items-center p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500 shadow-sm hover:shadow-md backdrop-blur transition-all group">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 text-brand-500 mb-1.5 group-hover:scale-110 transition-transform"></i>
+            <span class="text-xs font-semibold text-slate-800 dark:text-zinc-200">Dashboard</span>
+          </a>
+          <a href="./#/transactions" class="flex flex-col items-center p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500 shadow-sm hover:shadow-md backdrop-blur transition-all group">
+            <i data-lucide="receipt" class="w-5 h-5 text-brand-500 mb-1.5 group-hover:scale-110 transition-transform"></i>
+            <span class="text-xs font-semibold text-slate-800 dark:text-zinc-200">Transactions</span>
+          </a>
+          <a href="./#/budgets" class="flex flex-col items-center p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500 shadow-sm hover:shadow-md backdrop-blur transition-all group">
+            <i data-lucide="pie-chart" class="w-5 h-5 text-brand-500 mb-1.5 group-hover:scale-110 transition-transform"></i>
+            <span class="text-xs font-semibold text-slate-800 dark:text-zinc-200">Budgets</span>
+          </a>
+          <a href="./#/analytics" class="flex flex-col items-center p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/60 hover:border-brand-500 dark:hover:border-brand-500 shadow-sm hover:shadow-md backdrop-blur transition-all group">
+            <i data-lucide="trending-up" class="w-5 h-5 text-brand-500 mb-1.5 group-hover:scale-110 transition-transform"></i>
+            <span class="text-xs font-semibold text-slate-800 dark:text-zinc-200">Analytics</span>
+          </a>
+        </div>
+
+        <!-- Action Button to Budgeity Home -->
+        <a
+          href="./"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-lg shadow-brand-500/20 hover:shadow-brand-500/35 transition-all group"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Return to Budgeity Home</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+      </div>
+    </main>
+
+    <!-- Footer (Exact Budgeity Footer Style) -->
+    <footer class="w-full border-t border-slate-200/60 dark:border-zinc-800/60 py-6 px-4 bg-white/40 dark:bg-zinc-950/40 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-400">
+        <div class="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+          <img src="pwa-192x192.png" alt="Budgeity" class="w-5 h-5 rounded-md" />
+          <span>Budgeity</span>
+        </div>
+        <div>
+          &copy; <script>document.write(new Date().getFullYear())</script> Budgeity. All rights reserved.
+        </div>
+      </div>
+    </footer>
+
+    <!-- Theme Sync & Lucide Initialization -->
+    <script>
+      (function () {
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+
+        const toggleBtn = document.getElementById("themeToggleBtn");
+        const lucideMoon = document.getElementById("lucideMoon");
+        const lucideSun = document.getElementById("lucideSun");
+
+        function updateUI() {
+          const isDark = document.documentElement.classList.contains("dark");
+
+          if (lucideMoon && lucideSun) {
+            if (isDark) {
+              lucideMoon.classList.add("hidden");
+              lucideSun.classList.remove("hidden");
+            } else {
+              lucideSun.classList.add("hidden");
+              lucideMoon.classList.remove("hidden");
+            }
+          }
+        }
+
+        updateUI();
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", function () {
+            const isDark = document.documentElement.classList.contains("dark");
+            const nextTheme = isDark ? "light" : "dark";
+
+            localStorage.setItem("budgeity_theme_preference", nextTheme);
+            localStorage.setItem("theme", nextTheme);
+
+            if (nextTheme === "dark") {
+              document.documentElement.classList.add("dark");
+            } else {
+              document.documentElement.classList.remove("dark");
+            }
+
+            updateUI();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

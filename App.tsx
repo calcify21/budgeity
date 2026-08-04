@@ -12,7 +12,9 @@ import { Loader2, Wallet, Activity, Database, Repeat } from "lucide-react";
 import { processRecurringTransactions } from "./services/recurringEngine";
 import { motion, AnimatePresence } from "framer-motion";
 
-const SecurityOverlay = React.lazy(() => import("./components/applock/SecurityOverlay"));
+const SecurityOverlay = React.lazy(
+  () => import("./components/applock/SecurityOverlay"),
+);
 
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
 const Wallets = React.lazy(() => import("./pages/Wallets"));
@@ -32,6 +34,7 @@ const HouseholdSettings = React.lazy(() => import("./pages/HouseholdSettings"));
 const Households = React.lazy(() => import("./pages/Households"));
 const AdminFeedback = React.lazy(() => import("./pages/AdminFeedback"));
 const AdminReferrals = React.lazy(() => import("./pages/AdminReferrals"));
+const NotFound = React.lazy(() => import("./pages/NotFound"));
 
 const LandingPage = React.lazy(() => import("./pages/LandingPage"));
 const Auth = React.lazy(() => import("./pages/Auth"));
@@ -94,10 +97,18 @@ const AppContent: React.FC = () => {
   const walletsRef = React.useRef(wallets);
   const goalsRef = React.useRef(goals);
   const syncEngineResultsRef = React.useRef(syncEngineResults);
-  React.useEffect(() => { transactionsRef.current = transactions; });
-  React.useEffect(() => { walletsRef.current = wallets; });
-  React.useEffect(() => { goalsRef.current = goals; });
-  React.useEffect(() => { syncEngineResultsRef.current = syncEngineResults; });
+  React.useEffect(() => {
+    transactionsRef.current = transactions;
+  });
+  React.useEffect(() => {
+    walletsRef.current = wallets;
+  });
+  React.useEffect(() => {
+    goalsRef.current = goals;
+  });
+  React.useEffect(() => {
+    syncEngineResultsRef.current = syncEngineResults;
+  });
 
   const { activeWorkspace, currentHousehold } = useHousehold();
   const [loadingProgress, setLoadingProgress] = React.useState(0);
@@ -264,11 +275,17 @@ const AppContent: React.FC = () => {
               <Route path="/budgets" element={<Budgets />} />
               <Route path="/goals" element={<Goals />} />
               <Route path="/subscriptions" element={<Subscriptions />} />
-              <Route path="/recurring" element={<Navigate to="/subscriptions" replace />} />
+              <Route
+                path="/recurring"
+                element={<Navigate to="/subscriptions" replace />}
+              />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/import-export" element={<Export />} />
-              <Route path="/export" element={<Navigate to="/import-export" replace />} />
+              <Route
+                path="/export"
+                element={<Navigate to="/import-export" replace />}
+              />
               <Route path="/reports" element={<Reports />} />
               <Route path="/shopping-list" element={<ShoppingList />} />
               <Route path="/ask-budgeity" element={<AskBudgeity />} />
@@ -278,14 +295,11 @@ const AppContent: React.FC = () => {
                 path="/household-settings"
                 element={<HouseholdSettings />}
               />
-              <Route
-                path="/households"
-                element={<Households />}
-              />
+              <Route path="/households" element={<Households />} />
 
               <Route path="/admin/feedback" element={<AdminFeedback />} />
               <Route path="/admin/referrals" element={<AdminReferrals />} />
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </React.Suspense>
         </Layout>
