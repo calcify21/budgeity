@@ -308,7 +308,7 @@ const AuthAction: React.FC = () => {
                     Min 8 chars, 1 Upper, 1 Lower, 1 Number, 1 Special
                   </p>
                   <a
-                    href="https://calc.aurabyte.in/pwd"
+                    href="https://calc.aurabyte.in/calcify/pwd"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[10px] text-brand-600 hover:underline flex items-center gap-1"

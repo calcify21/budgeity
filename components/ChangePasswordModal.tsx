@@ -163,7 +163,7 @@ const ChangePasswordModal: React.FC<Props> = ({ onClose }) => {
                     {t("changePasswordModal.requirements")}
                   </p>
                   <a
-                    href="https://calc.aurabyte.in/pwd"
+                    href="https://calc.aurabyte.in/calcify/pwd"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-brand-600 hover:underline flex items-center gap-1"

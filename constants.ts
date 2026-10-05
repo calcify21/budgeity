@@ -500,8 +500,6 @@ export const INITIAL_WALLETS: Wallet[] = [
   },
 ];
 
-
-
 // ── Default Analytics Widgets ────────────────────────────────────────
 export const ANALYTICS_SECTION_DEFAULTS: AnalyticsSection[] = [
   { id: "Financial Overview", name: "Financial Overview", order: 1 },
@@ -626,20 +624,16 @@ export const ANALYTICS_WIDGET_DEFAULTS: AnalyticsWidgetConfig[] = [
     order: 20,
     section: "Smart AI Insights",
   },
-  { id: "smartInsights", enabled: true, order: 21, section: "Smart AI Insights" },
+  {
+    id: "smartInsights",
+    enabled: true,
+    order: 21,
+    section: "Smart AI Insights",
+  },
 ];
 
 // ── Global Onboarding Referral Options ────────────────────────────────
 export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
-  {
-    id: "search_engine",
-    text: "Search",
-    iconName: "Globe",
-    colorClass: "text-blue-600 bg-blue-50 dark:bg-blue-950/30",
-    chartColor: "bg-blue-500",
-    chartBg: "bg-blue-50 dark:bg-blue-950/20",
-    chartText: "text-blue-700 dark:text-blue-400",
-  },
   {
     id: "friend_family",
     text: "Friend / Family",
@@ -669,7 +663,7 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
   },
   {
     id: "online_community",
-    text: "Community / Forum",
+    text: "Forum",
     iconName: "MessageSquare",
     colorClass: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/30",
     chartColor: "bg-indigo-500",
@@ -704,15 +698,6 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     chartText: "text-teal-700 dark:text-teal-400",
   },
   {
-    id: "app_directory",
-    text: "App Directory",
-    iconName: "Smartphone",
-    colorClass: "text-sky-600 bg-sky-50 dark:bg-sky-950/30",
-    chartColor: "bg-sky-500",
-    chartBg: "bg-sky-50 dark:bg-sky-950/20",
-    chartText: "text-sky-700 dark:text-sky-400",
-  },
-  {
     id: "ai_assistant",
     text: "AI Assistant",
     iconName: "Bot",
@@ -729,15 +714,6 @@ export const ONBOARDING_REFERRAL_OPTIONS: ReferralOption[] = [
     chartColor: "bg-pink-500",
     chartBg: "bg-pink-50 dark:bg-pink-950/20",
     chartText: "text-pink-700 dark:text-pink-400",
-  },
-  {
-    id: "shared_budgeity",
-    text: "Shared using Budgeity",
-    iconName: "Share2",
-    colorClass: "text-lime-600 bg-lime-50 dark:bg-lime-950/30",
-    chartColor: "bg-lime-500",
-    chartBg: "bg-lime-50 dark:bg-lime-950/20",
-    chartText: "text-lime-700 dark:text-lime-400",
   },
   {
     id: "just_exploring",

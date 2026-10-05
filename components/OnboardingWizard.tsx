@@ -336,17 +336,17 @@ const OnboardingWizard: React.FC = () => {
       case 2:
         return wizard.displayName.trim().length > 0;
       case 3:
-        return wizard.hearAboutUs !== null;
-      case 4:
         return !!wizard.currency;
-      case 5:
+      case 4:
         return true; // Let them proceed even with 0 wallets (will fallback to default Cash)
+      case 5:
+        return true;
       case 6:
         return true;
       case 7:
         return true;
       case 8:
-        return true;
+        return true; // How did you hear about us is optional
       default:
         return true;
     }
@@ -1409,12 +1409,12 @@ const OnboardingWizard: React.FC = () => {
   const stepRenderers = [
     renderStep1,
     renderStep2,
-    renderStep3,
     renderStep4,
     renderStep5,
     renderStep6,
     renderStep7,
     renderStep8,
+    renderStep3,
   ];
 
   return (
@@ -1484,7 +1484,7 @@ const OnboardingWizard: React.FC = () => {
 
             {step < TOTAL_STEPS ? (
               <div className="flex items-center gap-2">
-                {step > 4 && (
+                {step > 3 && (
                   <button
                     onClick={goNext}
                     className="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
@@ -1502,20 +1502,31 @@ const OnboardingWizard: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <button
-                onClick={handleFinish}
-                disabled={isSubmitting}
-                className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-brand-500/20 transition-all active:scale-[0.98] disabled:opacity-70"
-              >
-                {isSubmitting ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    {t("onboarding.finish_btn")}
-                    <Sparkles size={18} />
-                  </>
+              <div className="flex items-center gap-2">
+                {!wizard.hearAboutUs && (
+                  <button
+                    onClick={handleFinish}
+                    disabled={isSubmitting}
+                    className="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
+                  >
+                    Skip
+                  </button>
                 )}
-              </button>
+                <button
+                  onClick={handleFinish}
+                  disabled={isSubmitting}
+                  className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-brand-500/20 transition-all active:scale-[0.98] disabled:opacity-70"
+                >
+                  {isSubmitting ? (
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      {t("onboarding.finish_btn")}
+                      <Sparkles size={18} />
+                    </>
+                  )}
+                </button>
+              </div>
             )}
           </div>
         </div>
