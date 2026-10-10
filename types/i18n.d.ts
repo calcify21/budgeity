@@ -416,6 +416,7 @@ type TranslationKeys =
   | "walletModal.bankDesc"
   | "walletModal.savings"
   | "walletModal.savingsDesc"
+  | "walletModal.balanceDisabledDesc"
   | "budgetModal.editBudget"
   | "budgetModal.newBudget"
   | "budgetModal.budgetNamePlaceholder"
@@ -744,6 +745,7 @@ type TranslationKeys =
   | "onboarding.locating"
   | "onboarding.accounts_title"
   | "onboarding.accounts_subtitle"
+  | "onboarding.add_another_account"
   | "onboarding.appearance_title"
   | "onboarding.appearance_subtitle"
   | "onboarding.dark_mode"
@@ -766,6 +768,8 @@ type TranslationKeys =
   | "onboarding.household_placeholder"
   | "onboarding.invite_members"
   | "onboarding.invite_placeholder"
+  | "onboarding.invite_email_required"
+  | "onboarding.invite_email_invalid"
   | "onboarding.add_another_member"
   | "onboarding.app_security_title"
   | "onboarding.app_security_subtitle"
@@ -1363,6 +1367,7 @@ declare module "i18next" {
           bankDesc: string;
           savings: string;
           savingsDesc: string;
+          balanceDisabledDesc: string;
         };
         budgetModal: {
           editBudget: string;
@@ -1725,6 +1730,7 @@ declare module "i18next" {
           locating: string;
           accounts_title: string;
           accounts_subtitle: string;
+          add_another_account: string;
           appearance_title: string;
           appearance_subtitle: string;
           dark_mode: string;
@@ -1747,6 +1753,8 @@ declare module "i18next" {
           household_placeholder: string;
           invite_members: string;
           invite_placeholder: string;
+          invite_email_required: string;
+          invite_email_invalid: string;
           add_another_member: string;
           app_security_title: string;
           app_security_subtitle: string;

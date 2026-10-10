@@ -2,12 +2,21 @@ import React, { useMemo } from "react";
 import { Transaction } from "../../types";
 import { useData } from "../../context/DataContext";
 import { computeSpendingPersonality, excludeTransfers, computeBudgetComplianceScore } from "../../utils/analyticsEngine";
-import { Sparkles } from "lucide-react";
+import { Sparkles, PiggyBank, PartyPopper, Zap, ClipboardList, Scale, Compass, type LucideIcon } from "lucide-react";
 import Tooltip from "../Tooltip";
 
 interface Props {
   transactions: Transaction[];
 }
+
+const personalityIcons: Record<string, LucideIcon> = {
+  "The Saver": PiggyBank,
+  "The Weekend Spender": PartyPopper,
+  "The Impulse Buyer": Zap,
+  "The Planner": ClipboardList,
+  "The Balanced Spender": Scale,
+  "The Explorer": Compass,
+};
 
 const personalityGradients: Record<string, { from: string; to: string; text: string; badge: string }> = {
   "The Saver":           { from: "from-emerald-500/10", to: "to-teal-500/5",  text: "text-emerald-600 dark:text-emerald-400", badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300" },
@@ -51,6 +60,7 @@ export const SpendingPersonality: React.FC<Props> = ({ transactions }) => {
   }, [transactions, categories]);
 
   const gradients = personalityGradients[personality.type] || personalityGradients["The Explorer"];
+  const PersonalityIcon = personalityIcons[personality.type] || Compass;
 
   if (transactions.filter((t) => t.type === "expense").length < 5) {
     return (
@@ -78,7 +88,9 @@ export const SpendingPersonality: React.FC<Props> = ({ transactions }) => {
 
         {/* Personality Display */}
         <div className="flex items-center gap-4 mb-6">
-          <div className="text-5xl shrink-0">{personality.emoji}</div>
+          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${gradients.badge}`}>
+            <PersonalityIcon size={28} />
+          </div>
           <div className="flex-1 min-w-0">
             <span className={`inline-block text-xs font-bold px-2.5 py-1 rounded-full mb-2 ${gradients.badge}`}>
               {personality.type}

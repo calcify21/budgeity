@@ -191,7 +191,7 @@ const Households: React.FC = () => {
                         return IconComp ? (
                           <IconComp size={24} className="text-brand-500" />
                         ) : (
-                          h.icon || "🏠"
+                          <Home size={24} className="text-brand-500" />
                         );
                       })()}
                     </div>

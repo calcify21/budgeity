@@ -14,6 +14,7 @@ import {
   Edit3,
   Shield,
   ArrowLeft,
+  Home,
 } from "lucide-react";
 import LogOutIconAnimated from "../components/ui/LogOutIconAnimated";
 import { useNavigate } from "react-router-dom";
@@ -138,7 +139,7 @@ const HouseholdSettings: React.FC = () => {
                     return IconComp ? (
                       <IconComp size={28} className="text-brand-500" />
                     ) : (
-                      currentHousehold.icon || "🏠"
+                      <Home size={28} className="text-brand-500" />
                     );
                   })()}
                 </span>

@@ -39,6 +39,11 @@ import {
   Activity,
   PiggyBank,
   CheckCircle,
+  Shield,
+  Plane,
+  Laptop,
+  Home,
+  type LucideIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -818,7 +823,7 @@ const InteractiveExpenseLogger = () => {
               disabled={isLogged}
               className="mt-5 w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2"
             >
-              <span>{isLogged ? "Saved in 1.8s! ⚡" : "Save Transaction (Test It)"}</span>
+              <span>{isLogged ? "Saved in 1.8s!" : "Save Transaction (Test It)"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -978,8 +983,8 @@ const MultiWalletSection = () => {
 
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
                 <span>Supports custom icons & colors</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  ✓ Instant Wallet Switcher
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                  <Check size={14} /> Instant Wallet Switcher
                 </span>
               </div>
             </motion.div>
@@ -999,18 +1004,22 @@ const SavingsGoalPlanner = () => {
   const [selectedGoal, setSelectedGoal] = useState<{
     title: string;
     target: number;
-    icon: string;
+    icon: LucideIcon;
   }>({
     title: "6-Month Emergency Cushion",
     target: 180000,
-    icon: "🛡️",
+    icon: Shield,
   });
 
-  const goals = [
-    { title: "6-Month Emergency Cushion", target: 180000, icon: "🛡️" },
-    { title: "Dream Japan Vacation", target: 250000, icon: "✈️" },
-    { title: "Pro Creator Workstation", target: 320000, icon: "💻" },
-    { title: "Home Down Payment", target: 1200000, icon: "🏡" },
+  const goals: {
+    title: string;
+    target: number;
+    icon: LucideIcon;
+  }[] = [
+    { title: "6-Month Emergency Cushion", target: 180000, icon: Shield },
+    { title: "Dream Japan Vacation", target: 250000, icon: Plane },
+    { title: "Pro Creator Workstation", target: 320000, icon: Laptop },
+    { title: "Home Down Payment", target: 1200000, icon: Home },
   ];
 
   const monthsToTarget = Math.max(1, Math.ceil(selectedGoal.target / monthlySavings));
@@ -1054,23 +1063,28 @@ const SavingsGoalPlanner = () => {
               Select Your Target Goal:
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {goals.map((g) => (
-                <button
-                  key={g.title}
-                  onClick={() => setSelectedGoal(g)}
-                  className={`p-3.5 rounded-2xl text-left border transition-all text-xs ${
-                    selectedGoal.title === g.title
-                      ? "bg-brand-50 dark:bg-brand-950/40 border-brand-500 text-brand-900 dark:text-brand-300 font-bold ring-2 ring-brand-500/20"
-                      : "bg-slate-50 dark:bg-zinc-800/50 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
-                  }`}
-                >
-                  <span className="text-xl block mb-1.5">{g.icon}</span>
-                  <span className="block font-semibold line-clamp-1">{g.title}</span>
-                  <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                    ₹{g.target.toLocaleString("en-IN")}
-                  </span>
-                </button>
-              ))}
+              {goals.map((g) => {
+                const GoalIcon = g.icon;
+                return (
+                  <button
+                    key={g.title}
+                    onClick={() => setSelectedGoal(g)}
+                    className={`p-3.5 rounded-2xl text-left border transition-all text-xs ${
+                      selectedGoal.title === g.title
+                        ? "bg-brand-50 dark:bg-brand-950/40 border-brand-500 text-brand-900 dark:text-brand-300 font-bold ring-2 ring-brand-500/20"
+                        : "bg-slate-50 dark:bg-zinc-800/50 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                    }`}
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-brand-500/10 dark:bg-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 mb-2">
+                      <GoalIcon size={18} />
+                    </span>
+                    <span className="block font-semibold line-clamp-1">{g.title}</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                      ₹{g.target.toLocaleString("en-IN")}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

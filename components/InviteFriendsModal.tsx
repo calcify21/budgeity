@@ -35,7 +35,7 @@ const InviteFriendsModal: React.FC<InviteFriendsModalProps> = ({ onClose }) => {
   const shareUrl = fullUrl.endsWith("/") ? fullUrl.slice(0, -1) : fullUrl;
 
   const shareText =
-    "Check out Budgeity - the smart way to track your expenses! 🚀";
+    "Check out Budgeity - the smart way to track your expenses!";
 
   const handleCopyLink = async () => {
     try {

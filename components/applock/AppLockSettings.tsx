@@ -13,6 +13,7 @@ import {
   Trash2,
   AlertTriangle,
   Smartphone,
+  Check,
 } from "lucide-react";
 import { useAppLock } from "../../context/AppLockContext";
 import { useToast } from "../../context/ToastContext";
@@ -175,9 +176,14 @@ const AppLockSettings: React.FC<AppLockSettingsProps> = ({ embeddedMode = false 
                   {t("appLock.pin")}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-zinc-400">
-                  {preferences.configured.pin
-                    ? t("appLock.configured")
-                    : t("appLock.notConfigured")}
+                  {preferences.configured.pin ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                      <Check size={12} />
+                      {t("appLock.configured", "Configured")}
+                    </span>
+                  ) : (
+                    t("appLock.notConfigured")
+                  )}
                 </div>
               </div>
             </div>
@@ -216,9 +222,14 @@ const AppLockSettings: React.FC<AppLockSettingsProps> = ({ embeddedMode = false 
                   {t("appLock.pattern")}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-zinc-400">
-                  {preferences.configured.pattern
-                    ? t("appLock.configured")
-                    : t("appLock.notConfigured")}
+                  {preferences.configured.pattern ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                      <Check size={12} />
+                      {t("appLock.configured", "Configured")}
+                    </span>
+                  ) : (
+                    t("appLock.notConfigured")
+                  )}
                 </div>
               </div>
             </div>
@@ -270,9 +281,14 @@ const AppLockSettings: React.FC<AppLockSettingsProps> = ({ embeddedMode = false 
                         "appLock.biometricsUnavailable",
                         "Not available on this device",
                       )
-                    : preferences.configured.biometrics
-                      ? t("appLock.configured")
-                      : t("appLock.notConfigured")}
+                    : preferences.configured.biometrics ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <Check size={12} />
+                        {t("appLock.configured", "Configured")}
+                      </span>
+                    ) : (
+                      t("appLock.notConfigured")
+                    )}
                 </div>
               </div>
             </div>

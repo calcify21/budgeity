@@ -373,7 +373,7 @@ export const computeExpensesByDayOfWeek = (
 
 export interface SpendingPersonalityResult {
   type: string;
-  emoji: string;
+  icon: string;
   description: string;
 }
 
@@ -412,7 +412,7 @@ export const computeSpendingPersonality = (
   if (savingsRate >= 30) {
     return {
       type: "The Saver",
-      emoji: "💰",
+      icon: "PiggyBank",
       description:
         "You save more than 30% of your income. Impressive financial discipline!",
     };
@@ -420,7 +420,7 @@ export const computeSpendingPersonality = (
   if (weekendRatio > 0.45) {
     return {
       type: "The Weekend Spender",
-      emoji: "🎉",
+      icon: "PartyPopper",
       description:
         "Your spending spikes on weekends. Consider setting weekend budgets.",
     };
@@ -428,7 +428,7 @@ export const computeSpendingPersonality = (
   if (smallRatio > 0.6) {
     return {
       type: "The Impulse Buyer",
-      emoji: "⚡",
+      icon: "Zap",
       description:
         "A large percentage of your transactions are small purchases. These add up!",
     };
@@ -437,7 +437,7 @@ export const computeSpendingPersonality = (
   if (budgets.length > 0 && compliance >= 80) {
     return {
       type: "The Planner",
-      emoji: "📋",
+      icon: "ClipboardList",
       description:
         "You stick to your budgets and plan your expenses carefully.",
     };
@@ -445,14 +445,14 @@ export const computeSpendingPersonality = (
   if (savingsRate >= 15) {
     return {
       type: "The Balanced Spender",
-      emoji: "⚖️",
+      icon: "Scale",
       description:
         "You balance enjoying life with saving. A healthy approach to money.",
     };
   }
   return {
     type: "The Explorer",
-    emoji: "🧭",
+    icon: "Compass",
     description:
       "You're discovering your spending patterns. Track consistently to unlock insights.",
   };

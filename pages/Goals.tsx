@@ -100,7 +100,7 @@ const Goals: React.FC = () => {
       const isAchieved = goal.currentBalance >= goal.targetAmount;
       if (goal.status === "active" && isAchieved) {
         updateGoal({ ...goal, status: "achieved" });
-        success(`Goal Achieved: ${goal.name}! 🏆`);
+        success(`Goal Achieved: ${goal.name}!`);
       } else if (goal.status === "achieved" && !isAchieved) {
         updateGoal({ ...goal, status: "active" });
       }
@@ -280,7 +280,7 @@ const Goals: React.FC = () => {
                 {t("goals.noActiveGoals")}
               </p>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Set your first savings target and watch your money grow 🌱.
+                Set your first savings target and watch your money grow.
                 Track progress and stay motivated.
               </p>
             </div>

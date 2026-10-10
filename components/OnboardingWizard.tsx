@@ -265,6 +265,7 @@ const OnboardingWizard: React.FC = () => {
   const [showFireworks, setShowFireworks] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [otherReferralText, setOtherReferralText] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const otherInputContainerRef = useRef<HTMLDivElement>(null);
@@ -318,11 +319,50 @@ const OnboardingWizard: React.FC = () => {
   };
 
   const goNext = () => {
+    if (step === 6 && wizard.trackingMode === "shared") {
+      // Ensure household name has at least the friendly default
+      if (!wizard.householdName.trim()) {
+        const defaultName = wizard.displayName.trim()
+          ? `${wizard.displayName.trim()}'s Family`
+          : "My Family";
+        update("householdName", defaultName);
+      }
+
+      // Check if at least one member email is entered
+      const enteredEmails = wizard.inviteEmails
+        .map((e) => e.email.trim())
+        .filter(Boolean);
+
+      if (enteredEmails.length === 0) {
+        setEmailError(
+          t(
+            "onboarding.invite_email_required",
+            "Please enter a member's email to invite."
+          )
+        );
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const invalidEmail = enteredEmails.find((e) => !emailRegex.test(e));
+      if (invalidEmail) {
+        setEmailError(
+          t(
+            "onboarding.invite_email_invalid",
+            "Please enter a valid email address."
+          )
+        );
+        return;
+      }
+    }
+
+    setEmailError(null);
     setDirection(1);
     setStep((s) => Math.min(s + 1, TOTAL_STEPS));
   };
 
   const goBack = () => {
+    setEmailError(null);
     setDirection(-1);
     setStep((s) => Math.max(s - 1, 1));
   };
@@ -342,7 +382,7 @@ const OnboardingWizard: React.FC = () => {
       case 5:
         return true;
       case 6:
-        return true;
+        return true; // Validated in goNext so clicking Continue flags any email error
       case 7:
         return true;
       case 8:
@@ -497,8 +537,8 @@ const OnboardingWizard: React.FC = () => {
         primaryGoal: wizard.primaryGoal || "track_spending",
         wallets: walletsPayload,
         onboardingMeta: {
-          trackingMode: wizard.trackingMode,
-          inviteEmail: wizard.trackingMode === "shared" ? wizard.inviteEmails.map(e => e.email).filter(e => e.trim()).join(",") : undefined,
+          trackingMode: (wizard.trackingMode === "shared" && !wizard.householdName.trim()) ? "solo" : wizard.trackingMode,
+          inviteEmail: wizard.trackingMode === "shared" && wizard.householdName.trim() ? wizard.inviteEmails.map(e => e.email).filter(e => e.trim()).join(",") : undefined,
           hearAboutUs: (() => {
             let finalSource = wizard.hearAboutUs || undefined;
             if (finalSource === "other" && otherReferralText.trim()) {
@@ -1087,7 +1127,7 @@ const OnboardingWizard: React.FC = () => {
             className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-slate-200 dark:border-zinc-800 rounded-2xl text-slate-500 dark:text-zinc-400 font-bold hover:bg-slate-50 dark:hover:bg-zinc-900/50 hover:text-brand-500 transition-colors"
           >
             <Plus size={18} />
-            {t("onboarding.add_another_member")}
+            {t("onboarding.add_another_account")}
           </button>
         </div>
       </div>
@@ -1240,7 +1280,14 @@ const OnboardingWizard: React.FC = () => {
                 {t("onboarding.profile_photo")}
               </div>
               <div className="text-xs text-slate-500 dark:text-zinc-400">
-                {pendingAvatarBase64 ? t("onboarding.photo_set") : t("onboarding.add_photo")}
+                {pendingAvatarBase64 ? (
+                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                    <Check size={13} />
+                    {t("onboarding.photo_set", "Photo set")}
+                  </span>
+                ) : (
+                  t("onboarding.add_photo", "Add your photo")
+                )}
               </div>
             </div>
           </div>
@@ -1267,7 +1314,10 @@ const OnboardingWizard: React.FC = () => {
           </label>
           <div className="grid grid-cols-2 gap-3">
               <button
-                onClick={() => update("trackingMode", "solo")}
+                onClick={() => {
+                  update("trackingMode", "solo");
+                  setEmailError(null);
+                }}
                 className={cn(
                   "p-4 rounded-2xl border-2 text-left transition-all",
                   wizard.trackingMode === "solo"
@@ -1280,7 +1330,16 @@ const OnboardingWizard: React.FC = () => {
                 <div className="text-[11px] text-slate-500 dark:text-zinc-400">{t("onboarding.personal_tracking")}</div>
               </button>
               <button
-                onClick={() => update("trackingMode", "shared")}
+                onClick={() => {
+                  update("trackingMode", "shared");
+                  setEmailError(null);
+                  if (!wizard.householdName.trim()) {
+                    const defaultName = wizard.displayName.trim()
+                      ? `${wizard.displayName.trim()}'s Family`
+                      : "My Family";
+                    update("householdName", defaultName);
+                  }
+                }}
                 className={cn(
                   "p-4 rounded-2xl border-2 text-left transition-all",
                   wizard.trackingMode === "shared"
@@ -1306,12 +1365,22 @@ const OnboardingWizard: React.FC = () => {
             >
               <div className="space-y-3 pt-1">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                    {t("onboarding.household_name")}
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase">
+                      {t("onboarding.household_name")}
+                    </label>
+                  </div>
                   <input
                     value={wizard.householdName}
                     onChange={(e) => update("householdName", e.target.value)}
+                    onBlur={() => {
+                      if (!wizard.householdName.trim()) {
+                        const defaultName = wizard.displayName.trim()
+                          ? `${wizard.displayName.trim()}'s Family`
+                          : "My Family";
+                        update("householdName", defaultName);
+                      }
+                    }}
                     className="w-full px-4 py-3 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-brand-500 dark:text-white"
                     placeholder={t("onboarding.household_placeholder")}
                   />
@@ -1319,7 +1388,7 @@ const OnboardingWizard: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-[10px] font-bold text-slate-400 uppercase">
-                      {t("onboarding.invite_members")}
+                      {t("onboarding.invite_members")} <span className="text-rose-500">*</span>
                     </label>
                   </div>
                   <div>
@@ -1338,17 +1407,26 @@ const OnboardingWizard: React.FC = () => {
                               <div className="relative flex-1">
                                 <Mail
                                   size={16}
-                                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                  className={cn(
+                                    "absolute left-3 top-1/2 -translate-y-1/2 transition-colors",
+                                    emailError ? "text-rose-500" : "text-slate-400"
+                                  )}
                                 />
                                 <input
                                   type="email"
                                   value={emailObj.email}
                                   onChange={(e) => {
+                                    if (emailError) setEmailError(null);
                                     const newEmails = [...wizard.inviteEmails];
                                     newEmails[idx] = { ...newEmails[idx], email: e.target.value };
                                     update("inviteEmails", newEmails);
                                   }}
-                                  className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-brand-500 dark:text-white"
+                                  className={cn(
+                                    "w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-black border rounded-xl text-sm font-medium outline-none transition-all dark:text-white",
+                                    emailError
+                                      ? "border-rose-400 dark:border-rose-800 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                                      : "border-slate-200 dark:border-zinc-800 focus:ring-2 focus:ring-brand-500"
+                                  )}
                                   placeholder={t("onboarding.invite_placeholder")}
                                 />
                               </div>
@@ -1367,6 +1445,11 @@ const OnboardingWizard: React.FC = () => {
                           </MotionDiv>
                         ))}
                       </AnimatePresence>
+                      {emailError && (
+                        <p className="text-xs text-rose-500 font-medium mt-1 mb-2">
+                          {emailError}
+                        </p>
+                      )}
                       <button
                         onClick={() => update("inviteEmails", [...wizard.inviteEmails, { id: Math.random().toString(), email: "" }])}
                         className="text-brand-500 pt-1 text-xs font-bold flex items-center gap-1 hover:text-brand-600 transition-colors"
@@ -1484,7 +1567,7 @@ const OnboardingWizard: React.FC = () => {
 
             {step < TOTAL_STEPS ? (
               <div className="flex items-center gap-2">
-                {step > 3 && (
+                {step > 3 && (step !== 6 || wizard.trackingMode !== "shared") && (
                   <button
                     onClick={goNext}
                     className="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"

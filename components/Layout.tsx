@@ -906,19 +906,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-xl transition-colors tour-nav-workspace"
             >
               <span className="text-base flex items-center justify-center">
-                {activeWorkspace.type === "personal"
-                  ? "👤"
-                  : (() => {
-                      const h = households.find(
-                        (h) => h.id === activeWorkspace.id,
-                      );
-                      const IconComp = h?.icon ? ICON_MAP[h.icon] : null;
-                      return IconComp ? (
-                        <IconComp size={16} />
-                      ) : (
-                        h?.icon || "🏠"
-                      );
-                    })()}
+                {activeWorkspace.type === "personal" ? (
+                  <User size={16} />
+                ) : (
+                  (() => {
+                    const h = households.find(
+                      (h) => h.id === activeWorkspace.id,
+                    );
+                    const IconComp = h?.icon ? ICON_MAP[h.icon] : null;
+                    return IconComp ? (
+                      <IconComp size={16} />
+                    ) : (
+                      <Home size={16} />
+                    );
+                  })()
+                )}
               </span>
               <span className="text-sm font-semibold max-w-[100px] truncate hidden sm:block">
                 {activeWorkspace.name}
@@ -1010,7 +1012,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                                       className="text-slate-600 dark:text-slate-300"
                                     />
                                   ) : (
-                                    h.icon || "🏠"
+                                    <Home
+                                      size={18}
+                                      className="text-slate-600 dark:text-slate-300"
+                                    />
                                   );
                                 })()}
                               </div>
@@ -1055,8 +1060,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   {/* Pending Invites */}
                   {pendingInvites.length > 0 && (
                     <div className="border-t border-slate-100 dark:border-white/5">
-                      <p className="px-4 pt-2 pb-1 text-[11px] font-semibold text-amber-500 uppercase tracking-wider">
-                        🔔 Pending Invites
+                      <p className="px-4 pt-2 pb-1 text-[11px] font-semibold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <Bell size={13} /> Pending Invites
                       </p>
                       {pendingInvites.map((inv) => (
                         <div

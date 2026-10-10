@@ -46,7 +46,7 @@ interface ReferralItem {
 const AdminReferrals: React.FC = () => {
   const { user } = useAuth();
   const { isAdmin } = useData();
-  const { error: toastError } = useToast();
+  const { error: toastError, success: toastSuccess } = useToast();
   const { t } = useTranslation();
   const [referrals, setReferrals] = useState<ReferralItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +84,7 @@ const AdminReferrals: React.FC = () => {
     try {
       await deleteDoc(doc(db, "referrals", deleteId));
       setReferrals((prev) => prev.filter((item) => item.id !== deleteId));
+      toastSuccess(t("adminReferrals.deleteSuccess"));
       setDeleteId(null);
     } catch (err) {
       console.error("Error deleting referral record:", err);

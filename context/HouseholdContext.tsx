@@ -285,13 +285,15 @@ export const HouseholdProvider: React.FC<{ children: React.ReactNode }> = ({
   const createHousehold = useCallback(
     async (name: string, icon?: string): Promise<string> => {
       if (!user) throw new Error("Not authenticated");
+      const trimmedName = name.trim();
+      if (!trimmedName) throw new Error("Household name is required");
       const id = generateId();
       const household: Omit<Household, "id"> = {
-        name,
+        name: trimmedName,
         createdBy: user.uid,
         createdAt: new Date().toISOString(),
         currency: "INR",
-        icon: icon || "🏠",
+        icon: icon || "Home",
         members: [
           {
             uid: user.uid,

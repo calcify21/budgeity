@@ -136,7 +136,7 @@ const ShoppingList: React.FC = () => {
   };
 
   const getListText = () => {
-    const title = "🛒 Budgeity Shopping List";
+    const title = "Budgeity Shopping List";
     let text = `${title}\n\n`;
 
     activeList.forEach((item) => {

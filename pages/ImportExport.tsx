@@ -292,15 +292,19 @@ const ImportExport: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-xl text-slate-950 dark:text-white">
-                      Export Transactions
+                      {t("export.title", "Export Data")}
                     </h3>
                     <p className="text-xs text-slate-400 mt-1">
-                      Select date ranges, transaction types, or wallets to build your export package.
+                      {t("export.description", "Download your transactions in PDF, Excel, or CSV formats with custom filters.")}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-4">
+                  <h4 className="font-bold text-sm text-slate-400 uppercase tracking-wider">
+                    {t("export.reportConfiguration", "Report Configuration")}
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <CustomDatePicker
                       value={dateFrom}
@@ -341,8 +345,9 @@ const ImportExport: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </div>
 
-              <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 mt-6">
+            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 mt-6">
                 <h4 className="font-bold text-sm text-slate-400 uppercase tracking-wider mb-4">
                   {t("export.exportFormat", "Export Format")}
                 </h4>
