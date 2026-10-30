@@ -9,7 +9,6 @@ import {
 } from "firebase/auth";
 import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 
-// Configuration updated with exact case-sensitive values from your screenshot
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -28,8 +27,8 @@ export const githubProvider = new GithubAuthProvider();
 export const facebookProvider = new FacebookAuthProvider();
 export const db = getFirestore(app);
 
-// Connect to emulators if enabled and in development mode
-if (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true") {
+// Connect to emulators if enabled
+if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true") {
   const emulatorHost = "localhost";
   
   connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });

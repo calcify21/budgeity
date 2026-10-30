@@ -3,24 +3,28 @@ import fs from 'fs';
 import path from 'path';
 import { executeChatWorkflow, executeConfirmedDelete } from './engines/controller.js';
 
-// Dependency-free .env loader
+// Dependency-free .env loader (.env with .env.local overrides)
 try {
-  const envPath = path.resolve(process.cwd(), '.env');
-  if (fs.existsSync(envPath)) {
-    const content = fs.readFileSync(envPath, 'utf8');
-    content.split('\n').forEach(line => {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) return;
-      const index = trimmed.indexOf('=');
-      if (index !== -1) {
-        const key = trimmed.slice(0, index).trim();
-        let val = trimmed.slice(index + 1).trim();
-        if (val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
-        if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1);
-        process.env[key] = val;
-      }
-    });
-  }
+  const loadEnv = (filePath) => {
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, 'utf8');
+      content.split('\n').forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const index = trimmed.indexOf('=');
+        if (index !== -1) {
+          const key = trimmed.slice(0, index).trim();
+          let val = trimmed.slice(index + 1).trim();
+          if (val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
+          if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1);
+          process.env[key] = val;
+        }
+      });
+    }
+  };
+  loadEnv(path.resolve(process.cwd(), '.env'));
+  loadEnv(path.resolve(process.cwd(), '.env.local'));
+  loadEnv(path.resolve(process.cwd(), '.env.development.local'));
 } catch (e) {
   console.warn('[API Server] Env loader warning:', e.message);
 }
