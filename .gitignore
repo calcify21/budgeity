@@ -2,7 +2,7 @@
 node_modules/
 dist/
 dist-ssr/
-*.local
+# *.local
 
 # Logs
 *.log
@@ -12,11 +12,11 @@ yarn-error.log*
 firebase-debug.log*
 firestore-debug.log*
 
-# Environment Variables (Secrets)
-.env
-.env.local
-.env.*.local
-service-account.json
+# Environment Variables & Credentials (TEMPORARILY UNCOMMENTED FOR LAPTOP MIGRATION BACKUP)
+# .env
+# .env.local
+# .env.*.local
+# service-account.json
 
 # Deployment Modes (Not Secrets - safe to track)
 # .env.firebase
@@ -38,8 +38,8 @@ service-account.json
 .next
 .cache/
 
-# Firebase Emulators
-emulator-data/
+# Firebase Emulators (TEMPORARILY UNCOMMENTED FOR LAPTOP MIGRATION BACKUP)
+# emulator-data/
 firebase-export-*/
 
 # Agent settings
