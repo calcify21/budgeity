@@ -1,6 +1,4 @@
 import admin from "firebase-admin";
-import path from "path";
-import fs from "fs";
 import crypto from "crypto";
 import { callModel } from "../config/fallbackMatrix.js";
 import { runSupervisor } from "./supervisor.js";
@@ -42,18 +40,23 @@ export function initFirebaseAdmin() {
   }
 
   try {
-    const saPath = path.resolve(process.cwd(), "service-account.json");
-    if (fs.existsSync(saPath)) {
-      const sa = JSON.parse(fs.readFileSync(saPath, "utf8"));
+    const envRaw = process.env.FIREBASE_SERVICE_ACCOUNT;
+    if (envRaw) {
+      const sa = JSON.parse(envRaw);
       admin.initializeApp({
         credential: admin.credential.cert(sa),
-        projectId: sa.project_id,
+        projectId: sa.project_id || projectId,
       });
+    } else if (useEmulator) {
+      admin.initializeApp({ projectId });
     } else {
+      console.error(
+        "[FirebaseAdmin] Missing FIREBASE_SERVICE_ACCOUNT environment variable. Firestore writes will fail.",
+      );
       admin.initializeApp({ projectId });
     }
   } catch (err) {
-    console.warn("[FirebaseAdmin] Controller init warn:", err.message);
+    console.error("[FirebaseAdmin] Controller init error:", err.message);
   }
 
   firestoreDb = admin.firestore();
