@@ -12,10 +12,11 @@ jobs:
     steps:
       - name: Ping Budgeity AI Server
         run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" https://budgeity-ai-server.onrender.com/ping)
+          response=$(curl -sS --max-time 60 -o /dev/null -w "%{http_code}" https://budgeity-ai-server.onrender.com/ping) || response="000"
           echo "Server responded with HTTP $response"
           if [ "$response" != "200" ]; then
-            echo "Warning: Server returned $response"
+            echo "::error::Server returned HTTP $response"
+            exit 1
           else
             echo "Server is alive ✅"
           fi

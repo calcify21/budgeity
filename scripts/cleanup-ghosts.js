@@ -1,37 +1,24 @@
 import admin from "firebase-admin";
-import fs from "fs";
-import path from "path";
 
 function parseServiceAccount() {
-  // Use environment variable if present (best for GitHub Actions)
   const envRaw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (envRaw) {
-    try {
-      return JSON.parse(envRaw);
-    } catch {
-      console.warn("Warning: FIREBASE_SERVICE_ACCOUNT environment variable is not valid JSON.");
-    }
+  if (!envRaw) {
+    return null;
   }
 
-  // Use explicit path for local development
-  const localPath = path.resolve(process.cwd(), "service-account.json");
-  
-  if (fs.existsSync(localPath)) {
-    try {
-      return JSON.parse(fs.readFileSync(localPath, "utf8"));
-    } catch (error) {
-      console.error(`Error reading service-account.json at ${localPath}:`, error.message);
-    }
+  try {
+    return JSON.parse(envRaw);
+  } catch (error) {
+    console.error("Error: FIREBASE_SERVICE_ACCOUNT environment variable is not valid JSON:", error.message);
+    return null;
   }
-
-  return null;
 }
 
 const serviceAccount = parseServiceAccount();
 
 if (!serviceAccount?.project_id) {
   console.error(
-    "Error: FIREBASE_SERVICE_ACCOUNT environment variable or service-account.json file is missing or invalid.",
+    "Error: FIREBASE_SERVICE_ACCOUNT environment variable is missing or invalid.",
   );
   process.exit(1);
 }
