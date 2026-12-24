@@ -23,7 +23,8 @@ import {
   TrendingUp,
   CreditCard,
   Target,
-  User
+  User,
+  Download
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
@@ -32,6 +33,7 @@ import { useAiSettings } from "../hooks/useAiSettings";
 import { useAvatar } from "../hooks/useAvatar";
 import { useToast } from "../context/ToastContext";
 import { cn } from "../utils";
+import { exportChatToTxt } from "../utils/exportChat";
 import { MarkdownRenderer } from "../components/ai/MarkdownRenderer";
 import UserAvatar from "../components/ui/UserAvatar";
 
@@ -649,16 +651,35 @@ const BACKEND_URL = import.meta.env.VITE_AI_BACKEND_URL || "http://localhost:500
             </div>
           </div>
 
-          {/* Quick Search */}
-          <div className="relative flex items-center bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-2xl px-4 py-2.5 w-72 sm:w-80 shadow-sm focus-within:shadow-[0_0_15px_rgba(99,102,241,0.15)] focus-within:border-brand-500/60 dark:focus-within:border-brand-400/50 transition-all duration-300">
-            <Search size={14} className="text-slate-400 dark:text-zinc-500 mr-2.5 shrink-0" />
-            <input
-              type="text"
-              placeholder="Search conversations..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent text-xs text-slate-800 dark:text-zinc-200 outline-none w-full placeholder-slate-400 dark:placeholder-zinc-650"
-            />
+          {/* Quick Search & Export */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex items-center bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-2xl px-4 py-2.5 w-60 sm:w-72 shadow-sm focus-within:shadow-[0_0_15px_rgba(99,102,241,0.15)] focus-within:border-brand-500/60 dark:focus-within:border-brand-400/50 transition-all duration-300">
+              <Search size={14} className="text-slate-400 dark:text-zinc-500 mr-2.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Search conversations..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent text-xs text-slate-800 dark:text-zinc-200 outline-none w-full placeholder-slate-400 dark:placeholder-zinc-650"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={messages.length === 0}
+              onClick={() => {
+                const activeTitle =
+                  conversations.find((c) => c.id === activeConversationId)?.title || "Conversation";
+                if (exportChatToTxt(messages, activeTitle)) {
+                  success("Chat exported as .txt");
+                }
+              }}
+              title="Export chat as .txt"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 cursor-pointer active:scale-95"
+            >
+              <Download size={14} />
+              <span className="hidden sm:inline">Export</span>
+            </button>
           </div>
         </div>
 

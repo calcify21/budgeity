@@ -19,13 +19,15 @@ import {
   TrendingUp,
   CreditCard,
   Target,
-  ArrowRight
+  ArrowRight,
+  Download
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { useHousehold } from "../context/HouseholdContext";
 import { useAiSettings } from "../hooks/useAiSettings";
 import { cn } from "../utils";
+import { exportChatToTxt } from "../utils/exportChat";
 import { MarkdownRenderer } from "./ai/MarkdownRenderer";
 
 interface Message {
@@ -536,12 +538,28 @@ export const FloatingAiAssistant: React.FC = () => {
                     <p className="text-[10px] text-slate-400 font-medium">Hardened Agent Platform v1.1</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800/50 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 transition-colors"
-                >
-                  <X size={20} />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={messages.length === 0}
+                    onClick={() => {
+                      const firstUserMsg = messages.find((m) => m.role === "user")?.content;
+                      const title = firstUserMsg ? firstUserMsg.slice(0, 40) : "Ask Budgeity";
+                      exportChatToTxt(messages, title);
+                    }}
+                    title="Export chat as .txt"
+                    aria-label="Export chat as .txt"
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800/50 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <Download size={18} />
+                  </button>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800/50 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
 
               {/* Messages Viewport */}
