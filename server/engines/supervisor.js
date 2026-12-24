@@ -1,23 +1,19 @@
-import { callModel } from '../config/fallbackMatrix.js';
+import { callModel } from "../config/fallbackMatrix.js";
+import { safeParseJson } from "../utilities/formatters.js";
 
 /**
  * Runs the Supervisor Agent to parse user intents.
- * Enforces a simplified strict raw JSON response.
- * 
- * @param {string} prompt - User chat input
- * @returns {Promise<Object>} Object containing intents, confidence, and computed requiresDatabase/requiresDocs flags
  */
-export async function runSupervisor(prompt, requestId) {
+export async function runSupervisor(prompt, requestId, options = {}) {
   const systemPrompt = `You are the Supervisor Agent for Budgeity, a personal finance manager.
 Analyze the user's input prompt and determine the list of intents.
 The possible intents are:
-- TRANSACTION: User wants to create/add, edit/update, or delete/remove/erase/clear a transaction or database entry.
-- QUERY: User is asking a question about their financial data, balances, spending habits, budgets, categories, or goals.
-- CALCULATION: User wants to perform mathematical reasoning or budget forecasting/calculation.
+- TRANSACTION: User wants to create/add, edit/update, transfer, or delete/remove/erase/clear one or more transactions.
+- QUERY: User is asking a question about their financial data, balances, spending habits, budgets, categories, shopping list, or goals.
+- CALCULATION: User wants to perform mathematical reasoning, EMI, savings timeline, or budget forecasting/calculation.
 - CHAT: User is greeting, making small talk, or asking questions about how Budgeity works, its features, or instructions.
 
-You must return a strict raw JSON object with NO markdown formatting, NO formatting wrappers, and NO \`\`\`json or \`\`\` code blocks.
-The JSON object must match this schema:
+Return ONLY a strict raw JSON object with NO markdown formatting and NO code fences:
 {
   "intents": ["INTENT1", "INTENT2"],
   "confidence": 0.99
@@ -26,50 +22,44 @@ The JSON object must match this schema:
 Analyze the user's input: "${prompt}"`;
 
   try {
-    const rawResponse = await callModel('SUPERVISOR', systemPrompt, {
-      responseMimeType: 'application/json',
-      requestId
+    const rawResponse = await callModel("SUPERVISOR", systemPrompt, {
+      responseMimeType: "application/json",
+      requestId,
+      mode: options.mode,
+      onModelUsed: options.onModelUsed,
     });
 
-    let cleaned = rawResponse.trim();
-    
-    // Robust JSON extraction using regex
-    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      cleaned = jsonMatch[0];
-    }
+    const parsed = safeParseJson(rawResponse);
 
-    const parsed = JSON.parse(cleaned);
-
-    // Validate and sanitize parsed output
     if (!parsed.intents || !Array.isArray(parsed.intents)) {
-      parsed.intents = ['CHAT'];
+      parsed.intents = ["CHAT"];
     }
 
-    // Normalize intents to uppercase and ensure they match known keys
-    parsed.intents = parsed.intents
-      .map(i => i.toUpperCase())
-      .filter(i => ['TRANSACTION', 'QUERY', 'CALCULATION', 'CHAT'].includes(i));
+    parsed.intents = [
+      ...new Set(
+        parsed.intents
+          .map((i) => String(i).toUpperCase())
+          .filter((i) => ["TRANSACTION", "QUERY", "CALCULATION", "CHAT"].includes(i)),
+      ),
+    ];
 
     if (parsed.intents.length === 0) {
-      parsed.intents = ['CHAT'];
+      parsed.intents = ["CHAT"];
     }
 
-    parsed.confidence = typeof parsed.confidence === 'number' ? parsed.confidence : 1.0;
-    
-    // Enforce database/docs flags deterministically in Node code based on intents
-    parsed.requiresDatabase = parsed.intents.includes('TRANSACTION') || parsed.intents.includes('QUERY');
-    parsed.requiresDocs = parsed.intents.includes('CHAT');
+    parsed.confidence = typeof parsed.confidence === "number" ? parsed.confidence : 0.95;
+    parsed.requiresDatabase =
+      parsed.intents.includes("TRANSACTION") || parsed.intents.includes("QUERY");
+    parsed.requiresDocs = parsed.intents.includes("CHAT");
 
     return parsed;
   } catch (error) {
     console.error("Supervisor Agent failed. Proceeding with fallback.", error.message);
-    // Safe standard fallback
     return {
-      intents: ['CHAT'],
+      intents: ["CHAT"],
       confidence: 0.5,
       requiresDatabase: false,
-      requiresDocs: true
+      requiresDocs: true,
     };
   }
 }

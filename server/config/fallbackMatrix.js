@@ -171,8 +171,23 @@ async function executeRequest(cfg, prompt, options = {}) {
   }
 }
 
+function isTransientError(err) {
+  const msg = String(err?.message || "");
+  return /\((429|500|502|503|504)\)/.test(msg);
+}
+
+function getPrimaryConfig(role, mapping, mode) {
+  if (mode === "deep" && mapping.primary.provider === "google") {
+    return {
+      ...mapping.primary,
+      model: "gemini-3.5-flash",
+    };
+  }
+  return mapping.primary;
+}
+
 /**
- * High-level LLM call executor with automatic fallback.
+ * High-level LLM call executor with Fast/Deep routing, 1 transient retry, and automatic fallback.
  */
 export async function callModel(role, prompt, options = {}) {
   const mapping = MODEL_MAPPINGS[role];
@@ -181,12 +196,25 @@ export async function callModel(role, prompt, options = {}) {
     throw new Error(`[${reqId}] Unknown model role configured: ${role}`);
   }
 
+  const primaryCfg = getPrimaryConfig(role, mapping, options.mode);
+
   try {
-    // Attempt Primary
-    return await executeRequest(mapping.primary, prompt, options);
+    try {
+      const result = await executeRequest(primaryCfg, prompt, options);
+      options.onModelUsed?.(primaryCfg.model);
+      return result;
+    } catch (firstErr) {
+      if (isTransientError(firstErr)) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        const retryResult = await executeRequest(primaryCfg, prompt, options);
+        options.onModelUsed?.(primaryCfg.model);
+        return retryResult;
+      }
+      throw firstErr;
+    }
   } catch (primaryErr) {
     console.warn(
-      `[${reqId}] Primary agent call failed for role '${role}':`,
+      `[${reqId}] Primary agent call failed for role '${role}' (${primaryCfg.model}):`,
       primaryErr.message,
     );
     if (mapping.fallback) {
@@ -194,7 +222,9 @@ export async function callModel(role, prompt, options = {}) {
         `[${reqId}] Switching to fallback model for role '${role}' (${mapping.fallback.model})...`,
       );
       try {
-        return await executeRequest(mapping.fallback, prompt, options);
+        const fbResult = await executeRequest(mapping.fallback, prompt, options);
+        options.onModelUsed?.(`${mapping.fallback.model} (fallback)`);
+        return fbResult;
       } catch (fallbackErr) {
         throw new Error(
           `[${reqId}] Both primary and fallback models failed for role '${role}'. Primary: ${primaryErr.message} | Fallback: ${fallbackErr.message}`,

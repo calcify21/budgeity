@@ -1,103 +1,122 @@
-import { callModel } from '../config/fallbackMatrix.js';
+import { callModel } from "../config/fallbackMatrix.js";
+import { safeParseJson, getUserLocalDate } from "../utilities/formatters.js";
 
 /**
- * Runs the Query Fact Agent to extract structured metrics, calculations, and matching transaction IDs.
- * The model does NOT generate user-facing text, only structured facts.
- * 
- * @param {string} prompt - User chat query
- * @param {Object} userContext - User categories, wallets, goals, budgets
- * @param {Object} compressedData - Local compressed metrics and recent transactions
- * @returns {Promise<Object>} Structured fact payload
+ * Runs the Query Fact Agent to extract structured metrics, calculations, and matching transactions.
+ * Uses pre-computed monthly/category aggregates from compressTransactions so math is exact.
  */
-export async function runQueryAgent(prompt, userContext, compressedData, requestId) {
-  // Map category IDs to names for LLM reasoning
+export async function runQueryAgent(prompt, userContext, compressedData, requestId, options = {}) {
   const categoryNames = {};
-  (userContext?.categories || []).forEach(c => {
+  (userContext?.categories || []).forEach((c) => {
     categoryNames[c.id] = c.name;
   });
 
-  const recentTransactionsFriendly = (compressedData.recentTransactions || []).map(t => ({
+  const walletMap = {};
+  (userContext?.wallets || []).forEach((w) => {
+    walletMap[w.id] = w.name;
+  });
+
+  const defaultWallet = (userContext?.wallets || []).find(
+    (w) => w.id === userContext?.defaultWalletId,
+  );
+
+  const walletsFriendly = (userContext?.wallets || []).map((w) => ({
+    id: w.id,
+    name: w.name,
+    balance: w.balance,
+    isDefault: w.id === userContext?.defaultWalletId,
+  }));
+
+  const recentTransactionsFriendly = (compressedData.recentTransactions || []).map((t) => ({
     id: t.id,
     type: t.type,
     amount: t.amount,
-    categoryName: categoryNames[t.categoryId] || t.categoryId || 'uncategorized',
-    note: t.note || '',
+    categoryName: categoryNames[t.categoryId] || t.categoryId || "uncategorized",
+    note: t.note || "",
     date: t.date,
-    fromWalletId: t.fromWalletId,
-    toWalletId: t.toWalletId
+    fromWallet: walletMap[t.fromWalletId] || null,
+    toWallet: walletMap[t.toWalletId] || null,
   }));
 
-  const shoppingListFriendly = (userContext.shoppingList || []).map(item => ({
+  const shoppingListFriendly = (userContext?.shoppingList || []).map((item) => ({
     id: item.id,
     name: item.name,
     estimatedAmount: item.estimatedAmount,
     quantity: item.quantity,
-    categoryName: categoryNames[item.categoryId] || item.categoryId || 'uncategorized',
+    categoryName: categoryNames[item.categoryId] || item.categoryId || "uncategorized",
     status: item.status,
-    priority: item.priority
+    priority: item.priority,
   }));
 
+  const currency = userContext?.settings?.currency || userContext?.currency || "INR";
+  const localDate = getUserLocalDate(userContext?.settings || {});
+
   const systemPrompt = `You are the Query Fact Agent for Budgeity.
-Your job is to analyze the user's question and map it to a raw structured JSON fact block using the database context.
-Do NOT write conversational English text, explanations, or introductory fluff. Return ONLY a strict JSON payload.
+Analyze the user's question and return a strict raw JSON fact block using the exact database context below.
+Do NOT write conversational text. Return ONLY a strict JSON object with no markdown fences.
+
+User Settings:
+- Currency: ${currency}
+- Default Wallet: ${defaultWallet ? defaultWallet.name : "None"}
+- Current Local Date: ${localDate}
 
 Context:
-- Computed Metrics: ${JSON.stringify(compressedData.metrics)}
-- Recent Transactions: ${JSON.stringify(recentTransactionsFriendly)}
-- Active Budgets: ${JSON.stringify(userContext.budgets || [])}
-- Savings Goals: ${JSON.stringify(userContext.goals || [])}
-- Wallets: ${JSON.stringify(userContext.wallets || [])}
+- All-Time Totals: ${JSON.stringify(compressedData.metrics)}
+- Monthly Totals (YYYY-MM exact aggregates): ${JSON.stringify(compressedData.monthlyTotals || {})}
+- Category Spending Totals (exact aggregates): ${JSON.stringify(compressedData.categoryTotals || {})}
+- Recent & Matched Transactions: ${JSON.stringify(recentTransactionsFriendly)}
+- Active Budgets: ${JSON.stringify(userContext?.budgets || [])}
+- Savings Goals: ${JSON.stringify(userContext?.goals || [])}
+- Wallets: ${JSON.stringify(walletsFriendly)}
 - Shopping List: ${JSON.stringify(shoppingListFriendly)}
-- Current Date (Local): ${new Date().toISOString().split('T')[0]}
 
 User query: "${prompt}"
 
 Output Schema:
 {
+  "showOverviewCards": boolean,
+  "showCategoryBreakdown": boolean,
   "targetMetrics": {
-    "totalIncome": number,
-    "totalSpending": number,
-    "netCashFlow": number,
-    "categorySpending": {
-      "Food": number
-    }
+    "totalIncome": number | null,
+    "totalSpending": number | null,
+    "netCashFlow": number | null,
+    "categorySpending": { "CategoryName": number }
   },
   "calculations": [
     { "label": "description of calculation", "value": number }
   ],
   "matchingTransactions": [
-    { "id": "transaction-id", "amount": number, "categoryName": "Food", "note": "lunch", "date": "YYYY-MM-DD" }
+    { "id": "transaction-id", "amount": number, "categoryName": "Food", "note": "lunch", "date": "YYYY-MM-DD", "wallet": "Cash" }
   ],
   "matchingShoppingItems": [
-    { "id": "item-id", "name": "milk", "estimatedAmount": 3.50, "quantity": 1, "categoryName": "Food", "status": "active" }
+    { "id": "item-id", "name": "milk", "estimatedAmount": 50, "quantity": 1, "categoryName": "Food", "status": "active" }
   ]
 }
 
-Fill in only metrics, transactions, and shopping items relevant to answering the query. Never invent, hallucinate, or guess metrics, transactions, or shopping items that are not explicitly present in the provided context. If no data matches or is found, return empty structures or 0. Ensure the output has no markdown code blocks.`;
+RULES:
+- Set "showOverviewCards": true ONLY when the user asks for an overall/monthly spending or income summary/overview. Set it to FALSE for calculations, forecasts, balance-only checks, or single-transaction lookups.
+- Set "showCategoryBreakdown": true ONLY when the user asks for a category breakdown.
+- When answering for a specific month (e.g. July 2026), use the exact value from Monthly Totals ("2026-07").
+- NEVER invent, guess, or fabricate numbers not present in the context.`;
 
   try {
-    const rawResponse = await callModel('QUERY', systemPrompt, {
-      responseMimeType: 'application/json',
-      requestId
+    const rawResponse = await callModel("QUERY", systemPrompt, {
+      responseMimeType: "application/json",
+      requestId,
+      mode: options.mode,
+      onModelUsed: options.onModelUsed,
     });
 
-    let cleaned = rawResponse.trim();
-    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      cleaned = jsonMatch[0];
-    }
-    
-    return JSON.parse(cleaned);
+    return safeParseJson(rawResponse);
   } catch (error) {
     console.error("Query Agent failed to parse structured JSON facts:", error.message);
     return {
-      targetMetrics: {
-        totalIncome: compressedData.metrics.totalIncome,
-        totalSpending: compressedData.metrics.totalSpending,
-        netCashFlow: compressedData.metrics.netCashFlow
-      },
+      showOverviewCards: false,
+      showCategoryBreakdown: false,
+      targetMetrics: null,
       calculations: [],
-      matchingTransactions: []
+      matchingTransactions: [],
+      matchingShoppingItems: [],
     };
   }
 }

@@ -1,33 +1,29 @@
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
+import crypto from "crypto";
 
 /**
- * Stage: Audit Log & Cost Tracking
- * Logs execution metrics of chat engine workflows to a local file.
+ * Structured Audit Logger.
+ * Emits single-line JSON logs to stdout so Render captures and indexes them reliably.
  */
-
-const LOG_DIR = path.resolve(process.cwd(), 'server/logs');
-const LOG_FILE = path.join(LOG_DIR, 'audit.jsonl');
-
-/**
- * Appends a log entry asynchronously with requestId correlation support.
- * 
- * @param {Object} logParams - Log metrics
- * @returns {Promise<void>} Resolves when logging completes
- */
-export async function logAuditEvent({ requestId, prompt, intents, modelsCalled, latencyMs, success, tokenCounts = {}, costEst = 0 }) {
+export async function logAuditEvent({
+  requestId,
+  prompt,
+  intents,
+  modelsCalled,
+  latencyMs,
+  success,
+  tokenCounts = {},
+  costEst = 0,
+}) {
   try {
-    // Ensure logs directory exists
-    if (!fs.existsSync(LOG_DIR)) {
-      fs.mkdirSync(LOG_DIR, { recursive: true });
-    }
-
-    // Generate SHA-256 prompt hash
-    const hash = crypto.createHash('sha256').update(prompt || '').digest('hex');
+    const hash = crypto
+      .createHash("sha256")
+      .update(prompt || "")
+      .digest("hex")
+      .slice(0, 16);
 
     const entry = {
-      requestId: requestId || 'N/A',
+      type: "AI_AUDIT",
+      requestId: requestId || "N/A",
       timestamp: new Date().toISOString(),
       userPromptHash: hash,
       intents: intents || [],
@@ -36,14 +32,13 @@ export async function logAuditEvent({ requestId, prompt, intents, modelsCalled, 
       success: success !== undefined ? success : true,
       tokenCounts: {
         input: tokenCounts.input || 0,
-        output: tokenCounts.output || 0
+        output: tokenCounts.output || 0,
       },
-      costEst: costEst || 0
+      costEst: costEst || 0,
     };
 
-    // Append JSON line
-    fs.appendFileSync(LOG_FILE, JSON.stringify(entry) + '\n', 'utf8');
+    console.log(JSON.stringify(entry));
   } catch (err) {
-    console.error('[AuditLogger] Failed to write audit log:', err.message);
+    console.error("[AuditLogger] Failed to emit audit log:", err.message);
   }
 }

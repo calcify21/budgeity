@@ -1,82 +1,96 @@
-import { callModel } from '../config/fallbackMatrix.js';
+import { callModel } from "../config/fallbackMatrix.js";
+import { safeParseJson, getUserLocalDate } from "../utilities/formatters.js";
 
 /**
- * Runs the Transaction Agent to convert user prompt into a structured transaction payload.
- * The AI only outputs raw strings for category and wallet names, preventing ID fabrication.
- * 
- * @param {string} prompt - User chat input
- * @param {Object} userContext - Current user data (wallets, categories, recentTransactions)
- * @returns {Promise<Object>} Object containing action (CREATE/UPDATE/DELETE) and transaction payload with raw names
+ * Runs the Transaction Agent to convert a user prompt into one or more
+ * structured transaction actions (CREATE, UPDATE, DELETE).
  */
-export async function runTransactionAgent(prompt, userContext, requestId) {
-  // Extract context names to limit token usage while presenting options
-  const categoryNames = (userContext?.categories || []).map(c => c.name);
-  const walletNames = (userContext?.wallets || []).map(w => w.name);
-  const recentTransactionsContext = (userContext?.recentTransactions || []).slice(0, 15).map(t => ({
+export async function runTransactionAgent(prompt, userContext, requestId, options = {}) {
+  const categoryNames = (userContext?.categories || []).map((c) => c.name);
+  const wallets = userContext?.wallets || [];
+  const walletNames = wallets.map((w) => w.name);
+  const defaultWallet = wallets.find((w) => w.id === userContext?.defaultWalletId) || wallets[0];
+  const localDate = getUserLocalDate(userContext?.settings || {});
+
+  const recentTransactionsContext = (userContext?.recentTransactions || []).map((t) => ({
     id: t.id,
     type: t.type,
     amount: t.amount,
     note: t.note,
     date: t.date,
-    categoryName: t.categoryName || t.categoryId
+    categoryName: t.categoryName || t.categoryId,
   }));
 
   const systemPrompt = `You are the Transaction Parser Agent for Budgeity.
-Your goal is to parse user transaction requests and output a strict raw JSON schema mapping the intent.
-Do NOT attempt to guess, generate, or fabricate database document IDs. Only output human-readable names as strings.
+Parse ALL transaction requests in the user's message into a strict JSON object containing an "actions" array (1 to 10 items).
+Do NOT guess or fabricate document IDs — only use exact IDs from Recent Transactions for UPDATE or DELETE.
 
 Supported Actions:
-- CREATE: Add a new transaction (e.g. "spent $12 on lunch", "earned 500 dollars today").
-- UPDATE: Modify an existing transaction (e.g. "change the $12 lunch to $15", "change date of coffee to yesterday").
-- DELETE: Remove a transaction (e.g. "delete the $15 lunch transaction", "remove coffee transaction").
+- CREATE: Add a new transaction.
+- UPDATE: Modify an existing transaction.
+- DELETE: Remove an existing transaction.
 
-Here is the user's database context:
-- Available Categories (Use exact names): ${JSON.stringify(categoryNames)}
-- Available Wallets (Use exact names): ${JSON.stringify(walletNames)}
-- Recent Transactions (for matching UPDATE or DELETE): ${JSON.stringify(recentTransactionsContext)}
-- Current Date (Local): ${new Date().toISOString().split('T')[0]}
+Database Context:
+- Available Categories (use exact names): ${JSON.stringify(categoryNames)}
+- Available Wallets (use exact names): ${JSON.stringify(walletNames)}
+- Default Wallet: ${defaultWallet ? defaultWallet.name : "None"}
+- Recent & Matched Transactions (for UPDATE/DELETE): ${JSON.stringify(recentTransactionsContext)}
+- Current Local Date: ${localDate}
 
-Guidelines for parsing:
-1. Determine the action: CREATE, UPDATE, or DELETE.
-2. Determine the type: "expense", "income", or "transfer".
-3. Find the amount.
-4. Set the category name (e.g., "Food", "Coffee") as a raw string based on the available categories list. Do NOT output IDs.
-5. Set the wallet names (e.g., "Cash", "Savings") as raw strings under "wallet", "fromWallet", or "toWallet". Do NOT output IDs.
-6. For UPDATE or DELETE: Look at the "Recent Transactions" list. Find the transaction that best matches the amount, date, category, or note mentioned, and extract its "id".
-7. Output format: You must return a strict raw JSON object with NO markdown formatting and NO \`\`\`json or \`\`\` wrappers.
+Rules:
+1. If the user asks to add, update, OR delete MULTIPLE items (e.g. "Delete Test Coffee and Test Refund" or "Add 50 tea and 150 lunch"), include ALL of them as separate entries in "actions".
+2. For CREATE/UPDATE, set "wallet" / "fromWallet" / "toWallet" to an exact wallet name ONLY if the user mentioned one (or an ordinal like "first wallet" -> "${walletNames[0] || ""}", "second wallet" -> "${walletNames[1] || ""}"). Otherwise set it to null so the backend applies the default wallet and discloses it.
+3. For UPDATE/DELETE, find the exact matching transaction "id" from Recent & Matched Transactions. If a transaction to delete/update is NOT in the list, set "id": null and include its description in "note".
+4. Never emit markdown fences or commentary. Return ONLY ONE raw JSON object.
 
-Output JSON Structure:
+Output Schema:
 {
-  "action": "CREATE" | "UPDATE" | "DELETE",
-  "transaction": {
-    "id": "MATCHED_TRANSACTION_ID_FOR_UPDATE_OR_DELETE_ONLY",
-    "type": "expense" | "income" | "transfer",
-    "amount": number,
-    "category": "Food" | "Coffee" | "Salary" | null,
-    "wallet": "Cash" | "Savings" | null,
-    "fromWallet": "Cash" | "Savings" | null,
-    "toWallet": "Cash" | "Savings" | null,
-    "note": "CLEANSED_NOTE",
-    "date": "YYYY-MM-DD"
-  }
+  "actions": [
+    {
+      "action": "CREATE" | "UPDATE" | "DELETE",
+      "transaction": {
+        "id": "MATCHED_ID_OR_NULL",
+        "type": "expense" | "income" | "transfer",
+        "amount": number,
+        "category": "exact category name or null",
+        "wallet": "exact wallet name or null",
+        "fromWallet": "exact wallet name or null",
+        "toWallet": "exact wallet name or null",
+        "note": "concise note",
+        "date": "YYYY-MM-DD"
+      }
+    }
+  ]
 }
 
 Analyze prompt: "${prompt}"`;
 
   try {
-    const rawResponse = await callModel('TRANSACTION', systemPrompt, {
-      responseMimeType: 'application/json',
-      requestId
+    const rawResponse = await callModel("TRANSACTION", systemPrompt, {
+      responseMimeType: "application/json",
+      requestId,
+      mode: options.mode,
+      onModelUsed: options.onModelUsed,
     });
 
-    let cleaned = rawResponse.trim();
-    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      cleaned = jsonMatch[0];
+    const parsed = safeParseJson(rawResponse);
+
+    // Normalize both new { actions: [...] } and legacy { action, transaction } formats
+    if (Array.isArray(parsed.actions)) {
+      return {
+        actions: parsed.actions
+          .filter((a) => a && a.action && a.transaction)
+          .slice(0, 10),
+      };
     }
 
-    const parsed = JSON.parse(cleaned);
-    return parsed;
+    if (parsed.action && parsed.transaction) {
+      return {
+        actions: [{ action: parsed.action, transaction: parsed.transaction }],
+      };
+    }
+
+    return { actions: [] };
   } catch (error) {
     console.error("Transaction Agent failed:", error.message);
     throw error;

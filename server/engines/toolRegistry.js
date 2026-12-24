@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { formatMoney } from '../utilities/formatters.js';
 
 /**
  * Tool Registry Engine for Budgeity.
@@ -33,7 +34,7 @@ function adjustEntityBalance(wallets, goals, targetId, amount) {
 }
 
 export const toolRegistry = {
-  createTransaction: (payload, userContext, requestId = 'N/A') => {
+  createTransaction: (payload, userContext, requestId = 'N/A', settings = {}) => {
     const updatedState = {
       wallets: [...(userContext.wallets || [])],
       goals: [...(userContext.goals || [])],
@@ -66,11 +67,11 @@ export const toolRegistry = {
     return {
       success: true,
       updatedState,
-      log: `[${requestId}] Created transaction ID ${tx.id} of type ${tx.type} with amount $${tx.amount.toFixed(2)}`
+      log: `[${requestId}] Created ${tx.type} transaction (${tx.note || 'no note'}) of ${formatMoney(tx.amount, settings)} on ${tx.date}`
     };
   },
 
-  updateTransaction: (payload, userContext, requestId = 'N/A') => {
+  updateTransaction: (payload, userContext, requestId = 'N/A', settings = {}) => {
     const updatedState = {
       wallets: [...(userContext.wallets || [])],
       goals: [...(userContext.goals || [])],
@@ -128,11 +129,11 @@ export const toolRegistry = {
     return {
       success: true,
       updatedState,
-      log: `[${requestId}] Updated transaction ID ${targetId} of type ${newTx.type} with amount $${newTx.amount.toFixed(2)}`
+      log: `[${requestId}] Updated ${newTx.type} transaction (${newTx.note || targetId}) to ${formatMoney(newTx.amount, settings)}`
     };
   },
 
-  deleteTransaction: (id, userContext, requestId = 'N/A') => {
+  deleteTransaction: (id, userContext, requestId = 'N/A', settings = {}) => {
     const updatedState = {
       wallets: [...(userContext.wallets || [])],
       goals: [...(userContext.goals || [])],
@@ -171,11 +172,39 @@ export const toolRegistry = {
     return {
       success: true,
       updatedState,
-      log: `[${requestId}] Deleted transaction ID ${id} of amount $${tx.amount.toFixed(2)}`
+      log: `[${requestId}] Deleted transaction (${tx.note || id}) of ${formatMoney(tx.amount, settings)}`
     };
   },
 
-  fetchLedgerStats: (userContext, requestId = 'N/A') => {
+  deleteTransactions: (ids, userContext, requestId = 'N/A', settings = {}) => {
+    let state = {
+      wallets: [...(userContext.wallets || [])],
+      goals: [...(userContext.goals || [])],
+      transactions: [...(userContext.transactions || [])]
+    };
+    const deleted = [];
+    const logs = [];
+
+    for (const id of ids) {
+      const res = toolRegistry.deleteTransaction(id, state, requestId, settings);
+      if (res.success) {
+        const removedTx = state.transactions.find(t => t.id === id);
+        if (removedTx) deleted.push(removedTx);
+        state = res.updatedState;
+        logs.push(res.log);
+      }
+    }
+
+    return {
+      success: deleted.length > 0,
+      deletedCount: deleted.length,
+      deletedTransactions: deleted,
+      updatedState: state,
+      log: logs.join(' | ') || `[${requestId}] No matching transactions found to delete`
+    };
+  },
+
+  fetchLedgerStats: (userContext, requestId = 'N/A', settings = {}) => {
     const transactions = userContext.transactions || [];
     let totalIncome = 0;
     let totalSpending = 0;
@@ -209,7 +238,7 @@ export const toolRegistry = {
     return {
       success: true,
       stats,
-      log: `[${requestId}] Fetched ledger stats: spending=$${stats.totalSpending.toFixed(2)}, income=$${stats.totalIncome.toFixed(2)}`
+      log: `[${requestId}] Fetched ledger stats: spending=${formatMoney(stats.totalSpending, settings)}, income=${formatMoney(stats.totalIncome, settings)}`
     };
   },
 
