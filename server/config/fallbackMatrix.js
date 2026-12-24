@@ -38,24 +38,24 @@ export const MODEL_MAPPINGS = {
   SUPERVISOR: {
     primary: {
       provider: "google",
-      model: "gemini-3.1-flash-lite",
+      model: "gemini-3.5-flash-lite",
       key: process.env.GOOGLE_SUPERVISOR_KEY,
     },
     fallback: {
       provider: "openrouter",
-      model: "meta-llama/llama-3.3-70b-instruct:free",
+      model: "openrouter/free",
       key: process.env.OPENROUTER_API_KEY,
     },
   },
   TRANSACTION: {
     primary: {
       provider: "google",
-      model: "gemini-3.1-flash-lite",
+      model: "gemini-3.5-flash-lite",
       key: process.env.GOOGLE_AGENT_KEY,
     },
     fallback: {
       provider: "openrouter",
-      model: "google/gemma-4-26b-a4b-it:free",
+      model: "openrouter/free",
       key: process.env.OPENROUTER_API_KEY,
     },
   },
@@ -67,19 +67,19 @@ export const MODEL_MAPPINGS = {
     },
     fallback: {
       provider: "openrouter",
-      model: "google/gemma-4-31b-it:free",
+      model: "openrouter/free",
       key: process.env.OPENROUTER_API_KEY,
     },
   },
   RESPONSE_GENERATOR: {
     primary: {
       provider: "google",
-      model: "gemini-3.1-flash-lite",
+      model: "gemini-3.5-flash-lite",
       key: process.env.GOOGLE_AGENT_KEY,
     },
     fallback: {
       provider: "openrouter",
-      model: "google/gemma-4-31b-it:free",
+      model: "openrouter/free",
       key: process.env.OPENROUTER_API_KEY,
     },
   },
