@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, Mic, Slash, Square, Check } from "lucide-react";
 import { cn } from "../../utils";
+import Tooltip from "../Tooltip";
 
 interface SlashCommand {
   cmd: string;
@@ -288,14 +289,15 @@ export const AiComposer: React.FC<AiComposerProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={confirmVoice}
-                  title="Use this text"
-                  className="w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25 transition-transform active:scale-95 cursor-pointer"
-                >
-                  <Check size={16} strokeWidth={2.5} />
-                </button>
+                <Tooltip content="Use this text" side="top" className="w-auto h-auto inline-flex">
+                  <button
+                    type="button"
+                    onClick={confirmVoice}
+                    className="w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25 transition-transform active:scale-95 cursor-pointer"
+                  >
+                    <Check size={16} strokeWidth={2.5} />
+                  </button>
+                </Tooltip>
               </div>
             </motion.div>
           ) : (
@@ -332,64 +334,74 @@ export const AiComposer: React.FC<AiComposerProps> = ({
 
               <div className="flex items-center justify-between px-3 pb-2.5 pt-0.5 gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowSlash((v) => !v)}
-                    title="Slash commands (/)"
-                    className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                  >
-                    <Slash size={14} />
-                  </button>
+                  <Tooltip content="Slash commands (/)" side="top" className="w-auto h-auto inline-flex">
+                    <button
+                      type="button"
+                      onClick={() => setShowSlash((v) => !v)}
+                      className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                    >
+                      <Slash size={15} />
+                    </button>
+                  </Tooltip>
 
                   {defaultWalletName && !compact && (
-                    <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-slate-400 dark:text-zinc-500 truncate pl-0.5">
-                      {defaultWalletName}
-                      {currency ? ` · ${currency}` : ""}
-                    </span>
+                    <Tooltip
+                      content={`Default wallet: ${defaultWalletName}${currency ? ` (${currency})` : ""}`}
+                      side="top"
+                      className="hidden sm:inline-flex w-auto h-auto pl-0.5 min-w-0"
+                    >
+                      <span className="inline-flex items-center text-[11px] font-medium text-slate-400 dark:text-zinc-500 truncate cursor-default">
+                        {defaultWalletName}
+                        {currency ? ` · ${currency}` : ""}
+                      </span>
+                    </Tooltip>
                   )}
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {hasSpeechApi && (
-                    <button
-                      type="button"
-                      onClick={startVoice}
-                      title="Voice input (speech to text)"
-                      aria-label="Voice input"
-                      className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <Mic size={16} />
-                    </button>
+                    <Tooltip content="Voice input" side="top" className="w-auto h-auto inline-flex">
+                      <button
+                        type="button"
+                        onClick={startVoice}
+                        aria-label="Voice input"
+                        className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                      >
+                        <Mic size={16} />
+                      </button>
+                    </Tooltip>
                   )}
 
                   {isThinking && onStop ? (
-                    <button
-                      type="button"
-                      onClick={onStop}
-                      title="Stop generating"
-                      className="w-8 h-8 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
-                    >
-                      <Square size={10} fill="currentColor" />
-                    </button>
+                    <Tooltip content="Stop generating" side="top" className="w-auto h-auto inline-flex">
+                      <button
+                        type="button"
+                        onClick={onStop}
+                        className="w-8 h-8 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+                      >
+                        <Square size={10} fill="currentColor" />
+                      </button>
+                    </Tooltip>
                   ) : (
-                    <motion.button
-                      type="button"
-                      whileTap={value.trim() && !isThinking ? { scale: 0.9 } : {}}
-                      disabled={!value.trim() || isThinking}
-                      onClick={() => {
-                        setShowSlash(false);
-                        onSend(value);
-                      }}
-                      title="Send (Enter)"
-                      className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer",
-                        value.trim() && !isThinking
-                          ? "bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 shadow-sm"
-                          : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-600 cursor-not-allowed",
-                      )}
-                    >
-                      <ArrowUp size={16} />
-                    </motion.button>
+                    <Tooltip content="Send (Enter)" side="top" disabled={!value.trim() || isThinking} className="w-auto h-auto inline-flex">
+                      <motion.button
+                        type="button"
+                        whileTap={value.trim() && !isThinking ? { scale: 0.9 } : {}}
+                        disabled={!value.trim() || isThinking}
+                        onClick={() => {
+                          setShowSlash(false);
+                          onSend(value);
+                        }}
+                        className={cn(
+                          "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer",
+                          value.trim() && !isThinking
+                            ? "bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 shadow-sm"
+                            : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-600 cursor-not-allowed",
+                        )}
+                      >
+                        <ArrowUp size={16} />
+                      </motion.button>
+                    </Tooltip>
                   )}
                 </div>
               </div>

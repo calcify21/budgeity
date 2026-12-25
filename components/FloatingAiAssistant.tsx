@@ -8,6 +8,7 @@ import { useHousehold } from "../context/HouseholdContext";
 import { useAiSettings } from "../hooks/useAiSettings";
 import { exportChatToTxt } from "../utils/exportChat";
 import { streamAiChat } from "../utils/aiStream";
+import Tooltip from "./Tooltip";
 import { AiMessage } from "./ai/AiMessage";
 import { AiComposer } from "./ai/AiComposer";
 import { LiveStepsChecklist } from "./ai/ActivityLedger";
@@ -310,34 +311,47 @@ export const FloatingAiAssistant: React.FC = () => {
                   </h3>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={messages.length === 0}
-                    onClick={handleExport}
-                    title="Export chat as .txt"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 disabled:opacity-35 cursor-pointer"
-                  >
-                    <Download size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveConversationId(crypto.randomUUID());
-                      setMessages([]);
-                    }}
-                    title="New chat"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
-                  >
-                    <SquarePen size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(false)}
-                    title="Close"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
-                  >
-                    <X size={17} />
-                  </button>
+                  <Tooltip content="Export chat as .txt" side="bottom" disabled={messages.length === 0} className="w-auto h-auto inline-flex">
+                    <button
+                      type="button"
+                      disabled={messages.length === 0}
+                      onClick={handleExport}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 disabled:opacity-35 cursor-pointer"
+                    >
+                      <Download size={16} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content="New chat" side="bottom" className="w-auto h-auto inline-flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                          window.speechSynthesis.cancel();
+                          window.dispatchEvent(new CustomEvent("budgeity_tts_stop"));
+                        }
+                        setActiveConversationId(crypto.randomUUID());
+                        setMessages([]);
+                      }}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
+                    >
+                      <SquarePen size={16} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content="Close" side="bottom" className="w-auto h-auto inline-flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                          window.speechSynthesis.cancel();
+                          window.dispatchEvent(new CustomEvent("budgeity_tts_stop"));
+                        }
+                        setIsOpen(false);
+                      }}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer"
+                    >
+                      <X size={18} />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
 

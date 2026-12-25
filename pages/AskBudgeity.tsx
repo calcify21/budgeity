@@ -20,6 +20,7 @@ import { useAiSettings } from "../hooks/useAiSettings";
 import { useToast } from "../context/ToastContext";
 import { exportChatToTxt } from "../utils/exportChat";
 import { streamAiChat } from "../utils/aiStream";
+import Tooltip from "../components/Tooltip";
 import { AiSidebar } from "../components/ai/AiSidebar";
 import { AiMessage } from "../components/ai/AiMessage";
 import { AiComposer } from "../components/ai/AiComposer";
@@ -105,7 +106,15 @@ export const AskBudgeity: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const stopAllSpeech = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.dispatchEvent(new CustomEvent("budgeity_tts_stop"));
+    }
+  };
+
   useEffect(() => {
+    stopAllSpeech();
     if (!activeConversationId) return;
     const found = conversations.find((c) => c.id === activeConversationId);
     if (found) setMessages(found.messages || []);
@@ -149,6 +158,7 @@ export const AskBudgeity: React.FC = () => {
   };
 
   const startNewChat = () => {
+    stopAllSpeech();
     abortRef.current?.abort();
     const id = crypto.randomUUID();
     setActiveConversationId(id);
@@ -195,6 +205,7 @@ export const AskBudgeity: React.FC = () => {
   const sendMessage = async (text: string, baseHistory?: AiMessageData[]) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    stopAllSpeech();
 
     const convId = activeConversationId || crypto.randomUUID();
     if (!activeConversationId) setActiveConversationId(convId);
@@ -454,17 +465,18 @@ export const AskBudgeity: React.FC = () => {
         {/* Slim Minimal Header */}
         <header className="h-12 px-3 sm:px-5 flex items-center justify-between border-b border-slate-200/60 dark:border-zinc-900 shrink-0 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md">
           <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (window.innerWidth >= 1024) setSidebarOpen((v) => !v);
-                else setMobileDrawerOpen(true);
-              }}
-              title="Conversations"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
-            >
-              <PanelLeft size={16} />
-            </button>
+            <Tooltip content={sidebarOpen ? "Hide sidebar" : "Conversations"} side="bottom" className="w-auto h-auto inline-flex">
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.innerWidth >= 1024) setSidebarOpen((v) => !v);
+                  else setMobileDrawerOpen(true);
+                }}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                <PanelLeft size={17} />
+              </button>
+            </Tooltip>
             <h1 className="text-[13px] font-semibold text-slate-800 dark:text-zinc-100 truncate">
               {activeConv?.title || "Ask Budgeity"}
             </h1>
@@ -472,27 +484,35 @@ export const AskBudgeity: React.FC = () => {
 
           <div className="flex items-center gap-1 shrink-0">
             {defaultWallet && (
-              <span className="hidden md:inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-zinc-400 bg-slate-100/70 dark:bg-zinc-900 mr-1">
-                {defaultWallet.name} · {currency}
-              </span>
+              <Tooltip
+                content={`Default wallet: ${defaultWallet.name} (${currency})`}
+                side="bottom"
+                className="hidden md:inline-flex w-auto h-auto mr-1"
+              >
+                <span className="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-zinc-400 bg-slate-100/70 dark:bg-zinc-900 cursor-default">
+                  {defaultWallet.name} · {currency}
+                </span>
+              </Tooltip>
             )}
-            <button
-              type="button"
-              disabled={messages.length === 0}
-              onClick={() => handleExportConv()}
-              title="Export chat as .txt"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            >
-              <Download size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={startNewChat}
-              title="New chat"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
-            >
-              <SquarePen size={15} />
-            </button>
+            <Tooltip content="Export chat as .txt" side="bottom" disabled={messages.length === 0} className="w-auto h-auto inline-flex">
+              <button
+                type="button"
+                disabled={messages.length === 0}
+                onClick={() => handleExportConv()}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <Download size={16} />
+              </button>
+            </Tooltip>
+            <Tooltip content="New chat" side="bottom" className="w-auto h-auto inline-flex">
+              <button
+                type="button"
+                onClick={startNewChat}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                <SquarePen size={16} />
+              </button>
+            </Tooltip>
           </div>
         </header>
 

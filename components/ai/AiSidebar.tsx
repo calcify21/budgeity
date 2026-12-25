@@ -3,11 +3,13 @@ import {
   Plus,
   Search,
   Pin,
+  PinOff,
   Trash2,
   Download,
   MessageSquare,
 } from "lucide-react";
 import { cn } from "../../utils";
+import Tooltip from "../Tooltip";
 import type { AiConversation } from "./types";
 
 interface AiSidebarProps {
@@ -65,21 +67,21 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   const groups = groupConversations(filtered);
 
   return (
-    <div className="h-full flex flex-col bg-slate-50/70 dark:bg-zinc-950/80 border-r border-slate-200/50 dark:border-zinc-800/60 w-[256px] shrink-0">
+    <div className="h-full flex flex-col bg-slate-50/70 dark:bg-zinc-950/80 border-r border-slate-200/50 dark:border-zinc-800/60 w-[264px] shrink-0">
       <div className="p-3">
         <button
           type="button"
           onClick={onNewChat}
-          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer shadow-sm"
+          className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer shadow-sm"
         >
-          <Plus size={14} />
+          <Plus size={15} />
           <span>New chat</span>
         </button>
       </div>
 
       <div className="px-3 pb-2.5">
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/50 dark:border-zinc-800/60 focus-within:border-slate-300 dark:focus-within:border-zinc-700 transition-colors">
-          <Search size={12} className="text-slate-400 shrink-0" />
+        <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/50 dark:border-zinc-800/60 focus-within:border-slate-300 dark:focus-within:border-zinc-700 transition-colors">
+          <Search size={14} className="text-slate-400 shrink-0" />
           <input
             type="text"
             value={search}
@@ -92,7 +94,7 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
 
       <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-4">
         {groups.length === 0 ? (
-          <div className="text-[11px] text-slate-400 dark:text-zinc-500 text-center py-8 px-3">
+          <div className="text-xs text-slate-400 dark:text-zinc-500 text-center py-8 px-3">
             No conversations yet
           </div>
         ) : (
@@ -114,36 +116,61 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
                         : "text-slate-600 dark:text-zinc-400 hover:bg-slate-200/45 dark:hover:bg-zinc-900",
                     )}
                   >
-                    <MessageSquare size={12} className="shrink-0 opacity-50" />
+                    {c.pinned ? (
+                      <Pin
+                        size={14}
+                        className="shrink-0 text-brand-500 fill-brand-500/20"
+                      />
+                    ) : (
+                      <MessageSquare size={14} className="shrink-0 opacity-60" />
+                    )}
                     <span className="flex-1 truncate">{c.title || "New chat"}</span>
                     <div
                       className="hidden group-hover:flex items-center gap-0.5 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <button
-                        type="button"
-                        onClick={() => onTogglePin(c.id)}
-                        title={c.pinned ? "Unpin" : "Pin"}
-                        className="p-1 rounded-md hover:bg-slate-300/60 dark:hover:bg-zinc-700 text-slate-500 cursor-pointer"
+                      <Tooltip
+                        content={c.pinned ? "Unpin" : "Pin"}
+                        side="top"
+                        className="w-auto h-auto inline-flex"
                       >
-                        <Pin size={11} className={c.pinned ? "text-brand-500" : ""} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onExport(c)}
-                        title="Export .txt"
-                        className="p-1 rounded-md hover:bg-slate-300/60 dark:hover:bg-zinc-700 text-slate-500 cursor-pointer"
+                        <button
+                          type="button"
+                          onClick={() => onTogglePin(c.id)}
+                          className={cn(
+                            "p-1 rounded-md hover:bg-slate-300/60 dark:hover:bg-zinc-700 cursor-pointer",
+                            c.pinned ? "text-brand-500" : "text-slate-500 dark:text-zinc-400",
+                          )}
+                        >
+                          {c.pinned ? <PinOff size={13} /> : <Pin size={13} />}
+                        </button>
+                      </Tooltip>
+                      <Tooltip
+                        content="Export .txt"
+                        side="top"
+                        className="w-auto h-auto inline-flex"
                       >
-                        <Download size={11} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(c.id)}
-                        title="Delete"
-                        className="p-1 rounded-md hover:bg-rose-500/15 text-slate-500 hover:text-rose-500 cursor-pointer"
+                        <button
+                          type="button"
+                          onClick={() => onExport(c)}
+                          className="p-1 rounded-md hover:bg-slate-300/60 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 cursor-pointer"
+                        >
+                          <Download size={13} />
+                        </button>
+                      </Tooltip>
+                      <Tooltip
+                        content="Delete"
+                        side="top"
+                        className="w-auto h-auto inline-flex"
                       >
-                        <Trash2 size={11} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(c.id)}
+                          className="p-1 rounded-md hover:bg-rose-500/15 text-slate-500 dark:text-zinc-400 hover:text-rose-500 cursor-pointer"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </Tooltip>
                     </div>
                   </div>
                 );
