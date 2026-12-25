@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
   PanelLeft,
@@ -379,54 +380,74 @@ export const AskBudgeity: React.FC = () => {
   const firstName = user?.displayName?.split(" ")[0] || "there";
 
   return (
-    <div className="flex h-[calc(100vh-84px)] w-full overflow-hidden bg-white dark:bg-zinc-950 relative">
-      {/* Desktop Collapsible Sidebar */}
-      {sidebarOpen && (
-        <div className="hidden lg:block h-full">
-          <AiSidebar
-            conversations={conversations}
-            activeId={activeConversationId}
-            onSelect={setActiveConversationId}
-            onNewChat={startNewChat}
-            onTogglePin={handleTogglePin}
-            onDelete={handleDeleteConv}
-            onExport={handleExportConv}
-            onClose={() => setSidebarOpen(false)}
-          />
-        </div>
-      )}
-
-      {/* Mobile / Tablet Slide-over Sidebar */}
-      {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-xs"
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-          <div className="relative z-10 h-full shadow-2xl">
+    <div className="flex h-full w-full overflow-hidden bg-transparent relative">
+      {/* Desktop Animated Collapsible Sidebar (single toggle button lives in header) */}
+      <AnimatePresence initial={false}>
+        {sidebarOpen && (
+          <motion.aside
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 256, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 32 }}
+            className="hidden lg:block h-full overflow-hidden shrink-0"
+          >
             <AiSidebar
               conversations={conversations}
               activeId={activeConversationId}
-              onSelect={(id) => {
-                setActiveConversationId(id);
-                setMobileDrawerOpen(false);
-              }}
+              onSelect={setActiveConversationId}
               onNewChat={startNewChat}
               onTogglePin={handleTogglePin}
               onDelete={handleDeleteConv}
               onExport={handleExportConv}
-              onClose={() => setMobileDrawerOpen(false)}
             />
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile / Tablet Animated Slide-over Sidebar */}
+      <AnimatePresence>
+        {mobileDrawerOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/40 backdrop-blur-xs"
+              onClick={() => setMobileDrawerOpen(false)}
+            />
+            <motion.div
+              initial={{ x: -260 }}
+              animate={{ x: 0 }}
+              exit={{ x: -260 }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              className="relative z-10 h-full shadow-2xl bg-white dark:bg-zinc-950"
+            >
+              <AiSidebar
+                conversations={conversations}
+                activeId={activeConversationId}
+                onSelect={(id) => {
+                  setActiveConversationId(id);
+                  setMobileDrawerOpen(false);
+                }}
+                onNewChat={startNewChat}
+                onTogglePin={handleTogglePin}
+                onDelete={handleDeleteConv}
+                onExport={handleExportConv}
+              />
+            </motion.div>
+            <motion.button
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              type="button"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="relative z-10 m-3 p-2 h-fit rounded-full bg-white/90 dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 cursor-pointer shadow-lg"
+            >
+              <X size={16} />
+            </motion.button>
           </div>
-          <button
-            type="button"
-            onClick={() => setMobileDrawerOpen(false)}
-            className="relative z-10 m-3 p-2 h-fit rounded-full bg-white/90 dark:bg-zinc-900 text-slate-700 dark:text-zinc-200"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Main Borderless Canvas */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
@@ -482,33 +503,48 @@ export const AskBudgeity: React.FC = () => {
           className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 relative"
         >
           {messages.length === 0 ? (
-            <div className="max-w-xl mx-auto h-full flex flex-col justify-center items-center text-center py-8">
-              <div className="w-10 h-10 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-4">
-                <Sparkles size={20} />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-800 dark:text-zinc-100">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="max-w-xl mx-auto h-full flex flex-col justify-center items-center text-center py-8"
+            >
+              <motion.div
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 280, damping: 20, delay: 0.05 }}
+                className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500/15 to-indigo-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-4"
+              >
+                <Sparkles size={21} />
+              </motion.div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800 dark:text-zinc-100">
                 Hey {firstName}, how can I help?
               </h2>
-              <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1.5">
+              <p className="text-xs sm:text-[13px] text-slate-400 dark:text-zinc-500 mt-1.5">
                 Log expenses, check balances, plan budgets, or ask anything in{" "}
                 {currency}
-                {defaultWallet ? ` · Default wallet: ${defaultWallet.name}` : ""}
+                {defaultWallet ? ` · Default: ${defaultWallet.name}` : ""}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full mt-7">
-                {starters.map((s) => (
-                  <button
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full mt-8">
+                {starters.map((s, idx) => (
+                  <motion.button
                     key={s.text}
                     type="button"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 + idx * 0.05, duration: 0.25 }}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => sendMessage(s.text)}
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-100/70 hover:bg-slate-200/70 dark:bg-zinc-900/70 dark:hover:bg-zinc-800/80 text-left text-xs font-medium text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    className="flex items-center gap-2.5 px-3.5 py-3 rounded-2xl bg-white/80 hover:bg-white dark:bg-zinc-900/60 dark:hover:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60 text-left text-xs font-medium text-slate-700 dark:text-zinc-300 shadow-xs transition-all cursor-pointer"
                   >
                     <s.icon size={14} className="text-brand-500 shrink-0" />
                     <span className="truncate">{s.text}</span>
-                  </button>
+                  </motion.button>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ) : (
             <div className="max-w-3xl mx-auto space-y-6">
               {messages.map((m, idx) => (
@@ -537,20 +573,26 @@ export const AskBudgeity: React.FC = () => {
           )}
         </div>
 
-        {/* Floating Composer + Scroll-to-Bottom Pill */}
-        <div className="px-4 sm:px-6 pb-4 pt-2 shrink-0 relative">
-          {showScrollDown && (
-            <button
-              type="button"
-              onClick={() =>
-                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-              }
-              title="Scroll to latest"
-              className="absolute -top-9 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 shadow-md flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 transition-all cursor-pointer z-10"
-            >
-              <ArrowDown size={14} />
-            </button>
-          )}
+        {/* Floating Composer + Animated Scroll-to-Bottom Pill */}
+        <div className="px-4 sm:px-6 pb-24 lg:pb-5 pt-2 shrink-0 relative">
+          <AnimatePresence>
+            {showScrollDown && (
+              <motion.button
+                initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                transition={{ duration: 0.16 }}
+                type="button"
+                onClick={() =>
+                  messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+                }
+                title="Scroll to latest"
+                className="absolute -top-9 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 shadow-md flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer z-10"
+              >
+                <ArrowDown size={14} />
+              </motion.button>
+            )}
+          </AnimatePresence>
           <AiComposer
             value={inputValue}
             onChange={setInputValue}

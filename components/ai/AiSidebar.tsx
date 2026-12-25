@@ -5,7 +5,6 @@ import {
   Pin,
   Trash2,
   Download,
-  PanelLeftClose,
   MessageSquare,
 } from "lucide-react";
 import { cn } from "../../utils";
@@ -19,7 +18,6 @@ interface AiSidebarProps {
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
   onExport: (conv: AiConversation) => void;
-  onClose?: () => void;
 }
 
 function groupConversations(list: AiConversation[]) {
@@ -57,7 +55,6 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   onTogglePin,
   onDelete,
   onExport,
-  onClose,
 }) => {
   const [search, setSearch] = useState("");
 
@@ -68,30 +65,20 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   const groups = groupConversations(filtered);
 
   return (
-    <div className="h-full flex flex-col bg-slate-50/80 dark:bg-zinc-950/95 border-r border-slate-200/60 dark:border-zinc-800/70 w-[260px] shrink-0">
-      <div className="p-3 flex items-center gap-2">
+    <div className="h-full flex flex-col bg-slate-50/70 dark:bg-zinc-950/80 border-r border-slate-200/50 dark:border-zinc-800/60 w-[256px] shrink-0">
+      <div className="p-3">
         <button
           type="button"
           onClick={onNewChat}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer shadow-sm"
         >
           <Plus size={14} />
           <span>New chat</span>
         </button>
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            title="Hide sidebar"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-          >
-            <PanelLeftClose size={15} />
-          </button>
-        )}
       </div>
 
-      <div className="px-3 pb-2">
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-zinc-900 border border-slate-200/50 dark:border-zinc-800/70">
+      <div className="px-3 pb-2.5">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-slate-200/50 dark:border-zinc-800/60 focus-within:border-slate-300 dark:focus-within:border-zinc-700 transition-colors">
           <Search size={12} className="text-slate-400 shrink-0" />
           <input
             type="text"
@@ -103,7 +90,7 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-4">
+      <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-4">
         {groups.length === 0 ? (
           <div className="text-[11px] text-slate-400 dark:text-zinc-500 text-center py-8 px-3">
             No conversations yet
@@ -121,9 +108,9 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
                     key={c.id}
                     onClick={() => onSelect(c.id)}
                     className={cn(
-                      "group flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[12.5px] cursor-pointer transition-colors",
+                      "group flex items-center gap-2 px-2.5 py-2 rounded-xl text-[12.5px] cursor-pointer transition-all duration-150",
                       active
-                        ? "bg-slate-200/75 dark:bg-zinc-800/90 text-slate-900 dark:text-zinc-100 font-medium"
+                        ? "bg-slate-200/80 dark:bg-zinc-800/90 text-slate-900 dark:text-zinc-100 font-medium"
                         : "text-slate-600 dark:text-zinc-400 hover:bg-slate-200/45 dark:hover:bg-zinc-900",
                     )}
                   >

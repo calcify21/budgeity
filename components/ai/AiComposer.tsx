@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ArrowUp, Mic, MicOff, Slash, Square } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUp, Mic, Slash, Square, Check } from "lucide-react";
 import { cn } from "../../utils";
 
 interface SlashCommand {
@@ -31,6 +32,12 @@ const SLASH_COMMANDS: SlashCommand[] = [
   { cmd: "/export", label: "Export this chat as .txt", template: "" },
 ];
 
+function formatTimer(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
 interface AiComposerProps {
   value: string;
   onChange: (v: string) => void;
@@ -60,6 +67,10 @@ export const AiComposer: React.FC<AiComposerProps> = ({
 }) => {
   const [showSlash, setShowSlash] = useState(false);
   const [listening, setListening] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const baseTextRef = useRef("");
+  const finalTranscriptRef = useRef("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
 
@@ -68,7 +79,16 @@ export const AiComposer: React.FC<AiComposerProps> = ({
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
-  }, [value]);
+  }, [value, listening]);
+
+  useEffect(() => {
+    if (!listening) {
+      setElapsed(0);
+      return;
+    }
+    const id = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [listening]);
 
   useEffect(() => {
     return () => {
@@ -92,34 +112,81 @@ export const AiComposer: React.FC<AiComposerProps> = ({
   };
 
   const speechLang =
-    language === "hi" ? "hi-IN" : language === "fr" ? "fr-FR" : currency === "INR" ? "en-IN" : "en-US";
+    language === "hi"
+      ? "hi-IN"
+      : language === "fr"
+        ? "fr-FR"
+        : currency === "INR"
+          ? "en-IN"
+          : "en-US";
 
-  const toggleVoice = () => {
+  const startVoice = () => {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) return;
 
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setListening(false);
-      return;
-    }
+    baseTextRef.current = value.trim();
+    finalTranscriptRef.current = "";
+    setLiveTranscript("");
 
     const recognition = new SpeechRecognition();
     recognition.lang = speechLang;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
     recognition.onresult = (event: any) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      if (transcript) {
-        onChange(value ? `${value} ${transcript}` : transcript);
-        textareaRef.current?.focus();
+      let interim = "";
+      let finalChunk = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const txt = event.results[i][0]?.transcript || "";
+        if (event.results[i].isFinal) finalChunk += txt;
+        else interim += txt;
       }
+      if (finalChunk) {
+        finalTranscriptRef.current = `${finalTranscriptRef.current} ${finalChunk}`.trim();
+      }
+      const preview = `${finalTranscriptRef.current} ${interim}`.trim();
+      setLiveTranscript(preview);
     };
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
+
+    recognition.onerror = () => {
+      setListening(false);
+    };
+    recognition.onend = () => {
+      // Keep UI tidy if browser stops recognition naturally
+      setListening(false);
+    };
+
     recognitionRef.current = recognition;
     setListening(true);
     recognition.start();
+  };
+
+  const cancelVoice = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.onend = null;
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
+    setListening(false);
+    setLiveTranscript("");
+    finalTranscriptRef.current = "";
+    onChange(baseTextRef.current);
+  };
+
+  const confirmVoice = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.onend = null;
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
+    const spoken = liveTranscript.trim() || finalTranscriptRef.current.trim();
+    const combined = [baseTextRef.current, spoken].filter(Boolean).join(" ");
+    setListening(false);
+    setLiveTranscript("");
+    finalTranscriptRef.current = "";
+    if (combined) onChange(combined);
+    setTimeout(() => textareaRef.current?.focus(), 60);
   };
 
   const hasSpeechApi =
@@ -128,123 +195,211 @@ export const AiComposer: React.FC<AiComposerProps> = ({
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition,
     );
 
+  const slashMenuOpen =
+    !listening &&
+    (showSlash ||
+      (value.startsWith("/") && filteredCommands.length > 0 && !value.includes(" ")));
+
   return (
     <div className={cn("relative w-full", compact ? "" : "max-w-3xl mx-auto")}>
-      {/* Slash Command Menu */}
-      {(showSlash || (value.startsWith("/") && filteredCommands.length > 0 && !value.includes(" "))) && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xl p-1.5 z-20 max-h-60 overflow-y-auto">
-          {filteredCommands.map((c) => (
-            <button
-              key={c.cmd}
-              type="button"
-              onClick={() => handleSelectCommand(c)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <span className="font-mono font-semibold text-brand-600 dark:text-brand-400">
-                {c.cmd}
-              </span>
-              <span className="text-slate-500 dark:text-zinc-400">{c.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-[0_6px_28px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.35)] focus-within:border-slate-300 dark:focus-within:border-zinc-700 transition-all">
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-            if (showSlash && !e.target.value.startsWith("/")) {
-              setShowSlash(false);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setShowSlash(false);
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              if (value.trim() && !isThinking) {
-                setShowSlash(false);
-                onSend(value);
-              }
-            }
-          }}
-          placeholder={listening ? "Listening…" : placeholder}
-          className="w-full resize-none bg-transparent px-4 pt-3 pb-1.5 text-[13.5px] leading-relaxed text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 outline-none max-h-[132px]"
-        />
-
-        <div className="flex items-center justify-between px-2.5 pb-2 pt-0.5 gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setShowSlash((v) => !v)}
-              title="Slash commands (/)"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <Slash size={13} />
-            </button>
-
-            {defaultWalletName && !compact && (
-              <span className="hidden sm:inline-flex items-center text-[11px] text-slate-400 dark:text-zinc-500 truncate">
-                {defaultWalletName}
-                {currency ? ` · ${currency}` : ""}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            {hasSpeechApi && (
+      {/* Animated Slash Command Popover */}
+      <AnimatePresence>
+        {slashMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="absolute bottom-full left-0 right-0 mb-2 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xl p-1.5 z-20 max-h-60 overflow-y-auto"
+          >
+            {filteredCommands.map((c) => (
               <button
+                key={c.cmd}
                 type="button"
-                onClick={toggleVoice}
-                title={listening ? "Stop listening" : "Voice input (speech to text)"}
-                aria-label={listening ? "Stop listening" : "Voice input"}
-                className={cn(
-                  "p-1.5 rounded-lg transition-colors cursor-pointer",
-                  listening
-                    ? "bg-rose-500/15 text-rose-500 animate-pulse"
-                    : "text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-200/60 dark:hover:bg-zinc-800",
+                onClick={() => handleSelectCommand(c)}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <span className="font-mono font-semibold text-brand-600 dark:text-brand-400">
+                  {c.cmd}
+                </span>
+                <span className="text-slate-500 dark:text-zinc-400">{c.label}</span>
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Floating Composer / Animated Voice Listening Box */}
+      <motion.div
+        layout
+        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+        className="rounded-3xl bg-white dark:bg-zinc-900/95 border border-slate-200/80 dark:border-zinc-800 shadow-[0_8px_32px_rgba(15,23,42,0.07)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] focus-within:border-slate-300 dark:focus-within:border-zinc-700 overflow-hidden"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {listening ? (
+            <motion.div
+              key="voice-recorder"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="px-3.5 py-3 space-y-2.5"
+            >
+              {/* Live Transcript Preview */}
+              <div className="min-h-[24px] px-1 text-[13.5px] leading-relaxed text-slate-800 dark:text-zinc-100">
+                {liveTranscript ? (
+                  <span>{liveTranscript}</span>
+                ) : (
+                  <span className="text-slate-400 dark:text-zinc-500">
+                    Go ahead, I&apos;m listening…
+                  </span>
                 )}
-              >
-                {listening ? <MicOff size={15} /> : <Mic size={15} />}
-              </button>
-            )}
+              </div>
 
-            {isThinking && onStop ? (
-              <button
-                type="button"
-                onClick={onStop}
-                title="Stop generating"
-                className="w-7 h-7 rounded-full bg-slate-800 dark:bg-zinc-200 text-white dark:text-zinc-900 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
-              >
-                <Square size={10} fill="currentColor" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!value.trim() || isThinking}
-                onClick={() => {
-                  setShowSlash(false);
-                  onSend(value);
+              {/* Clean Recorder Bar (inspired by reference image 3) */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={cancelVoice}
+                  className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-medium text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                  <span className="text-xs font-semibold tabular-nums text-slate-700 dark:text-zinc-200">
+                    {formatTimer(elapsed)}
+                  </span>
+                  <div className="flex items-center gap-0.5 h-4">
+                    {[0, 1, 2, 3, 4].map((bar) => (
+                      <motion.span
+                        key={bar}
+                        className="w-0.5 rounded-full bg-brand-500"
+                        animate={{ height: ["25%", "100%", "35%"] }}
+                        transition={{
+                          duration: 0.75,
+                          repeat: Infinity,
+                          delay: bar * 0.12,
+                          ease: "easeInOut",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={confirmVoice}
+                  title="Use this text"
+                  className="w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25 transition-transform active:scale-95 cursor-pointer"
+                >
+                  <Check size={16} strokeWidth={2.5} />
+                </button>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="text-composer"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15 }}
+            >
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={value}
+                onChange={(e) => {
+                  onChange(e.target.value);
+                  if (showSlash && !e.target.value.startsWith("/")) {
+                    setShowSlash(false);
+                  }
                 }}
-                title="Send (Enter)"
-                className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95",
-                  value.trim() && !isThinking
-                    ? "bg-brand-500 hover:bg-brand-600 text-white shadow-sm"
-                    : "bg-slate-200/80 dark:bg-zinc-800 text-slate-400 dark:text-zinc-600 cursor-not-allowed",
-                )}
-              >
-                <ArrowUp size={15} />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setShowSlash(false);
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (value.trim() && !isThinking) {
+                      setShowSlash(false);
+                      onSend(value);
+                    }
+                  }
+                }}
+                placeholder={placeholder}
+                className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[13.5px] leading-relaxed text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 outline-none max-h-[132px]"
+              />
+
+              <div className="flex items-center justify-between px-3 pb-2.5 pt-0.5 gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowSlash((v) => !v)}
+                    title="Slash commands (/)"
+                    className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <Slash size={14} />
+                  </button>
+
+                  {defaultWalletName && !compact && (
+                    <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-slate-400 dark:text-zinc-500 truncate pl-0.5">
+                      {defaultWalletName}
+                      {currency ? ` · ${currency}` : ""}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {hasSpeechApi && (
+                    <button
+                      type="button"
+                      onClick={startVoice}
+                      title="Voice input (speech to text)"
+                      aria-label="Voice input"
+                      className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                    >
+                      <Mic size={16} />
+                    </button>
+                  )}
+
+                  {isThinking && onStop ? (
+                    <button
+                      type="button"
+                      onClick={onStop}
+                      title="Stop generating"
+                      className="w-8 h-8 rounded-full bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+                    >
+                      <Square size={10} fill="currentColor" />
+                    </button>
+                  ) : (
+                    <motion.button
+                      type="button"
+                      whileTap={value.trim() && !isThinking ? { scale: 0.9 } : {}}
+                      disabled={!value.trim() || isThinking}
+                      onClick={() => {
+                        setShowSlash(false);
+                        onSend(value);
+                      }}
+                      title="Send (Enter)"
+                      className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer",
+                        value.trim() && !isThinking
+                          ? "bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 shadow-sm"
+                          : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-600 cursor-not-allowed",
+                      )}
+                    >
+                      <ArrowUp size={16} />
+                    </motion.button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
 
       {!compact && (
-        <div className="text-[10px] text-center text-slate-400/80 dark:text-zinc-600 mt-1.5 select-none">
+        <div className="text-[10px] text-center text-slate-400/80 dark:text-zinc-600 mt-2 select-none">
           Enter to send · Shift+Enter newline · / commands
         </div>
       )}

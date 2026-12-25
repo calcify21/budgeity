@@ -1167,15 +1167,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         <motion.div
           ref={mainContentRef}
-          className="flex-1 overflow-y-auto p-4 lg:p-8 pb-32 lg:pb-12 no-scrollbar scroll-smooth"
+          className={cn(
+            "flex-1 no-scrollbar scroll-smooth",
+            location.pathname === "/ask-budgeity"
+              ? "overflow-hidden p-0 flex flex-col"
+              : "overflow-y-auto p-4 lg:p-8 pb-32 lg:pb-12",
+          )}
           layoutScroll
         >
-          <div className="max-w-7xl mx-auto">{children}</div>
+          {location.pathname === "/ask-budgeity" ? (
+            <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+          ) : (
+            <div className="max-w-7xl mx-auto">{children}</div>
+          )}
         </motion.div>
 
         {/* Mobile Filter / Household Modals etc remain unchanged */}
 
-        {/* Desktop Floating FAB - Bottom Right */}
+        {/* Desktop Floating FAB - Bottom Right (hidden on Ask Budgeity full-bleed chat) */}
+        {location.pathname !== "/ask-budgeity" && (
         <div className="fixed bottom-8 right-8 z-[45] hidden lg:block">
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -1206,6 +1216,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
           </motion.button>
         </div>
+        )}
 
         <BottomNav
           isMoreOpen={isMobileNavSheetOpen}

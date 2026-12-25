@@ -98,7 +98,7 @@ export const FloatingAiAssistant: React.FC = () => {
     }
   }, [messages, isThinking, autoScroll, aiAnimations]);
 
-  if (!enableAi || !floatingAssistant || location.pathname === "/ask") {
+  if (!enableAi || !floatingAssistant || location.pathname === "/ask-budgeity") {
     return null;
   }
 

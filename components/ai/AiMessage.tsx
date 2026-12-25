@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Sparkles,
   Copy,
@@ -62,7 +63,12 @@ export const AiMessage: React.FC<AiMessageProps> = ({
 
   if (isUser) {
     return (
-      <div className="flex justify-end group">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="flex justify-end group"
+      >
         <div className="max-w-[82%] sm:max-w-[72%] space-y-1">
           {editing ? (
             <div className="bg-slate-100 dark:bg-zinc-900 rounded-2xl p-3 space-y-2 border border-slate-200 dark:border-zinc-700">
@@ -131,7 +137,7 @@ export const AiMessage: React.FC<AiMessageProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -157,7 +163,12 @@ export const AiMessage: React.FC<AiMessageProps> = ({
     !m.isStreaming;
 
   return (
-    <div className="flex items-start gap-2.5 group">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.26, ease: "easeOut" }}
+      className="flex items-start gap-2.5 group"
+    >
       <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0 mt-0.5">
         <Sparkles size={13} />
       </div>
@@ -345,6 +356,6 @@ export const AiMessage: React.FC<AiMessageProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
