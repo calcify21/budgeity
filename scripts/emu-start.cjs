@@ -1,4 +1,6 @@
 const { execSync, spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
 /**
  * This script clears the Firebase emulator port (8085) and starts the emulators.
@@ -48,21 +50,20 @@ async function start() {
     // Ignore errors from netstat/lsof if they return nothing
   }
 
+  const logsDir = path.resolve(process.cwd(), 'logs');
+  fs.mkdirSync(logsDir, { recursive: true });
+
   console.log('[Emulator] Starting Firebase emulators...');
-  
+
   // Use spawn to inherit stdio and pass control to firebase.
-  // Using shell: true to ensure 'npx' is found correctly on Windows.
-  const firebase = spawn('npx', [
-    'firebase', 
-    'emulators:start', 
-    '--config=../firebase.json',
-    '--import=../emulator-data', 
-    '--export-on-exit'
-  ], {
-    stdio: 'inherit',
-    shell: true,
-    cwd: 'logs'
-  });
+  const firebase = spawn(
+    'npx firebase emulators:start --config=../firebase.json --import=../emulator-data --export-on-exit',
+    {
+      stdio: 'inherit',
+      shell: true,
+      cwd: logsDir,
+    },
+  );
 
   firebase.on('exit', (code) => {
     process.exit(code || 0);
