@@ -85,25 +85,32 @@ export const MODEL_MAPPINGS = {
   },
 };
 
+const REQUEST_TIMEOUT_MS = 18000;
+
 /**
  * Sends a generateContent request to Google AI Studio.
  */
 async function sendGoogleRequest(model, key, prompt, options = {}) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-  const reqBody = {
-    contents: [{ parts: [{ text: prompt }] }],
+  const generationConfig = {
+    // Keep Gemini fast and avoid burning time/quota on deep thinking
+    thinkingConfig: { thinkingBudget: 0 },
   };
 
   if (options.responseMimeType) {
-    reqBody.generationConfig = {
-      responseMimeType: options.responseMimeType,
-    };
+    generationConfig.responseMimeType = options.responseMimeType;
   }
+
+  const reqBody = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig,
+  };
 
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(reqBody),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -112,7 +119,10 @@ async function sendGoogleRequest(model, key, prompt, options = {}) {
   }
 
   const data = await response.json();
-  const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  // Skip any thought parts if present and grab the actual text output
+  const textPart = parts.find((p) => !p.thought && typeof p.text === "string" && p.text.trim()) || parts[0];
+  const content = textPart?.text;
   if (!content) {
     throw new Error(
       "Google API returned an empty or invalid content structure.",
@@ -153,6 +163,7 @@ async function executeRequest(cfg, prompt, options = {}) {
         "X-Title": "Budgeity",
       },
       body: JSON.stringify(reqBody),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
     if (!response.ok) {
@@ -161,19 +172,20 @@ async function executeRequest(cfg, prompt, options = {}) {
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
+    const message = data.choices?.[0]?.message;
+    const content =
+      typeof message?.content === "string" && message.content.trim()
+        ? message.content
+        : "";
     if (!content) {
-      throw new Error("OpenRouter API returned an empty response.");
+      throw new Error(
+        `OpenRouter API returned an empty response (model: ${data.model || cfg.model}).`,
+      );
     }
     return content;
   } else {
     throw new Error(`Unsupported provider: ${cfg.provider}`);
   }
-}
-
-function isTransientError(err) {
-  const msg = String(err?.message || "");
-  return /\((429|500|502|503|504)\)/.test(msg);
 }
 
 function getPrimaryConfig(role, mapping, mode) {
@@ -187,7 +199,8 @@ function getPrimaryConfig(role, mapping, mode) {
 }
 
 /**
- * High-level LLM call executor with Fast/Deep routing, 1 transient retry, and automatic fallback.
+ * High-level LLM call executor with timeout, thinking disabled for speed,
+ * Flash -> Flash Lite -> OpenRouter fallback chain.
  */
 export async function callModel(role, prompt, options = {}) {
   const mapping = MODEL_MAPPINGS[role];
@@ -198,39 +211,41 @@ export async function callModel(role, prompt, options = {}) {
 
   const primaryCfg = getPrimaryConfig(role, mapping, options.mode);
 
-  try {
+  const candidates = [primaryCfg];
+  // If primary is gemini-3.5-flash, fall back to faster gemini-3.5-flash-lite before OpenRouter
+  if (
+    primaryCfg.provider === "google" &&
+    primaryCfg.model !== "gemini-3.5-flash-lite"
+  ) {
+    candidates.push({
+      ...primaryCfg,
+      model: "gemini-3.5-flash-lite",
+    });
+  }
+  if (mapping.fallback) {
+    candidates.push(mapping.fallback);
+  }
+
+  const errors = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const cfg = candidates[i];
     try {
-      const result = await executeRequest(primaryCfg, prompt, options);
-      options.onModelUsed?.(primaryCfg.model);
+      const result = await executeRequest(cfg, prompt, options);
+      const label = cfg.provider === "openrouter" ? `${cfg.model} (fallback)` : cfg.model;
+      options.onModelUsed?.(label);
       return result;
-    } catch (firstErr) {
-      if (isTransientError(firstErr)) {
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        const retryResult = await executeRequest(primaryCfg, prompt, options);
-        options.onModelUsed?.(primaryCfg.model);
-        return retryResult;
-      }
-      throw firstErr;
-    }
-  } catch (primaryErr) {
-    console.warn(
-      `[${reqId}] Primary agent call failed for role '${role}' (${primaryCfg.model}):`,
-      primaryErr.message,
-    );
-    if (mapping.fallback) {
-      console.log(
-        `[${reqId}] Switching to fallback model for role '${role}' (${mapping.fallback.model})...`,
-      );
-      try {
-        const fbResult = await executeRequest(mapping.fallback, prompt, options);
-        options.onModelUsed?.(`${mapping.fallback.model} (fallback)`);
-        return fbResult;
-      } catch (fallbackErr) {
-        throw new Error(
-          `[${reqId}] Both primary and fallback models failed for role '${role}'. Primary: ${primaryErr.message} | Fallback: ${fallbackErr.message}`,
+    } catch (err) {
+      const msg = err?.name === "TimeoutError" ? `Timed out after ${REQUEST_TIMEOUT_MS}ms` : err.message;
+      errors.push(`${cfg.model}: ${msg}`);
+      if (i < candidates.length - 1) {
+        console.warn(
+          `[${reqId}] Model '${cfg.model}' failed for '${role}': ${msg}. Trying next fallback (${candidates[i + 1].model})...`,
         );
       }
     }
-    throw primaryErr;
   }
+
+  throw new Error(
+    `[${reqId}] All models failed for role '${role}'. ${errors.join(" | ")}`,
+  );
 }
