@@ -16,6 +16,8 @@ firestore-debug.log*
 .env
 .env.local
 .env.*.local
+.env.bench
+.env.*.bench
 service-account.json
 
 # Deployment Modes (Not Secrets - safe to track)

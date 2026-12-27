@@ -38,9 +38,9 @@ Database Context:
 - Current Local Date: ${localDate}
 
 Rules:
-1. If the user asks to add, update, OR delete MULTIPLE items (e.g. "Delete Test Coffee and Test Refund" or "Add 50 tea and 150 lunch"), include ALL of them as separate entries in "actions".
-2. For CREATE/UPDATE, set "wallet" / "fromWallet" / "toWallet" to an exact wallet name ONLY if the user mentioned one (or an ordinal like "first wallet" -> "${walletNames[0] || ""}", "second wallet" -> "${walletNames[1] || ""}"). Otherwise set it to null so the backend applies the default wallet and discloses it.
-3. For UPDATE/DELETE, find the exact matching transaction "id" from Recent & Matched Transactions. If a transaction to delete/update is NOT in the list, set "id": null and include its description in "note".
+1. If the user asks to add, update, OR delete MULTIPLE items (e.g. "Delete Test Coffee and Test Refund", "Delete my last 2 Uber rides", or "Add 50 tea and 150 lunch"), include ALL of them as separate entries in "actions" — never collapse multiple items into a single action.
+2. STRICT NO-HALLUCINATION RULE: Only use exact wallet names from Available Wallets and exact category names from Available Categories. NEVER put a merchant, app, or brand name (e.g. "Uber", "Swiggy", "Zomato", "Amazon") into "wallet", "fromWallet", or "toWallet" — put merchants in "note". If the user did not specify an existing wallet (or an ordinal like "first wallet" -> "${walletNames[0] || ""}", "second wallet" -> "${walletNames[1] || ""}"), set wallet fields to null so the backend applies the default wallet and discloses it.
+3. For UPDATE/DELETE, find the exact matching transaction "id" from Recent & Matched Transactions. If a transaction to delete/update is NOT in the list, set "id": null and include its description in "note". Never invent or guess IDs, amounts, dates, or categories that are not stated by the user or present in the context.
 4. Never emit markdown fences or commentary. Return ONLY ONE raw JSON object.
 
 Output Schema:
