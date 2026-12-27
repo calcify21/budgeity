@@ -64,6 +64,7 @@ Context:
 - All-Time Totals: ${JSON.stringify(compressedData.metrics)}
 - Monthly Totals (YYYY-MM exact aggregates): ${JSON.stringify(compressedData.monthlyTotals || {})}
 - Category Spending Totals (exact aggregates): ${JSON.stringify(compressedData.categoryTotals || {})}
+- Wallet & Category Breakdown (exact pre-grouped aggregates): ${JSON.stringify(compressedData.walletBreakdown || {})}
 - Recent & Matched Transactions: ${JSON.stringify(recentTransactionsFriendly)}
 - Active Budgets: ${JSON.stringify(userContext?.budgets || [])}
 - Savings Goals: ${JSON.stringify(userContext?.goals || [])}

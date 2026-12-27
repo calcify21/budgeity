@@ -42,10 +42,7 @@ export const FloatingAiAssistant: React.FC = () => {
   const {
     enableAi,
     floatingAssistant,
-    openFloatingAutomatically,
-    markdownRendering,
     autoScroll,
-    aiAnimations,
   } = useAiSettings();
   const location = useLocation();
 
@@ -54,6 +51,7 @@ export const FloatingAiAssistant: React.FC = () => {
   const [messages, setMessages] = useState<AiMessageData[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isThinking, setIsThinking] = useState(false);
+  const [queuedMessages, setQueuedMessages] = useState<{ id: string; text: string }[]>([]);
   const [liveSteps, setLiveSteps] = useState<ExecutionStep[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -79,7 +77,6 @@ export const FloatingAiAssistant: React.FC = () => {
 
   useEffect(() => {
     loadLatest();
-    if (openFloatingAutomatically) setIsOpen(true);
     const onUpdated = () => loadLatest();
     const onCleared = () => {
       setActiveConversationId(null);
@@ -91,13 +88,21 @@ export const FloatingAiAssistant: React.FC = () => {
       window.removeEventListener("budgeity_conversations_updated", onUpdated);
       window.removeEventListener("budgeity_conversations_cleared", onCleared);
     };
-  }, [openFloatingAutomatically]);
+  }, []);
 
   useEffect(() => {
     if (autoScroll && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: aiAnimations ? "smooth" : "auto" });
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, isThinking, autoScroll, aiAnimations]);
+  }, [messages, isThinking, autoScroll]);
+
+  useEffect(() => {
+    if (!isThinking && queuedMessages.length > 0) {
+      const [next, ...rest] = queuedMessages;
+      setQueuedMessages(rest);
+      sendMessage(next.text);
+    }
+  }, [isThinking, queuedMessages]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!enableAi || !floatingAssistant || location.pathname === "/ask-budgeity") {
     return null;
@@ -156,14 +161,14 @@ export const FloatingAiAssistant: React.FC = () => {
     },
   });
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, baseHistory?: AiMessageData[]) => {
     const trimmed = text.trim();
     if (!trimmed) return;
 
     const convId = activeConversationId || crypto.randomUUID();
     if (!activeConversationId) setActiveConversationId(convId);
 
-    const prior = messages;
+    const prior = baseHistory ?? messages;
     const userMsg: AiMessageData = {
       id: crypto.randomUUID(),
       role: "user",
@@ -173,6 +178,7 @@ export const FloatingAiAssistant: React.FC = () => {
 
     const nextMessages = [...prior, userMsg];
     setMessages(nextMessages);
+    persist(convId, nextMessages);
     setInputValue("");
     setIsThinking(true);
     setLiveSteps([]);
@@ -221,9 +227,10 @@ export const FloatingAiAssistant: React.FC = () => {
       if (err?.name === "AbortError") {
         setInputValue(trimmed);
         setMessages(prior);
+        persist(convId, prior);
       } else {
         setInputValue(trimmed);
-        setMessages([
+        const withErr: AiMessageData[] = [
           ...nextMessages,
           {
             id: crypto.randomUUID(),
@@ -232,13 +239,41 @@ export const FloatingAiAssistant: React.FC = () => {
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
             status: "ERROR",
           },
-        ]);
+        ];
+        setMessages(withErr);
+        persist(convId, withErr);
       }
     } finally {
       setIsThinking(false);
       setLiveSteps([]);
       abortRef.current = null;
     }
+  };
+
+  const handleComposerSend = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (isThinking) {
+      setQueuedMessages((prev) => [...prev, { id: crypto.randomUUID(), text: trimmed }]);
+      setInputValue("");
+      return;
+    }
+    sendMessage(trimmed);
+  };
+
+  const handleEditSubmit = (id: string, newText: string) => {
+    const idx = messages.findIndex((m) => m.id === id);
+    if (idx === -1) return;
+    abortRef.current?.abort();
+    setQueuedMessages([]);
+    sendMessage(newText, messages.slice(0, idx));
+  };
+
+  const handleRegenerate = (aiIdx: number) => {
+    const prevUser = [...messages.slice(0, aiIdx)].reverse().find((m) => m.role === "user");
+    if (!prevUser) return;
+    const userIdx = messages.findIndex((m) => m.id === prevUser.id);
+    sendMessage(prevUser.content, messages.slice(0, userIdx));
   };
 
   const confirmDelete = async (selectedIds: string[], messageId: string) => {
@@ -367,11 +402,11 @@ export const FloatingAiAssistant: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  messages.map((m) => (
+                  messages.map((m, idx) => (
                     <AiMessage
                       key={m.id}
                       message={m}
-                      markdownRendering={markdownRendering}
+                      markdownRendering
                       formatAmount={formatAmount}
                       onCopy={(c, id) => {
                         navigator.clipboard.writeText(c);
@@ -379,6 +414,8 @@ export const FloatingAiAssistant: React.FC = () => {
                         setTimeout(() => setCopiedId(null), 1500);
                       }}
                       copiedId={copiedId}
+                      onEditSubmit={handleEditSubmit}
+                      onRegenerate={m.role === "assistant" ? () => handleRegenerate(idx) : undefined}
                       onConfirmDelete={confirmDelete}
                       onCancelDelete={(id) => {
                         const updated = messages.filter((msg) => msg.id !== id);
@@ -399,10 +436,14 @@ export const FloatingAiAssistant: React.FC = () => {
                 <AiComposer
                   value={inputValue}
                   onChange={setInputValue}
-                  onSend={sendMessage}
+                  onSend={handleComposerSend}
                   onStop={() => abortRef.current?.abort()}
                   onExport={handleExport}
                   isThinking={isThinking}
+                  queuedMessages={queuedMessages}
+                  onRemoveQueued={(id) =>
+                    setQueuedMessages((prev) => prev.filter((q) => q.id !== id))
+                  }
                   currency={currency}
                   language={language}
                   compact

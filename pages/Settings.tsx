@@ -1,34 +1,114 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useData } from "../context/DataContext";
-import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Moon,
   Sun,
-  Trash,
+  Trash2,
   AlertTriangle,
   Coins,
-  Lock,
+  EyeOff,
   Palette,
   Wallet,
   Globe,
   Route,
   Sparkles,
+  Shield,
+  SlidersHorizontal,
+  Database,
+  Check,
+  Loader2,
+  MessageSquare,
+  type LucideIcon,
 } from "lucide-react";
-import {
-  CURRENCIES,
-  ACCENT_THEMES,
-  APP_VERSION,
-} from "../constants";
+import { CURRENCIES, ACCENT_THEMES, APP_VERSION } from "../constants";
 import CustomSelect from "../components/CustomSelect";
 import { ConfirmModal } from "../components/ConfirmModal";
 import WalletModal from "../components/WalletModal";
+import Tooltip from "../components/Tooltip";
 import { useTour } from "../context/TourContext";
 import { useTranslation } from "react-i18next";
 import AppLockSettings from "../components/applock/AppLockSettings";
 import { useLocation } from "react-router-dom";
 import { useAiSettings } from "../hooks/useAiSettings";
+import { cn } from "../utils";
+
+type SettingsTab = "general" | "ai" | "security" | "data";
+
+interface ToggleSwitchProps {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+}
+
+const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ checked, onChange, label }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    onClick={onChange}
+    className={cn(
+      "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40",
+      checked ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700",
+    )}
+  >
+    <span
+      className={cn(
+        "inline-block h-4.5 w-4.5 rounded-full bg-white shadow-sm transition-transform duration-200",
+        checked ? "translate-x-[22px]" : "translate-x-1",
+      )}
+      style={{ width: 18, height: 18 }}
+    />
+  </button>
+);
+
+interface SettingRowProps {
+  icon?: LucideIcon;
+  title: string;
+  description?: string;
+  control: React.ReactNode;
+  stacked?: boolean;
+}
+
+const SettingRow: React.FC<SettingRowProps> = ({
+  icon: Icon,
+  title,
+  description,
+  control,
+  stacked = false,
+}) => (
+  <div
+    className={cn(
+      "px-5 py-4 flex gap-4",
+      stacked
+        ? "flex-col"
+        : "flex-row items-center justify-between",
+    )}
+  >
+    <div className="flex items-start gap-3 min-w-0">
+      {Icon && (
+        <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800/80 text-slate-500 dark:text-zinc-400 flex items-center justify-center shrink-0 mt-0.5">
+          <Icon size={16} />
+        </div>
+      )}
+      <div className="min-w-0 text-left">
+        <div className="text-sm font-semibold text-slate-800 dark:text-zinc-100 leading-snug">
+          {title}
+        </div>
+        {description && (
+          <div className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+            {description}
+          </div>
+        )}
+      </div>
+    </div>
+    <div className={cn(stacked ? "w-full sm:pl-11" : "shrink-0")}>
+      {control}
+    </div>
+  </div>
+);
 
 const Settings: React.FC = () => {
   const {
@@ -48,7 +128,6 @@ const Settings: React.FC = () => {
     toggleHideAmounts,
     setLanguage,
   } = useData();
-  const { user } = useAuth();
   const { success, error } = useToast();
   const { startTour } = useTour();
   const { t, i18n } = useTranslation();
@@ -56,15 +135,13 @@ const Settings: React.FC = () => {
   const {
     enableAi,
     floatingAssistant,
-    openFloatingAutomatically,
     suggestedPrompts,
-    markdownRendering,
-    aiAnimations,
     autoScroll,
     updateSetting,
     clearConversations,
   } = useAiSettings();
 
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const [confirmResetData, setConfirmResetData] = useState(false);
   const [showAddWallet, setShowAddWallet] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
@@ -72,18 +149,16 @@ const Settings: React.FC = () => {
 
   const location = useLocation();
 
-  // Handle anchor scrolling (e.g., #security)
-  React.useEffect(() => {
-    if (location.hash) {
-      // Small delay to ensure the component is fully rendered
+  useEffect(() => {
+    if (location.hash === "#security") {
+      setActiveTab("security");
       const timer = setTimeout(() => {
-        const id = location.hash.replace("#", "");
-        const element = document.getElementById(id);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 300); // Slightly longer delay for stability with lazy loading
+        const element = document.getElementById("security");
+        element?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
       return () => clearTimeout(timer);
+    } else if (location.hash === "#ai") {
+      setActiveTab("ai");
     }
   }, [location.hash]);
 
@@ -112,7 +187,6 @@ const Settings: React.FC = () => {
           const { latitude, longitude } = position.coords;
           let countryCode: string | undefined = undefined;
 
-          // 1. Try Client-Side Friendly API (BigDataCloud)
           try {
             const response = await fetch(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
@@ -125,7 +199,6 @@ const Settings: React.FC = () => {
             console.warn("BigDataCloud API failed, trying fallback...", err);
           }
 
-          // 2. Fallback: Browser Timezone
           if (!countryCode) {
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
             if (tz) {
@@ -230,386 +303,425 @@ const Settings: React.FC = () => {
     { value: "hi", label: "हिन्दी", subLabel: "Hindi" },
   ];
 
+  const tabs: { id: SettingsTab; label: string; icon: LucideIcon }[] = [
+    { id: "general", label: "General", icon: SlidersHorizontal },
+    { id: "ai", label: "AI Assistant", icon: Sparkles },
+    { id: "security", label: "Security", icon: Shield },
+    { id: "data", label: "Data", icon: Database },
+  ];
+
   return (
-    <div className="space-y-6 pb-24">
+    <div className="max-w-3xl mx-auto space-y-6 pb-24">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-left gap-4 py-4 mb-2">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {t("settings.title")}
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 font-medium mt-1.5">
-            {t("settings.description", "Customize your currency, appearance preferences, languages, and app lock security.")}
-          </p>
-        </div>
+      <div className="text-left pt-2">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {t("settings.title")}
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          {t(
+            "settings.description",
+            "Manage your appearance, currency, AI assistant, security, and data.",
+          )}
+        </p>
       </div>
 
-      <div className="w-full space-y-8">
-
-      {/* App Tour */}
-      <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
-        <h3 className="text-xl font-bold flex items-center gap-2">
-        <Route className="text-brand-500" size={24} />{" "}
-          {t("settingsPage.appTour")}
-        </h3>
-        <div className="flex items-center justify-between">
-          <p className="text-slate-500 dark:text-slate-400 text-sm">
-            {t("settingsPage.appTourDesc")}
-          </p>
-          <button
-            onClick={() => startTour()}
-            className="px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-brand-100 dark:hover:bg-brand-900/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 font-bold rounded-xl transition-colors"
-            id="restart-tour-btn"
-          >
-            {t("settingsPage.restartTour")}
-          </button>
-        </div>
-      </section>
-
-      {/* Appearance */}
-      <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">
-        <h3 className="text-xl font-bold flex items-center gap-2">
-          <Palette className="text-brand-500" size={24} />{" "}
-          {t("settings.preferences")}
-        </h3>
-
-        {/* Dark Mode */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              {theme === "dark" ? <Sun size={24} /> : <Moon size={24} />}
-            </div>
-            <div>
-              <div className="font-bold text-lg">{t("settings.dark_mode")}</div>
-              <div className="text-sm text-slate-500">
-                {t("settings.dark_mode_desc")}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={toggleTheme}
-            className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-slate-200 dark:bg-zinc-700 transition-colors focus:outline-none"
-          >
-            <span
-              className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${theme === "dark" ? "translate-x-[1.625rem]" : "translate-x-1"}`}
-            />
-          </button>
-        </div>
-
-        {/* Accent Theme */}
-        <div className="pt-4 border-t border-slate-100 dark:border-zinc-800">
-          <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">
-            {t("settingsPage.classicAccent", "Accent Theme")}
-          </h4>
-          <div className="flex flex-wrap gap-3">
-            {ACCENT_THEMES.map((accent) => {
-              const isActive = (accentTheme || "emerald") === accent.id;
-              return (
-                <button
-                  key={accent.id}
-                  onClick={() => setAccentTheme(accent.id)}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isActive ? "ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-zinc-900 scale-110" : "hover:scale-110 opacity-70 hover:opacity-100"}`}
-                  style={{ backgroundColor: accent.color }}
-                  title={accent.name}
-                >
-                  {isActive && (
-                    <svg
-                      className="w-5 h-5 text-white"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Hide Balances */}
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              <Lock size={24} />
-            </div>
-            <div>
-              <div className="font-bold text-lg">
-                {t("settingsPage.hideBalances")}
-              </div>
-              <div className="text-sm text-slate-500">
-                {t("settingsPage.hideBalancesDesc")}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={toggleHideAmounts}
-            className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${hideAmounts ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-          >
-            <span
-              className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${hideAmounts ? "translate-x-[1.625rem]" : "translate-x-1"}`}
-            />
-          </button>
-        </div>
-
-        {/* Currency */}
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              <Coins size={24} />
-            </div>
-            <div>
-              <div className="font-bold text-lg">{t("settings.currency")}</div>
-              <div className="text-sm text-slate-500">
-                {t("settings.currency_desc")}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <CustomSelect
-                value={currency}
-                onChange={setCurrency}
-                options={currencyOptions}
-                searchable
-                placeholder={t("settingsPage.preferencePlaceholder")}
-              />
-            </div>
+      {/* Segmented Tab Bar */}
+      <div className="flex items-center gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-zinc-900/90 border border-slate-200/60 dark:border-zinc-800/80 overflow-x-auto no-scrollbar">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          const Icon = tab.icon;
+          return (
             <button
-              onClick={handleUseLocation}
-              disabled={isLoadingLocation}
-              className="px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-brand-100 dark:hover:bg-brand-900/30 text-brand-600 dark:text-brand-400 font-medium rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-              title={t("settingsPage.useLocation")}
-            >
-              {isLoadingLocation ? (
-                <div className="w-4 h-4 border-2 border-brand-600 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Globe size={18} />
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "relative flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex-1 cursor-pointer",
+                isActive
+                  ? "text-slate-900 dark:text-white"
+                  : "text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200",
               )}
-              <span className="hidden sm:inline">
-                {isLoadingLocation
-                  ? t("settingsPage.locating")
-                  : t("settingsPage.useLocation")}
-              </span>
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="settings-active-tab"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 bg-white dark:bg-zinc-800 rounded-xl shadow-xs"
+                />
+              )}
+              <Icon size={14} className="relative z-10 shrink-0" />
+              <span className="relative z-10">{tab.label}</span>
             </button>
-          </div>
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Number Format System */}
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              <Globe size={24} />
-            </div>
-            <div>
-              <div className="font-bold text-lg">
-                {t("settings.number_format")}
-              </div>
-              <div className="text-sm text-slate-500">
-                {t("settings.number_format_desc")}
-              </div>
-            </div>
-          </div>
-
-          <CustomSelect
-            value={numberSystem}
-            onChange={(val) => setNumberSystem(val as any)}
-            options={numberSystemOptions}
-            placeholder={t("settingsPage.selectNumberSystem")}
-          />
-        </div>
-
-        {/* Default Wallet */}
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              <Wallet size={24} />
-            </div>
-            <div>
-              <div className="font-bold text-lg">
-                {t("settings.default_wallet")}
-              </div>
-              <div className="text-sm text-slate-500">
-                {t("settings.default_wallet_desc")}
-              </div>
-            </div>
-          </div>
-
-          <CustomSelect
-            value={defaultWalletId || ""}
-            onChange={setDefaultWallet}
-            options={walletOptions}
-            placeholder={t("settingsPage.selectDefaultWallet")}
-            onAddNew={() => setShowAddWallet(true)}
-          />
-        </div>
-
-        {/* Language Selection */}
-        <div className="pt-6 border-t border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-slate-100 dark:bg-zinc-800 rounded-2xl text-slate-600 dark:text-slate-300">
-              <Globe size={24} />
-            </div>
-            <div>
-              <div className="font-bold text-lg">{t("settings.language")}</div>
-              <div className="text-sm text-slate-500">
-                {t("settings.language_desc")}
-              </div>
-            </div>
-          </div>
-
-          <CustomSelect
-            value={i18n.language}
-            onChange={(val) => setLanguage(val as string)}
-            options={languageOptions}
-            placeholder={t("settingsPage.selectLanguage")}
-          />
-        </div>
-      </section>
-
-      {/* Security — App Lock Settings */}
-      <AppLockSettings />
-
-      {/* Artificial Intelligence */}
-      <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">
-        <h3 className="text-xl font-bold flex items-center gap-2">
-          <Sparkles className="text-brand-500" size={24} />{" "}
-          Artificial Intelligence
-        </h3>
-
-        {/* Enable AI Master Toggle */}
-        <div className="flex items-center justify-between">
-          <div className="text-left">
-            <div className="font-bold text-lg">Enable AI Assistant</div>
-            <div className="text-sm text-slate-500">
-              Master toggle to completely show or hide the AI assistant throughout the application.
-            </div>
-          </div>
-          <button
-            onClick={() => updateSetting("enableAi", !enableAi)}
-            className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${enableAi ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
+      {/* Active Panel */}
+      <AnimatePresence mode="wait">
+        {activeTab === "general" && (
+          <motion.div
+            key="general"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-5"
           >
-            <span
-              className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${enableAi ? "translate-x-[1.625rem]" : "translate-x-1"}`}
-            />
-          </button>
-        </div>
-
-        {enableAi && (
-          <div className="space-y-6 pt-6 border-t border-slate-100 dark:border-zinc-800">
-            {/* Floating Assistant FAB */}
-            <div className="flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">Floating AI Button</div>
-                <div className="text-sm text-slate-500">
-                  Show a floating AI button in the bottom-right corner for quick drawer access.
-                </div>
-              </div>
-              <button
-                onClick={() => updateSetting("floatingAssistant", !floatingAssistant)}
-                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${floatingAssistant ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-              >
-                <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${floatingAssistant ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+            {/* Appearance Card */}
+            <div className="space-y-2">
+              <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-left">
+                Appearance
+              </h3>
+              <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/70 dark:border-zinc-800/80 divide-y divide-slate-100 dark:divide-zinc-800/70">
+                <SettingRow
+                  icon={theme === "dark" ? Moon : Sun}
+                  title={t("settings.dark_mode")}
+                  description={t("settings.dark_mode_desc")}
+                  control={
+                    <ToggleSwitch
+                      checked={theme === "dark"}
+                      onChange={toggleTheme}
+                      label={t("settings.dark_mode")}
+                    />
+                  }
                 />
-              </button>
-            </div>
 
-            {/* Suggested Prompts */}
-            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">Suggested Prompts</div>
-                <div className="text-sm text-slate-500">
-                  Display helpful quick-starting chips when starting a new discussion.
-                </div>
-              </div>
-              <button
-                onClick={() => updateSetting("suggestedPrompts", !suggestedPrompts)}
-                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${suggestedPrompts ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-              >
-                <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${suggestedPrompts ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                <SettingRow
+                  icon={Palette}
+                  title={t("settingsPage.classicAccent", "Accent Theme")}
+                  description="Choose your highlight color across charts, buttons, and navigation."
+                  stacked
+                  control={
+                    <div className="flex flex-wrap gap-2.5 pt-1">
+                      {ACCENT_THEMES.map((accent) => {
+                        const isActive = (accentTheme || "emerald") === accent.id;
+                        return (
+                          <Tooltip
+                            key={accent.id}
+                            content={accent.name}
+                            side="top"
+                            className="w-auto h-auto inline-flex"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setAccentTheme(accent.id)}
+                              className={cn(
+                                "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer",
+                                isActive
+                                  ? "ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-zinc-900 scale-105"
+                                  : "opacity-75 hover:opacity-100 hover:scale-105",
+                              )}
+                              style={{ backgroundColor: accent.color }}
+                              aria-label={accent.name}
+                            >
+                              {isActive && (
+                                <Check size={14} strokeWidth={3} className="text-white" />
+                              )}
+                            </button>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                  }
                 />
-              </button>
-            </div>
 
-            {/* Markdown Rendering */}
-            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">Markdown Formatting</div>
-                <div className="text-sm text-slate-500">
-                  Render rich structures like lists, tables, bold text, and blockquotes.
-                </div>
-              </div>
-              <button
-                onClick={() => updateSetting("markdownRendering", !markdownRendering)}
-                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${markdownRendering ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-              >
-                <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${markdownRendering ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+                <SettingRow
+                  icon={EyeOff}
+                  title={t("settingsPage.hideBalances")}
+                  description={t("settingsPage.hideBalancesDesc")}
+                  control={
+                    <ToggleSwitch
+                      checked={Boolean(hideAmounts)}
+                      onChange={toggleHideAmounts}
+                      label={t("settingsPage.hideBalances")}
+                    />
+                  }
                 />
-              </button>
+              </section>
             </div>
 
-            {/* Animations */}
-            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">AI UI Animations</div>
-                <div className="text-sm text-slate-500">
-                  Enable smooth transitions and motion updates in the chat interface.
-                </div>
-              </div>
-              <button
-                onClick={() => updateSetting("aiAnimations", !aiAnimations)}
-                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${aiAnimations ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-              >
-                <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${aiAnimations ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+            {/* Regional & Wallet Defaults */}
+            <div className="space-y-2">
+              <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-left">
+                Regional &amp; Defaults
+              </h3>
+              <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/70 dark:border-zinc-800/80 divide-y divide-slate-100 dark:divide-zinc-800/70">
+                <SettingRow
+                  icon={Coins}
+                  title={t("settings.currency")}
+                  description={t("settings.currency_desc")}
+                  stacked
+                  control={
+                    <div className="flex gap-2">
+                      <div className="flex-1 min-w-0">
+                        <CustomSelect
+                          value={currency}
+                          onChange={setCurrency}
+                          options={currencyOptions}
+                          searchable
+                          placeholder={t("settingsPage.preferencePlaceholder")}
+                        />
+                      </div>
+                      <Tooltip
+                        content={t("settingsPage.useLocation")}
+                        side="top"
+                        className="w-auto h-auto inline-flex shrink-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={handleUseLocation}
+                          disabled={isLoadingLocation}
+                          className="px-3.5 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/80 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 cursor-pointer"
+                        >
+                          {isLoadingLocation ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Globe size={14} />
+                          )}
+                          <span className="hidden sm:inline">
+                            {isLoadingLocation
+                              ? t("settingsPage.locating")
+                              : t("settingsPage.useLocation")}
+                          </span>
+                        </button>
+                      </Tooltip>
+                    </div>
+                  }
                 />
-              </button>
-            </div>
 
-            {/* Auto Scroll */}
-            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">Auto Scroll</div>
-                <div className="text-sm text-slate-500">
-                  Automatically scroll the viewport down to follow newly generated words.
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800/70">
+                  <SettingRow
+                    icon={Globe}
+                    title={t("settings.number_format")}
+                    description={t("settings.number_format_desc")}
+                    stacked
+                    control={
+                      <CustomSelect
+                        value={numberSystem}
+                        onChange={(val) => setNumberSystem(val as any)}
+                        options={numberSystemOptions}
+                        placeholder={t("settingsPage.selectNumberSystem")}
+                      />
+                    }
+                  />
+
+                  <SettingRow
+                    icon={Globe}
+                    title={t("settings.language")}
+                    description={t("settings.language_desc")}
+                    stacked
+                    control={
+                      <CustomSelect
+                        value={i18n.language}
+                        onChange={(val) => setLanguage(val as string)}
+                        options={languageOptions}
+                        placeholder={t("settingsPage.selectLanguage")}
+                      />
+                    }
+                  />
                 </div>
-              </div>
-              <button
-                onClick={() => updateSetting("autoScroll", !autoScroll)}
-                className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none ${autoScroll ? "bg-brand-500" : "bg-slate-200 dark:bg-zinc-700"}`}
-              >
-                <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${autoScroll ? "translate-x-[1.625rem]" : "translate-x-1"}`}
+
+                <SettingRow
+                  icon={Wallet}
+                  title={t("settings.default_wallet")}
+                  description={t("settings.default_wallet_desc")}
+                  stacked
+                  control={
+                    <CustomSelect
+                      value={defaultWalletId || ""}
+                      onChange={setDefaultWallet}
+                      options={walletOptions}
+                      placeholder={t("settingsPage.selectDefaultWallet")}
+                      onAddNew={() => setShowAddWallet(true)}
+                    />
+                  }
                 />
-              </button>
+              </section>
             </div>
 
-            {/* Clear History Button */}
-            <div className="pt-6 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-              <div className="text-left">
-                <div className="font-bold text-lg">Clear All Conversations</div>
-                <div className="text-sm text-rose-500/80">
-                  Delete all local discussion threads and message histories. This cannot be undone.
-                </div>
-              </div>
-              <button
-                onClick={() => setShowClearConfirm(true)}
-                className="px-4 py-2 bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-950 text-rose-600 font-bold rounded-xl hover:bg-rose-100 transition-colors whitespace-nowrap animate-pulse hover:animate-none"
-              >
-                Clear History
-              </button>
+            {/* Walkthrough */}
+            <div className="space-y-2">
+              <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-left">
+                Help
+              </h3>
+              <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/70 dark:border-zinc-800/80">
+                <SettingRow
+                  icon={Route}
+                  title={t("settingsPage.appTour")}
+                  description={t("settingsPage.appTourDesc")}
+                  control={
+                    <button
+                      type="button"
+                      onClick={() => startTour()}
+                      id="restart-tour-btn"
+                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {t("settingsPage.restartTour")}
+                    </button>
+                  }
+                />
+              </section>
             </div>
-          </div>
+          </motion.div>
         )}
-      </section>
+
+        {activeTab === "ai" && (
+          <motion.div
+            key="ai"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-5"
+          >
+            <div className="space-y-2">
+              <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-left">
+                Budgeity Co-Pilot
+              </h3>
+              <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/70 dark:border-zinc-800/80 divide-y divide-slate-100 dark:divide-zinc-800/70">
+                <SettingRow
+                  icon={Sparkles}
+                  title="Enable AI Assistant"
+                  description="Show or hide Ask Budgeity across the app."
+                  control={
+                    <ToggleSwitch
+                      checked={enableAi}
+                      onChange={() => updateSetting("enableAi", !enableAi)}
+                      label="Enable AI Assistant"
+                    />
+                  }
+                />
+
+                {enableAi && (
+                  <>
+                    <SettingRow
+                      icon={MessageSquare}
+                      title="Floating AI Button"
+                      description="Show a quick-access chat button in the bottom-right corner."
+                      control={
+                        <ToggleSwitch
+                          checked={floatingAssistant}
+                          onChange={() =>
+                            updateSetting("floatingAssistant", !floatingAssistant)
+                          }
+                          label="Floating AI Button"
+                        />
+                      }
+                    />
+
+                    <SettingRow
+                      title="Suggested Prompts"
+                      description="Show quick starter chips when opening a new chat."
+                      control={
+                        <ToggleSwitch
+                          checked={suggestedPrompts}
+                          onChange={() =>
+                            updateSetting("suggestedPrompts", !suggestedPrompts)
+                          }
+                          label="Suggested Prompts"
+                        />
+                      }
+                    />
+
+                    <SettingRow
+                      title="Auto Scroll"
+                      description="Automatically scroll down as new replies arrive."
+                      control={
+                        <ToggleSwitch
+                          checked={autoScroll}
+                          onChange={() => updateSetting("autoScroll", !autoScroll)}
+                          label="Auto Scroll"
+                        />
+                      }
+                    />
+                  </>
+                )}
+              </section>
+            </div>
+
+            {enableAi && (
+              <div className="space-y-2">
+                <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-left">
+                  Chat History
+                </h3>
+                <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/70 dark:border-zinc-800/80">
+                  <SettingRow
+                    icon={Trash2}
+                    title="Clear All Conversations"
+                    description="Permanently delete all locally saved AI chat threads."
+                    control={
+                      <button
+                        type="button"
+                        onClick={() => setShowClearConfirm(true)}
+                        className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold border border-rose-200/70 dark:border-rose-900/50 transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        Clear History
+                      </button>
+                    }
+                  />
+                </section>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {activeTab === "security" && (
+          <motion.div
+            key="security"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+          >
+            <AppLockSettings />
+          </motion.div>
+        )}
+
+        {activeTab === "data" && (
+          <motion.div
+            key="data"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-2"
+          >
+            <h3 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-rose-500 text-left flex items-center gap-1.5">
+              <AlertTriangle size={12} />
+              <span>{t("settings.danger_zone")}</span>
+            </h3>
+            <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-rose-200/70 dark:border-rose-900/40">
+              <SettingRow
+                icon={Trash2}
+                title={t("settings.reset_data")}
+                description={t("settings.reset_data_desc")}
+                control={
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetData(true)}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                  >
+                    {t("settings.reset_button")}
+                  </button>
+                }
+              />
+            </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="text-center text-[11px] text-slate-400 dark:text-zinc-500 pt-2">
+        Budgeity v{APP_VERSION}
+      </div>
+
+      <AnimatePresence>
+        {showAddWallet && (
+          <WalletModal
+            onClose={() => setShowAddWallet(false)}
+            onImportRequested={() => setShowAddWallet(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <ConfirmModal
         isOpen={showClearConfirm}
@@ -625,50 +737,6 @@ const Settings: React.FC = () => {
         isDestructive
       />
 
-      {/* Danger Zone */}
-      <section className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-6">
-        <h3 className="text-xl font-bold flex items-center gap-2 text-rose-600">
-          <AlertTriangle size={24} /> {t("settings.danger_zone")}
-        </h3>
-
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-rose-50 dark:bg-rose-900/10 rounded-2xl border border-rose-100 dark:border-rose-900/20 transition-all">
-            <div className="flex items-center gap-4">
-              <Trash size={24} className="text-rose-600 shrink-0" />
-              <div>
-                <div className="font-bold text-lg text-rose-700 dark:text-rose-400">
-                  {t("settings.reset_data")}
-                </div>
-                <div className="text-sm text-rose-500/80">
-                  {t("settings.reset_data_desc")}
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => setConfirmResetData(true)}
-              className="px-5 py-2.5 bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-900 text-rose-600 font-bold rounded-xl hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors whitespace-nowrap self-end sm:self-auto"
-            >
-              {t("settings.reset_button")}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <div className="text-center text-xs text-slate-400 pb-8">
-        Budgeity v{APP_VERSION}
-      </div>
-
-      <AnimatePresence>
-        {showAddWallet && (
-          <WalletModal
-            onClose={() => setShowAddWallet(false)}
-            onImportRequested={() => {
-              setShowAddWallet(false);
-            }}
-          />
-        )}
-      </AnimatePresence>
-
       <ConfirmModal
         isOpen={confirmResetData}
         onClose={() => setConfirmResetData(false)}
@@ -678,7 +746,6 @@ const Settings: React.FC = () => {
         confirmText={t("settingsPage.resetEverything")}
         isDestructive
       />
-      </div>
     </div>
   );
 };

@@ -1,9 +1,14 @@
 /**
  * Compresses raw transaction arrays from Firestore and computes deterministic
- * financial metrics, monthly totals, category totals, and keyword-matched
- * transactions in JS so the AI never misses older entries or hallucinates math.
+ * financial metrics, monthly totals, category totals, wallet/category groupings,
+ * and keyword-matched transactions in JS so the AI is both fast and exact.
  */
-export function compressTransactions(transactions, categories = [], searchHint = "") {
+export function compressTransactions(
+  transactions,
+  categories = [],
+  searchHint = "",
+  wallets = [],
+) {
   if (!Array.isArray(transactions)) {
     return {
       metrics: {
@@ -16,6 +21,7 @@ export function compressTransactions(transactions, categories = [], searchHint =
       },
       monthlyTotals: {},
       categoryTotals: {},
+      walletBreakdown: {},
       recentTransactions: [],
     };
   }
@@ -25,12 +31,31 @@ export function compressTransactions(transactions, categories = [], searchHint =
     categoryMap[c.id] = c.name;
   });
 
+  const walletMap = {};
+  (wallets || []).forEach((w) => {
+    walletMap[w.id] = w.name;
+  });
+
   let totalIncome = 0;
   let totalSpending = 0;
   let incomeCount = 0;
   let expenseCount = 0;
   const monthlyTotals = {};
   const categoryTotals = {};
+  const walletBreakdown = {};
+
+  const ensureWalletGroup = (walletName) => {
+    if (!walletBreakdown[walletName]) {
+      walletBreakdown[walletName] = {
+        income: 0,
+        spending: 0,
+        net: 0,
+        count: 0,
+        byCategory: {},
+      };
+    }
+    return walletBreakdown[walletName];
+  };
 
   transactions.forEach((t) => {
     const amt = parseFloat(t.amount) || 0;
@@ -38,22 +63,36 @@ export function compressTransactions(transactions, categories = [], searchHint =
       typeof t.date === "string" && /^\d{4}-\d{2}/.test(t.date)
         ? t.date.slice(0, 7)
         : "unknown";
-    const catName = categoryMap[t.categoryId] || t.categoryId || "uncategorized";
+    const catName = categoryMap[t.categoryId] || t.categoryId || "Uncategorized";
 
     if (!monthlyTotals[monthKey]) {
       monthlyTotals[monthKey] = { income: 0, spending: 0, net: 0, count: 0 };
     }
     monthlyTotals[monthKey].count++;
 
+    const primaryWalletId =
+      t.type === "income" ? t.toWalletId : t.fromWalletId || t.toWalletId;
+    const walletName = walletMap[primaryWalletId] || primaryWalletId || "Unassigned";
+    const wg = ensureWalletGroup(walletName);
+    wg.count++;
+    if (!wg.byCategory[catName]) {
+      wg.byCategory[catName] = { income: 0, spending: 0, count: 0 };
+    }
+    wg.byCategory[catName].count++;
+
     if (t.type === "income") {
       totalIncome += amt;
       incomeCount++;
       monthlyTotals[monthKey].income += amt;
+      wg.income += amt;
+      wg.byCategory[catName].income += amt;
     } else if (t.type === "expense") {
       totalSpending += amt;
       expenseCount++;
       monthlyTotals[monthKey].spending += amt;
       categoryTotals[catName] = (categoryTotals[catName] || 0) + amt;
+      wg.spending += amt;
+      wg.byCategory[catName].spending += amt;
     }
   });
 
@@ -69,11 +108,21 @@ export function compressTransactions(transactions, categories = [], searchHint =
     categoryTotals[c] = Number(categoryTotals[c].toFixed(2));
   });
 
+  Object.keys(walletBreakdown).forEach((wn) => {
+    const wg = walletBreakdown[wn];
+    wg.income = Number(wg.income.toFixed(2));
+    wg.spending = Number(wg.spending.toFixed(2));
+    wg.net = Number((wg.income - wg.spending).toFixed(2));
+    Object.keys(wg.byCategory).forEach((cn) => {
+      wg.byCategory[cn].income = Number(wg.byCategory[cn].income.toFixed(2));
+      wg.byCategory[cn].spending = Number(wg.byCategory[cn].spending.toFixed(2));
+    });
+  });
+
   const netCashFlow = totalIncome - totalSpending;
   const averageIncome = incomeCount > 0 ? totalIncome / incomeCount : 0;
   const averageExpense = expenseCount > 0 ? totalSpending / expenseCount : 0;
 
-  // Sort by date descending (most recent first)
   const sorted = [...transactions].sort((a, b) => {
     const dateA = new Date(a.date || 0).getTime() || 0;
     const dateB = new Date(b.date || 0).getTime() || 0;
@@ -85,7 +134,7 @@ export function compressTransactions(transactions, categories = [], searchHint =
     type: t.type,
     amount: parseFloat(t.amount) || 0,
     categoryId: t.categoryId,
-    categoryName: categoryMap[t.categoryId] || t.categoryId || "uncategorized",
+    categoryName: categoryMap[t.categoryId] || t.categoryId || "Uncategorized",
     subCategoryId: t.subCategoryId || null,
     note: t.note || "",
     date: t.date,
@@ -93,11 +142,9 @@ export function compressTransactions(transactions, categories = [], searchHint =
     toWalletId: t.toWalletId || null,
   });
 
-  // Always include top 25 most recent transactions
-  const recent = sorted.slice(0, 25);
+  const recent = sorted.slice(0, 20);
   const includedIds = new Set(recent.map((t) => t.id));
 
-  // Also include up to 20 older transactions matching words from the user prompt
   if (searchHint && typeof searchHint === "string") {
     const keywords = searchHint
       .toLowerCase()
@@ -109,8 +156,9 @@ export function compressTransactions(transactions, categories = [], searchHint =
       let extraCount = 0;
       for (const t of sorted) {
         if (includedIds.has(t.id)) continue;
-        if (extraCount >= 20) break;
-        const haystack = `${t.note || ""} ${categoryMap[t.categoryId] || ""} ${t.amount || ""} ${t.date || ""} ${t.type || ""}`.toLowerCase();
+        if (extraCount >= 15) break;
+        const haystack =
+          `${t.note || ""} ${categoryMap[t.categoryId] || ""} ${t.amount || ""} ${t.date || ""} ${t.type || ""}`.toLowerCase();
         if (keywords.some((kw) => haystack.includes(kw))) {
           recent.push(t);
           includedIds.add(t.id);
@@ -131,6 +179,7 @@ export function compressTransactions(transactions, categories = [], searchHint =
     },
     monthlyTotals,
     categoryTotals,
+    walletBreakdown,
     recentTransactions: recent.map(formatTx),
   };
 }

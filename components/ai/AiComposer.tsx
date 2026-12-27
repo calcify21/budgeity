@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, Mic, Slash, Square, Check } from "lucide-react";
+import { ArrowUp, Mic, Slash, Square, Check, X, ListPlus } from "lucide-react";
 import { cn } from "../../utils";
 import Tooltip from "../Tooltip";
 
@@ -39,6 +39,11 @@ function formatTimer(seconds: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+interface QueuedMessage {
+  id: string;
+  text: string;
+}
+
 interface AiComposerProps {
   value: string;
   onChange: (v: string) => void;
@@ -46,6 +51,8 @@ interface AiComposerProps {
   onStop?: () => void;
   onExport?: () => void;
   isThinking: boolean;
+  queuedMessages?: QueuedMessage[];
+  onRemoveQueued?: (id: string) => void;
   defaultWalletName?: string;
   currency?: string;
   language?: string;
@@ -60,6 +67,8 @@ export const AiComposer: React.FC<AiComposerProps> = ({
   onStop,
   onExport,
   isThinking,
+  queuedMessages = [],
+  onRemoveQueued,
   defaultWalletName,
   currency,
   language = "en",
@@ -230,6 +239,46 @@ export const AiComposer: React.FC<AiComposerProps> = ({
         )}
       </AnimatePresence>
 
+      {/* Queued Messages Strip (Antigravity-style) */}
+      <AnimatePresence>
+        {queuedMessages.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.16 }}
+            className="mb-2 space-y-1"
+          >
+            {queuedMessages.map((q, idx) => (
+              <div
+                key={q.id}
+                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 text-xs"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-semibold shrink-0">
+                    Queued #{idx + 1}
+                  </span>
+                  <span className="text-slate-600 dark:text-zinc-300 truncate">
+                    {q.text}
+                  </span>
+                </div>
+                {onRemoveQueued && (
+                  <Tooltip content="Remove from queue" side="top" className="w-auto h-auto inline-flex shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onRemoveQueued(q.id)}
+                      className="p-0.5 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    >
+                      <X size={13} />
+                    </button>
+                  </Tooltip>
+                )}
+              </div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Main Floating Composer / Animated Voice Listening Box */}
       <motion.div
         layout
@@ -322,13 +371,17 @@ export const AiComposer: React.FC<AiComposerProps> = ({
                   if (e.key === "Escape") setShowSlash(false);
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (value.trim() && !isThinking) {
+                    if (value.trim()) {
                       setShowSlash(false);
                       onSend(value);
                     }
                   }
                 }}
-                placeholder={placeholder}
+                placeholder={
+                  isThinking
+                    ? "Type to queue your next message…"
+                    : placeholder
+                }
                 className="w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[13.5px] leading-relaxed text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 outline-none max-h-[132px]"
               />
 
@@ -372,7 +425,34 @@ export const AiComposer: React.FC<AiComposerProps> = ({
                     </Tooltip>
                   )}
 
-                  {isThinking && onStop ? (
+                  {isThinking && value.trim() ? (
+                    <>
+                      {onStop && (
+                        <Tooltip content="Stop generating" side="top" className="w-auto h-auto inline-flex">
+                          <button
+                            type="button"
+                            onClick={onStop}
+                            className="w-8 h-8 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+                          >
+                            <Square size={10} fill="currentColor" />
+                          </button>
+                        </Tooltip>
+                      )}
+                      <Tooltip content="Add to queue (Enter)" side="top" className="w-auto h-auto inline-flex">
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.9 }}
+                          onClick={() => {
+                            setShowSlash(false);
+                            onSend(value);
+                          }}
+                          className="w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center cursor-pointer shadow-sm"
+                        >
+                          <ListPlus size={15} />
+                        </motion.button>
+                      </Tooltip>
+                    </>
+                  ) : isThinking && onStop ? (
                     <Tooltip content="Stop generating" side="top" className="w-auto h-auto inline-flex">
                       <button
                         type="button"
@@ -383,18 +463,18 @@ export const AiComposer: React.FC<AiComposerProps> = ({
                       </button>
                     </Tooltip>
                   ) : (
-                    <Tooltip content="Send (Enter)" side="top" disabled={!value.trim() || isThinking} className="w-auto h-auto inline-flex">
+                    <Tooltip content="Send (Enter)" side="top" disabled={!value.trim()} className="w-auto h-auto inline-flex">
                       <motion.button
                         type="button"
-                        whileTap={value.trim() && !isThinking ? { scale: 0.9 } : {}}
-                        disabled={!value.trim() || isThinking}
+                        whileTap={value.trim() ? { scale: 0.9 } : {}}
+                        disabled={!value.trim()}
                         onClick={() => {
                           setShowSlash(false);
                           onSend(value);
                         }}
                         className={cn(
                           "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer",
-                          value.trim() && !isThinking
+                          value.trim()
                             ? "bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 shadow-sm"
                             : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-600 cursor-not-allowed",
                         )}

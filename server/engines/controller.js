@@ -237,6 +237,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
       userContext.transactions || [],
       categories,
       prompt,
+      wallets,
     );
 
     const containsDestructive = /\b(delete|remove|erase|clear|wipe)\b/i.test(prompt);
@@ -583,6 +584,7 @@ Actions Completed (Receipts): ${JSON.stringify(receipts)}
 Assumptions Made: ${JSON.stringify(uniqueAssumptions)}
 Validation Notes: ${JSON.stringify(validationErrors)}
 Query Facts: ${JSON.stringify(queryFacts || {})}
+Pre-Computed Wallet & Category Totals: ${JSON.stringify(compressed.walletBreakdown || {})}
 Active Shopping List: ${JSON.stringify(shoppingListFriendly)}
 Tool Logs: ${JSON.stringify(toolLogs)}
 ${docsContext ? `=== Budgeity Feature Guide ===\n${docsContext}\n==============================` : ""}

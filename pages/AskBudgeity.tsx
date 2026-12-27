@@ -52,7 +52,7 @@ export const AskBudgeity: React.FC = () => {
     formatAmount,
   } = useData();
   const { activeWorkspace } = useHousehold();
-  const { markdownRendering, autoScroll, aiAnimations } = useAiSettings();
+  const { suggestedPrompts, autoScroll } = useAiSettings();
   const { success, error: toastError } = useToast();
   const location = useLocation();
 
@@ -61,6 +61,7 @@ export const AskBudgeity: React.FC = () => {
   const [messages, setMessages] = useState<AiMessageData[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isThinking, setIsThinking] = useState(false);
+  const [queuedMessages, setQueuedMessages] = useState<{ id: string; text: string }[]>([]);
   const [liveSteps, setLiveSteps] = useState<ExecutionStep[]>([]);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -122,9 +123,18 @@ export const AskBudgeity: React.FC = () => {
 
   useEffect(() => {
     if (autoScroll && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: aiAnimations ? "smooth" : "auto" });
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, isThinking, autoScroll, aiAnimations]);
+  }, [messages, isThinking, autoScroll]);
+
+  // Automatically process next queued message when current reply finishes
+  useEffect(() => {
+    if (!isThinking && queuedMessages.length > 0) {
+      const [next, ...rest] = queuedMessages;
+      setQueuedMessages(rest);
+      sendMessage(next.text);
+    }
+  }, [isThinking, queuedMessages]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleScroll = () => {
     const el = scrollContainerRef.current;
@@ -220,6 +230,8 @@ export const AskBudgeity: React.FC = () => {
 
     const nextMessages = [...prior, userMsg];
     setMessages(nextMessages);
+    // Persist immediately so refreshing the page never loses the user's message
+    persistConversation(convId, nextMessages);
     setInputValue("");
     setIsThinking(true);
     setLiveSteps([]);
@@ -270,6 +282,7 @@ export const AskBudgeity: React.FC = () => {
       if (err?.name === "AbortError") {
         setInputValue(trimmed);
         setMessages(prior);
+        persistConversation(convId, prior);
       } else {
         toastError(err?.message || "Failed to reach AI server");
         // Restore draft prompt so user never loses what they typed
@@ -281,7 +294,9 @@ export const AskBudgeity: React.FC = () => {
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           status: "ERROR",
         };
-        setMessages([...nextMessages, errMsg]);
+        const withErr = [...nextMessages, errMsg];
+        setMessages(withErr);
+        persistConversation(convId, withErr);
       }
     } finally {
       setIsThinking(false);
@@ -290,9 +305,22 @@ export const AskBudgeity: React.FC = () => {
     }
   };
 
+  const handleComposerSend = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (isThinking) {
+      setQueuedMessages((prev) => [...prev, { id: crypto.randomUUID(), text: trimmed }]);
+      setInputValue("");
+      return;
+    }
+    sendMessage(trimmed);
+  };
+
   const handleEditSubmit = (id: string, newText: string) => {
     const idx = messages.findIndex((m) => m.id === id);
     if (idx === -1) return;
+    abortRef.current?.abort();
+    setQueuedMessages([]);
     sendMessage(newText, messages.slice(0, idx));
   };
 
@@ -472,9 +500,10 @@ export const AskBudgeity: React.FC = () => {
                   if (window.innerWidth >= 1024) setSidebarOpen((v) => !v);
                   else setMobileDrawerOpen(true);
                 }}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2 lg:p-1.5 py-1.5 rounded-lg bg-slate-100/80 lg:bg-transparent text-slate-600 hover:text-slate-900 dark:bg-zinc-900 lg:dark:bg-transparent dark:text-zinc-300 dark:hover:text-zinc-100 hover:bg-slate-200/70 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 <PanelLeft size={17} />
+                <span className="lg:hidden text-xs font-semibold">Chats</span>
               </button>
             </Tooltip>
             <h1 className="text-[13px] font-semibold text-slate-800 dark:text-zinc-100 truncate">
@@ -546,24 +575,26 @@ export const AskBudgeity: React.FC = () => {
                 {defaultWallet ? ` · Default: ${defaultWallet.name}` : ""}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full mt-8">
-                {starters.map((s, idx) => (
-                  <motion.button
-                    key={s.text}
-                    type="button"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + idx * 0.05, duration: 0.25 }}
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => sendMessage(s.text)}
-                    className="flex items-center gap-2.5 px-3.5 py-3 rounded-2xl bg-white/80 hover:bg-white dark:bg-zinc-900/60 dark:hover:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60 text-left text-xs font-medium text-slate-700 dark:text-zinc-300 shadow-xs transition-all cursor-pointer"
-                  >
-                    <s.icon size={14} className="text-brand-500 shrink-0" />
-                    <span className="truncate">{s.text}</span>
-                  </motion.button>
-                ))}
-              </div>
+              {suggestedPrompts && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full mt-8">
+                  {starters.map((s, idx) => (
+                    <motion.button
+                      key={s.text}
+                      type="button"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 + idx * 0.05, duration: 0.25 }}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => sendMessage(s.text)}
+                      className="flex items-center gap-2.5 px-3.5 py-3 rounded-2xl bg-white/80 hover:bg-white dark:bg-zinc-900/60 dark:hover:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60 text-left text-xs font-medium text-slate-700 dark:text-zinc-300 shadow-xs transition-all cursor-pointer"
+                    >
+                      <s.icon size={14} className="text-brand-500 shrink-0" />
+                      <span className="truncate">{s.text}</span>
+                    </motion.button>
+                  ))}
+                </div>
+              )}
             </motion.div>
           ) : (
             <div className="max-w-3xl mx-auto space-y-6">
@@ -571,7 +602,7 @@ export const AskBudgeity: React.FC = () => {
                 <AiMessage
                   key={m.id}
                   message={m}
-                  markdownRendering={markdownRendering}
+                  markdownRendering
                   formatAmount={formatAmount}
                   onCopy={handleCopy}
                   copiedId={copiedId}
@@ -616,10 +647,14 @@ export const AskBudgeity: React.FC = () => {
           <AiComposer
             value={inputValue}
             onChange={setInputValue}
-            onSend={(t) => sendMessage(t)}
+            onSend={handleComposerSend}
             onStop={() => abortRef.current?.abort()}
             onExport={() => handleExportConv()}
             isThinking={isThinking}
+            queuedMessages={queuedMessages}
+            onRemoveQueued={(id) =>
+              setQueuedMessages((prev) => prev.filter((q) => q.id !== id))
+            }
             defaultWalletName={defaultWallet?.name}
             currency={currency}
             language={language}
