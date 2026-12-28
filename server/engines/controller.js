@@ -113,6 +113,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
   const settings = extractSettings(userContext);
   const modelsCalled = [];
   const modelsUsed = [];
+  const modelTrace = [];
   const executionSteps = [];
   const assumptions = [];
   const receipts = [];
@@ -121,6 +122,9 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
 
   const onModelUsed = (m) => {
     if (m && !modelsUsed.includes(m)) modelsUsed.push(m);
+  };
+  const onModelTrace = (entry) => {
+    if (entry) modelTrace.push(entry);
   };
 
   // Real-time step tracking + SSE emitter
@@ -178,7 +182,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
     const supervisorResult = await runSupervisor(
       formattedHistory + prompt,
       requestId,
-      { mode: "fast", onModelUsed },
+      { mode: "fast", onModelUsed, onModelTrace },
     );
     intents = supervisorResult.intents || ["CHAT"];
     const confidence = supervisorResult.confidence ?? 0.95;
@@ -227,6 +231,26 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
     const defaultWalletId = userContext.defaultWalletId || wallets[0]?.id || null;
     const defaultWallet = wallets.find((w) => w.id === defaultWalletId) || wallets[0] || null;
 
+    const buildDebugTrace = (extra = {}) => ({
+      requestId,
+      modeRequested: requestedMode,
+      modeEffective: effectiveMode,
+      intents,
+      historySentCount: Math.min(chatHistory.length, 8),
+      currency: settings.currency,
+      defaultWallet: defaultWallet
+        ? { id: defaultWallet.id, name: defaultWallet.name }
+        : null,
+      walletOrder: wallets.map((w, i) => ({
+        index: i,
+        id: w.id,
+        name: w.name,
+        balance: w.balance,
+      })),
+      modelTrace,
+      ...extra,
+    });
+
     let updatedState = {
       wallets: [...wallets],
       goals: [...goals],
@@ -257,7 +281,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
             recentTransactions: compressed.recentTransactions,
           },
           requestId,
-          { mode: effectiveMode, onModelUsed },
+          { mode: effectiveMode, onModelUsed, onModelTrace },
         );
 
         const actions = parsedResult.actions || [];
@@ -421,6 +445,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
           return {
             status: "AWAITING_CONFIRMATION",
             actionRequired: "DELETE",
+            intents,
             tldr: confirmationTldr,
             payload: {
               transactionId: deleteTargets[0].id,
@@ -431,6 +456,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
             executionSteps,
             modelsUsed,
             latencyMs: Date.now() - startTime,
+            debugTrace: buildDebugTrace({ toolLogs, missingDeleteNotes }),
           };
         }
 
@@ -464,7 +490,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
           { ...userContext, settings },
           compressed,
           requestId,
-          { mode: effectiveMode, onModelUsed },
+          { mode: effectiveMode, onModelUsed, onModelTrace },
         );
         reportStep(
           "query",
@@ -503,6 +529,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
         modelsUsed,
         assumptions: [...new Set(assumptions)],
         latencyMs: Date.now() - startTime,
+        debugTrace: buildDebugTrace({ toolLogs, validationErrors }),
       };
     }
 
@@ -604,7 +631,7 @@ TONE & MARKDOWN STRUCTURE RULES:
     const finalResponse = await callModel(
       "RESPONSE_GENERATOR",
       generatorPrompt,
-      { requestId, mode: effectiveMode, onModelUsed },
+      { requestId, mode: effectiveMode, onModelUsed, onModelTrace },
     );
 
     reportStep("reply", "Crafted reply", "done");
@@ -631,6 +658,7 @@ TONE & MARKDOWN STRUCTURE RULES:
       executionSteps,
       modelsUsed,
       latencyMs,
+      debugTrace: buildDebugTrace({ toolLogs }),
       responseData: {
         requestId,
         toolLogs,
@@ -651,10 +679,20 @@ TONE & MARKDOWN STRUCTURE RULES:
 
     return {
       status: "ERROR",
+      intents,
       tldr: friendlyErrorMessage(error),
       executionSteps,
       modelsUsed,
       latencyMs: Date.now() - startTime,
+      debugTrace: {
+        requestId,
+        modeRequested: requestedMode,
+        modeEffective: effectiveMode,
+        intents,
+        historySentCount: Math.min(chatHistory.length, 8),
+        modelTrace,
+        error: error.message,
+      },
       payload: {
         requestId,
         error: error.message,
@@ -756,5 +794,13 @@ export async function executeConfirmedDelete(
       { label: "Updated wallet balances & saved to Firestore", status: "done" },
     ],
     latencyMs,
+    debugTrace: {
+      requestId,
+      intents: ["TRANSACTION"],
+      deletedIds: ids,
+      deletedCount,
+      modelTrace: [],
+      toolLogs: [runResult.log],
+    },
   };
 }

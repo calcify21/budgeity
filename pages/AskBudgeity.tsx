@@ -5,6 +5,7 @@ import {
   Sparkles,
   PanelLeft,
   Download,
+  Bug,
   SquarePen,
   TrendingUp,
   CreditCard,
@@ -18,7 +19,7 @@ import { useData } from "../context/DataContext";
 import { useHousehold } from "../context/HouseholdContext";
 import { useAiSettings } from "../hooks/useAiSettings";
 import { useToast } from "../context/ToastContext";
-import { exportChatToTxt } from "../utils/exportChat";
+import { exportChatToTxt, exportChatDebugToTxt } from "../utils/exportChat";
 import { streamAiChat } from "../utils/aiStream";
 import Tooltip from "../components/Tooltip";
 import { AiSidebar } from "../components/ai/AiSidebar";
@@ -50,6 +51,7 @@ export const AskBudgeity: React.FC = () => {
     language,
     hideAmounts,
     formatAmount,
+    isAdmin,
   } = useData();
   const { activeWorkspace } = useHousehold();
   const { suggestedPrompts, autoScroll } = useAiSettings();
@@ -266,6 +268,7 @@ export const AskBudgeity: React.FC = () => {
         content: data.tldr || "Done.",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         status: data.status,
+        intents: data.intents,
         payload: data.payload,
         queryFacts: data.responseData?.queryFacts,
         receipts: data.receipts,
@@ -273,6 +276,7 @@ export const AskBudgeity: React.FC = () => {
         executionSteps: data.executionSteps,
         modelsUsed: data.modelsUsed,
         latencyMs: data.latencyMs,
+        debugTrace: data.debugTrace,
       };
 
       const finalMessages = [...nextMessages, aiMsg];
@@ -356,6 +360,7 @@ export const AskBudgeity: React.FC = () => {
               payload: null,
               executionSteps: data.executionSteps,
               latencyMs: data.latencyMs,
+              debugTrace: data.debugTrace || m.debugTrace,
             }
           : m,
       );
@@ -386,6 +391,20 @@ export const AskBudgeity: React.FC = () => {
     const title = conv?.title || activeConv?.title || "Conversation";
     if (exportChatToTxt(targetMsgs, title)) {
       success("Chat exported as .txt");
+    }
+  };
+
+  const handleExportDebugConv = (conv?: AiConversation) => {
+    if (!isAdmin) return;
+    const targetMsgs = conv ? conv.messages : messages;
+    const title = conv?.title || activeConv?.title || "Conversation";
+    const meta = {
+      currency,
+      defaultWallet: defaultWallet ? `${defaultWallet.name} (${defaultWallet.id})` : undefined,
+      workspace: activeWorkspace?.name || activeWorkspace?.type || "personal",
+    };
+    if (exportChatDebugToTxt(targetMsgs, title, meta)) {
+      success("Debug log exported as .txt");
     }
   };
 
@@ -438,6 +457,7 @@ export const AskBudgeity: React.FC = () => {
               onTogglePin={handleTogglePin}
               onDelete={handleDeleteConv}
               onExport={handleExportConv}
+              onExportDebug={isAdmin ? handleExportDebugConv : undefined}
             />
           </motion.aside>
         )}
@@ -472,6 +492,7 @@ export const AskBudgeity: React.FC = () => {
                 onTogglePin={handleTogglePin}
                 onDelete={handleDeleteConv}
                 onExport={handleExportConv}
+                onExportDebug={isAdmin ? handleExportDebugConv : undefined}
               />
             </motion.div>
             <motion.button
@@ -533,6 +554,18 @@ export const AskBudgeity: React.FC = () => {
                 <Download size={16} />
               </button>
             </Tooltip>
+            {isAdmin && (
+              <Tooltip content="Export debug log (.txt)" side="bottom" disabled={messages.length === 0} className="w-auto h-auto inline-flex">
+                <button
+                  type="button"
+                  disabled={messages.length === 0}
+                  onClick={() => handleExportDebugConv()}
+                  className="p-1.5 rounded-lg text-amber-600/90 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 hover:bg-amber-500/10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <Bug size={16} />
+                </button>
+              </Tooltip>
+            )}
             <Tooltip content="New chat" side="bottom" className="w-auto h-auto inline-flex">
               <button
                 type="button"

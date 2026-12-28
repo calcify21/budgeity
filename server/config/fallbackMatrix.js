@@ -257,16 +257,36 @@ export async function callModel(role, prompt, options = {}) {
   const errors = [];
   for (let i = 0; i < available.length; i++) {
     const cfg = available[i];
+    const attemptStart = Date.now();
     try {
       const result = await executeRequest(cfg, prompt, options);
+      const attemptMs = Date.now() - attemptStart;
       options.onModelUsed?.(cfg.model);
+      options.onModelTrace?.({
+        role,
+        provider: cfg.provider,
+        model: cfg.model,
+        latencyMs: attemptMs,
+        ok: true,
+        attempt: i + 1,
+      });
       return result;
     } catch (err) {
+      const attemptMs = Date.now() - attemptStart;
       const msg =
         err?.name === "TimeoutError"
           ? `Timed out after ${REQUEST_TIMEOUT_MS}ms`
           : err.message;
       errors.push(`${cfg.model}: ${msg}`);
+      options.onModelTrace?.({
+        role,
+        provider: cfg.provider,
+        model: cfg.model,
+        latencyMs: attemptMs,
+        ok: false,
+        attempt: i + 1,
+        error: msg.slice(0, 400),
+      });
       if (i < available.length - 1) {
         console.warn(
           `[${reqId}] Model '${cfg.model}' failed for '${role}': ${msg}. Trying next fallback (${available[i + 1].model})...`,

@@ -28,6 +28,34 @@ export interface DeleteTarget {
   categoryName?: string;
 }
 
+export interface ModelTraceEntry {
+  role: string;
+  provider: string;
+  model: string;
+  latencyMs: number;
+  ok: boolean;
+  attempt: number;
+  error?: string;
+}
+
+export interface AiDebugTrace {
+  requestId?: string;
+  modeRequested?: string;
+  modeEffective?: string;
+  intents?: string[];
+  historySentCount?: number;
+  currency?: string;
+  defaultWallet?: { id: string; name: string } | null;
+  walletOrder?: { index: number; id: string; name: string; balance?: number }[];
+  modelTrace?: ModelTraceEntry[];
+  toolLogs?: string[];
+  validationErrors?: string[];
+  missingDeleteNotes?: string[];
+  deletedIds?: string[];
+  deletedCount?: number;
+  error?: string;
+}
+
 export interface AiMessageData {
   id: string;
   role: "user" | "assistant";
@@ -39,6 +67,7 @@ export interface AiMessageData {
     | "SAFETY_VIOLATION"
     | "ERROR"
     | "CLARIFICATION_REQUIRED";
+  intents?: string[];
   payload?: any;
   queryFacts?: any;
   receipts?: ActionReceiptData[];
@@ -46,6 +75,7 @@ export interface AiMessageData {
   executionSteps?: ExecutionStep[];
   modelsUsed?: string[];
   latencyMs?: number;
+  debugTrace?: AiDebugTrace;
   followUps?: string[];
   isStreaming?: boolean;
 }

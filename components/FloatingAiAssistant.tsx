@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, X, Download, SquarePen } from "lucide-react";
+import { Sparkles, X, Download, Bug, SquarePen } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { useHousehold } from "../context/HouseholdContext";
 import { useAiSettings } from "../hooks/useAiSettings";
-import { exportChatToTxt } from "../utils/exportChat";
+import { exportChatToTxt, exportChatDebugToTxt } from "../utils/exportChat";
 import { streamAiChat } from "../utils/aiStream";
 import Tooltip from "./Tooltip";
 import { AiMessage } from "./ai/AiMessage";
@@ -37,6 +37,7 @@ export const FloatingAiAssistant: React.FC = () => {
     language,
     hideAmounts,
     formatAmount,
+    isAdmin,
   } = useData();
   const { activeWorkspace } = useHousehold();
   const {
@@ -212,6 +213,7 @@ export const FloatingAiAssistant: React.FC = () => {
         content: data.tldr || "Done.",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         status: data.status,
+        intents: data.intents,
         payload: data.payload,
         queryFacts: data.responseData?.queryFacts,
         receipts: data.receipts,
@@ -219,6 +221,7 @@ export const FloatingAiAssistant: React.FC = () => {
         executionSteps: data.executionSteps,
         modelsUsed: data.modelsUsed,
         latencyMs: data.latencyMs,
+        debugTrace: data.debugTrace,
       };
       const finalMessages = [...nextMessages, aiMsg];
       setMessages(finalMessages);
@@ -293,7 +296,15 @@ export const FloatingAiAssistant: React.FC = () => {
       if (!res.ok) throw new Error(data.error || "Delete failed");
       const updated: AiMessageData[] = messages.map((m) =>
         m.id === messageId
-          ? { ...m, status: "SUCCESS", content: data.tldr, payload: null, executionSteps: data.executionSteps, latencyMs: data.latencyMs }
+          ? {
+              ...m,
+              status: "SUCCESS",
+              content: data.tldr,
+              payload: null,
+              executionSteps: data.executionSteps,
+              latencyMs: data.latencyMs,
+              debugTrace: data.debugTrace || m.debugTrace,
+            }
           : m,
       );
       setMessages(updated);
@@ -306,6 +317,16 @@ export const FloatingAiAssistant: React.FC = () => {
   const handleExport = () => {
     const firstUser = messages.find((m) => m.role === "user")?.content;
     exportChatToTxt(messages, firstUser ? firstUser.slice(0, 40) : "Ask Budgeity");
+  };
+
+  const handleExportDebug = () => {
+    if (!isAdmin) return;
+    const firstUser = messages.find((m) => m.role === "user")?.content;
+    exportChatDebugToTxt(messages, firstUser ? firstUser.slice(0, 40) : "Ask Budgeity", {
+      currency,
+      defaultWallet: defaultWallet ? `${defaultWallet.name} (${defaultWallet.id})` : undefined,
+      workspace: activeWorkspace?.name || activeWorkspace?.type || "personal",
+    });
   };
 
   return (
@@ -356,6 +377,18 @@ export const FloatingAiAssistant: React.FC = () => {
                       <Download size={16} />
                     </button>
                   </Tooltip>
+                  {isAdmin && (
+                    <Tooltip content="Export debug log (.txt)" side="bottom" disabled={messages.length === 0} className="w-auto h-auto inline-flex">
+                      <button
+                        type="button"
+                        disabled={messages.length === 0}
+                        onClick={handleExportDebug}
+                        className="p-1.5 rounded-lg text-amber-600/90 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 hover:bg-amber-500/10 disabled:opacity-35 cursor-pointer"
+                      >
+                        <Bug size={16} />
+                      </button>
+                    </Tooltip>
+                  )}
                   <Tooltip content="New chat" side="bottom" className="w-auto h-auto inline-flex">
                     <button
                       type="button"

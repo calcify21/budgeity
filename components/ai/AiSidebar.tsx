@@ -6,6 +6,7 @@ import {
   PinOff,
   Trash2,
   Download,
+  Bug,
   MessageSquare,
 } from "lucide-react";
 import { cn } from "../../utils";
@@ -20,6 +21,7 @@ interface AiSidebarProps {
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
   onExport: (conv: AiConversation) => void;
+  onExportDebug?: (conv: AiConversation) => void;
 }
 
 function groupConversations(list: AiConversation[]) {
@@ -57,6 +59,7 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
   onTogglePin,
   onDelete,
   onExport,
+  onExportDebug,
 }) => {
   const [search, setSearch] = useState("");
 
@@ -158,6 +161,21 @@ export const AiSidebar: React.FC<AiSidebarProps> = ({
                           <Download size={13} />
                         </button>
                       </Tooltip>
+                      {onExportDebug && (
+                        <Tooltip
+                          content="Debug export (.txt)"
+                          side="top"
+                          className="w-auto h-auto inline-flex"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onExportDebug(c)}
+                            className="p-1 rounded-md hover:bg-amber-500/15 text-amber-600/90 dark:text-amber-400 cursor-pointer"
+                          >
+                            <Bug size={13} />
+                          </button>
+                        </Tooltip>
+                      )}
                       <Tooltip
                         content="Delete"
                         side="top"
