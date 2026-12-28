@@ -73,9 +73,23 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).changedKeys().hasOnly(["memberUids", "memberRoles", "members"]);
     }
 
+    function isAppAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get(['_meta', 'role'], 'user') == 'admin';
+    }
+
     // -- Personal User Data -----------------------------------------
     match /users/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      // Clients can never self-assign or modify _meta.role (managed via Firebase Console / Admin SDK only)
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.get(['_meta', 'role'], 'user') == 'user';
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.get(['_meta', 'role'], 'user') == resource.data.get(['_meta', 'role'], 'user');
+      allow delete: if isSignedIn() && request.auth.uid == userId;
 
       // Covers all subcollections including settings/appLock
       match /{document=**} {
@@ -136,20 +150,23 @@ service cloud.firestore {
 
     // -- Feedback --------------------------------------------------
     match /feedback/{docId} {
-      allow read, create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get(['_meta', 'role'], 'user') == 'admin'
-      );
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAppAdmin();
     }
 
     // -- Referrals --------------------------------------------------
     match /referrals/{docId} {
       allow create: if isSignedIn();
-      allow read, update, delete: if isSignedIn() && (
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get(['_meta', 'role'], 'user') == 'admin'
-      );
+      allow read, update, delete: if isAppAdmin();
+    }
+
+    // -- System Config & AI Audit Logs (Admin SDK backend only) -----
+    match /systemConfig/{docId} {
+      allow read, write: if false;
+    }
+
+    match /aiAuditLogs/{docId} {
+      allow read, write: if false;
     }
   }
 }

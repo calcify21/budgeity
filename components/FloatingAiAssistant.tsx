@@ -201,7 +201,7 @@ export const FloatingAiAssistant: React.FC = () => {
             currentScreen: location.pathname,
             writeToFirestore: true,
             authorizeWrite: true,
-            history: prior.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+            history: prior.slice(-24).map((m) => ({ role: m.role, content: m.content })),
           },
         },
         onStep: (steps) => setLiveSteps(steps),

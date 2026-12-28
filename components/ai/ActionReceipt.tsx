@@ -1,13 +1,17 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowDownLeft,
   ArrowUpRight,
   ArrowLeftRight,
+  ChevronRight,
   Trash2,
   Check,
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "../../utils";
+import Tooltip from "../Tooltip";
 import type { ActionReceiptData, DeleteTarget } from "./types";
 
 interface ActionReceiptProps {
@@ -19,6 +23,7 @@ export const ActionReceipts: React.FC<ActionReceiptProps> = ({
   receipts,
   formatAmount,
 }) => {
+  const navigate = useNavigate();
   if (!receipts.length) return null;
 
   return (
@@ -31,16 +36,14 @@ export const ActionReceipts: React.FC<ActionReceiptProps> = ({
           : isTransfer
             ? ArrowLeftRight
             : ArrowUpRight;
+        const canOpen = Boolean(r.id);
 
-        return (
-          <div
-            key={r.id || idx}
-            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100/70 dark:bg-zinc-900/70 text-xs"
-          >
-            <div className="flex items-center gap-2 min-w-0">
+        const rowContent = (
+          <>
+            <div className="flex items-center gap-2.5 min-w-0">
               <span
                 className={cn(
-                  "w-6 h-6 rounded-lg flex items-center justify-center shrink-0",
+                  "w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover/receipt:scale-105",
                   isIncome
                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     : isTransfer
@@ -48,31 +51,65 @@ export const ActionReceipts: React.FC<ActionReceiptProps> = ({
                       : "bg-rose-500/10 text-rose-600 dark:text-rose-400",
                 )}
               >
-                <Icon size={13} />
+                <Icon size={14} />
               </span>
-              <div className="min-w-0">
-                <span className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
+              <div className="min-w-0 text-left">
+                <div className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
                   {r.note || (r.action === "UPDATE" ? "Updated entry" : r.type)}
-                </span>
-                <span className="text-slate-400 dark:text-zinc-500 ml-1.5 text-[11px]">
+                </div>
+                <div className="text-slate-400 dark:text-zinc-500 text-[11px] truncate">
                   {[r.categoryName, r.walletName, r.date].filter(Boolean).join(" · ")}
-                </span>
+                </div>
               </div>
             </div>
-            <span
-              className={cn(
-                "font-bold tabular-nums shrink-0",
-                isIncome
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : isTransfer
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-rose-600 dark:text-rose-400",
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className={cn(
+                  "font-bold tabular-nums",
+                  isIncome
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : isTransfer
+                      ? "text-indigo-600 dark:text-indigo-400"
+                      : "text-rose-600 dark:text-rose-400",
+                )}
+              >
+                {isIncome ? "+" : isTransfer ? "" : "-"}
+                {formatAmount(r.amount)}
+              </span>
+              {canOpen && (
+                <ChevronRight
+                  size={14}
+                  className="text-slate-400 group-hover/receipt:text-brand-500 group-hover/receipt:translate-x-0.5 transition-all"
+                />
               )}
-            >
-              {isIncome ? "+" : isTransfer ? "" : "-"}
-              {formatAmount(r.amount)}
-            </span>
-          </div>
+            </div>
+          </>
+        );
+
+        const rowClasses =
+          "group/receipt w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-100/75 dark:bg-zinc-900/75 border border-transparent hover:border-slate-200/80 dark:hover:border-zinc-700/80 hover:bg-white dark:hover:bg-zinc-900 text-xs transition-all";
+
+        return (
+          <motion.div
+            key={r.id || idx}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.04, duration: 0.2, ease: "easeOut" }}
+          >
+            {canOpen ? (
+              <Tooltip content="Open transaction" side="top" className="w-full block">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/transactions?tx=${encodeURIComponent(r.id!)}`)}
+                  className={cn(rowClasses, "cursor-pointer")}
+                >
+                  {rowContent}
+                </button>
+              </Tooltip>
+            ) : (
+              <div className={rowClasses}>{rowContent}</div>
+            )}
+          </motion.div>
         );
       })}
     </div>
@@ -103,7 +140,13 @@ export const BatchDeleteCard: React.FC<BatchDeleteCardProps> = ({
   };
 
   return (
-    <div className="mt-3 p-3.5 rounded-2xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/20 space-y-2.5">
+    <motion.div
+      initial={{ opacity: 0, y: 8, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -4, scale: 0.985 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      className="mt-3 p-3.5 rounded-2xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/20 space-y-2.5"
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
           <AlertTriangle size={14} />
@@ -124,7 +167,7 @@ export const BatchDeleteCard: React.FC<BatchDeleteCardProps> = ({
               type="button"
               onClick={() => toggle(t.id)}
               className={cn(
-                "w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
+                "w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-xs transition-all cursor-pointer active:scale-[0.99]",
                 checked
                   ? "bg-white/90 dark:bg-zinc-900/90 text-slate-800 dark:text-zinc-100"
                   : "bg-transparent opacity-55 text-slate-500 dark:text-zinc-400",
@@ -190,6 +233,6 @@ export const BatchDeleteCard: React.FC<BatchDeleteCardProps> = ({
           </span>
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };

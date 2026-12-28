@@ -6,12 +6,14 @@ import { safeParseJson } from "../utilities/formatters.js";
  */
 export async function runSupervisor(prompt, requestId, options = {}) {
   const systemPrompt = `You are the Supervisor Agent for Budgeity, a personal finance manager.
-Analyze the user's input prompt and determine the list of intents.
+Analyze the user's LATEST input (using conversation history only to resolve follow-ups like "that one", "delete both", "are it is there", "change it to 200", "how is it 830?") and determine the list of intents.
 The possible intents are:
-- TRANSACTION: User wants to create/add, edit/update, transfer, or delete/remove/erase/clear one or more transactions.
-- QUERY: User is asking a question about their financial data, balances, spending habits, budgets, categories, shopping list, or goals.
+- TRANSACTION: User wants to create/add, edit/update, transfer, or delete/remove/erase/clear one or more transactions (including follow-ups contesting a missing transaction or correcting a previous transaction).
+- QUERY: User is asking a question about their financial data, balances, spending habits, totals, budgets, categories, shopping list, goals, OR disputing/checking a previous number or transaction lookup (e.g. "How is it 830?", "Are it is there?", "it exists", "what all transactions were created in this chat?").
 - CALCULATION: User wants to perform mathematical reasoning, EMI, savings timeline, or budget forecasting/calculation.
 - CHAT: User is greeting, making small talk, or asking questions about how Budgeity works, its features, or instructions.
+
+NOTE: Users may occasionally mix casual Indian English / Hinglish (e.g. "are" / "arey" = "hey/wait", "it is there" = insisting an item exists). Interpret their intent naturally using the conversation history.
 
 Return ONLY a strict raw JSON object with NO markdown formatting and NO code fences:
 {

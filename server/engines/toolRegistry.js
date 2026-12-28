@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { formatMoney } from '../utilities/formatters.js';
 
 /**
@@ -42,7 +43,10 @@ export const toolRegistry = {
     };
 
     const tx = { ...payload };
-    tx.id = tx.id || Date.now().toString();
+    // Guarantee globally unique IDs even when multiple transactions are created in the same millisecond
+    if (!tx.id || updatedState.transactions.some((existing) => existing.id === tx.id)) {
+      tx.id = crypto.randomUUID();
+    }
     tx.createdBy = userContext.email || "AI Agent";
     tx.lastModifiedBy = userContext.email || "AI Agent";
 

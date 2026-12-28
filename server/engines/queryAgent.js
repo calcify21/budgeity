@@ -20,7 +20,8 @@ export async function runQueryAgent(prompt, userContext, compressedData, request
     (w) => w.id === userContext?.defaultWalletId,
   );
 
-  const walletsFriendly = (userContext?.wallets || []).map((w) => ({
+  const walletsFriendly = (userContext?.wallets || []).map((w, i) => ({
+    position: i + 1,
     id: w.id,
     name: w.name,
     balance: w.balance,
@@ -52,7 +53,7 @@ export async function runQueryAgent(prompt, userContext, compressedData, request
   const localDate = getUserLocalDate(userContext?.settings || {});
 
   const systemPrompt = `You are the Query Fact Agent for Budgeity.
-Analyze the user's question and return a strict raw JSON fact block using the exact database context below.
+Analyze the user's question and return a strict raw JSON fact block using the EXACT database context below.
 Do NOT write conversational text. Return ONLY a strict JSON object with no markdown fences.
 
 User Settings:
@@ -68,7 +69,7 @@ Context:
 - Recent & Matched Transactions: ${JSON.stringify(recentTransactionsFriendly)}
 - Active Budgets: ${JSON.stringify(userContext?.budgets || [])}
 - Savings Goals: ${JSON.stringify(userContext?.goals || [])}
-- Wallets: ${JSON.stringify(walletsFriendly)}
+- Wallets (exact canonical order): ${JSON.stringify(walletsFriendly)}
 - Shopping List: ${JSON.stringify(shoppingListFriendly)}
 
 User query: "${prompt}"
@@ -97,7 +98,8 @@ Output Schema:
 RULES:
 - Set "showOverviewCards": true ONLY when the user asks for an overall/monthly spending or income summary/overview. Set it to FALSE for calculations, forecasts, balance-only checks, or single-transaction lookups.
 - Set "showCategoryBreakdown": true ONLY when the user asks for a category breakdown.
-- When answering for a specific month (e.g. July 2026), use the exact value from Monthly Totals ("2026-07").
+- When answering for a specific month (e.g. December 2026), use the exact value from Monthly Totals ("2026-12") and Category/Wallet Breakdowns.
+- For EVERY transaction in "matchingTransactions", copy its EXACT "id" and exact "fromWallet"/"toWallet" name from Recent & Matched Transactions — NEVER guess a wallet name or reuse another transaction's ID.
 - NEVER invent, guess, or fabricate numbers not present in the context.`;
 
   try {

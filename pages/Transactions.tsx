@@ -54,13 +54,14 @@ const Transactions: React.FC = () => {
 
   const { activeWorkspace, currentHousehold, currentMembers } = useHousehold();
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [lastSelectedId, setLastSelectedId] = useState<string | null>(null);
   const isSelectionMode = selectedIds.size > 0;
 
   const [showFilters, setShowFilters] = useState(
-    searchParams.toString().length > 0,
+    () =>
+      Array.from(searchParams.keys()).filter((k) => k !== "tx").length > 0,
   );
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -68,6 +69,19 @@ const Transactions: React.FC = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [showBulkEditModal, setShowBulkEditModal] = useState(false);
+
+  // Deep-link support: /transactions?tx=<id> opens that transaction's details modal
+  useEffect(() => {
+    const txId = searchParams.get("tx");
+    if (!txId || transactions.length === 0) return;
+    const found = transactions.find((t) => t.id === txId);
+    if (found) {
+      setViewingTx(found);
+      const next = new URLSearchParams(searchParams);
+      next.delete("tx");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, transactions, setSearchParams]);
 
   // Selection Helpers
   const toggleSelect = (id: string, event?: React.MouseEvent) => {

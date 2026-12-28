@@ -34,25 +34,34 @@ function loadEnv() {
 
 loadEnv();
 
-export const MODEL_MAPPINGS = {
+export const ALLOWED_KEY_ENVS = [
+  "GOOGLE_SUPERVISOR_KEY",
+  "GOOGLE_AGENT_KEY",
+  "GROQ_API_KEY",
+];
+
+export const DEFAULT_MODEL_MAPPINGS = {
   SUPERVISOR: [
     {
       provider: "google",
       model: "gemini-3.5-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_SUPERVISOR_KEY,
+      keyEnv: "GOOGLE_SUPERVISOR_KEY",
+      enabled: true,
     },
     {
       provider: "groq",
       model: "qwen/qwen3.8-27b",
       reasoningEffort: "none",
-      key: process.env.GROQ_API_KEY,
+      keyEnv: "GROQ_API_KEY",
+      enabled: true,
     },
     {
       provider: "google",
       model: "gemini-3.1-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_SUPERVISOR_KEY,
+      keyEnv: "GOOGLE_SUPERVISOR_KEY",
+      enabled: true,
     },
   ],
   TRANSACTION: [
@@ -60,19 +69,22 @@ export const MODEL_MAPPINGS = {
       provider: "google",
       model: "gemini-3.5-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
     {
       provider: "google",
       model: "gemini-3.1-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
     {
       provider: "groq",
       model: "openai/gpt-oss-120b",
       reasoningEffort: "low",
-      key: process.env.GROQ_API_KEY,
+      keyEnv: "GROQ_API_KEY",
+      enabled: true,
     },
   ],
   QUERY: [
@@ -80,19 +92,22 @@ export const MODEL_MAPPINGS = {
       provider: "google",
       model: "gemini-3.5-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
     {
       provider: "groq",
       model: "openai/gpt-oss-120b",
       reasoningEffort: "low",
-      key: process.env.GROQ_API_KEY,
+      keyEnv: "GROQ_API_KEY",
+      enabled: true,
     },
     {
       provider: "google",
       model: "gemini-3.1-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
   ],
   RESPONSE_GENERATOR: [
@@ -100,36 +115,144 @@ export const MODEL_MAPPINGS = {
       provider: "groq",
       model: "openai/gpt-oss-120b",
       reasoningEffort: "low",
-      key: process.env.GROQ_API_KEY,
+      keyEnv: "GROQ_API_KEY",
+      enabled: true,
     },
     {
       provider: "groq",
       model: "qwen/qwen3.8-27b",
       reasoningEffort: "none",
-      key: process.env.GROQ_API_KEY,
+      keyEnv: "GROQ_API_KEY",
+      enabled: true,
     },
     {
       provider: "google",
       model: "gemini-3.5-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
     {
       provider: "google",
       model: "gemini-3.1-flash-lite",
       thinkingLevel: "minimal",
-      key: process.env.GOOGLE_AGENT_KEY,
+      keyEnv: "GOOGLE_AGENT_KEY",
+      enabled: true,
     },
   ],
 };
 
-const REQUEST_TIMEOUT_MS = 18000;
+// Backwards-compatible alias
+export const MODEL_MAPPINGS = DEFAULT_MODEL_MAPPINGS;
+
+const DEFAULT_TIMEOUT_MS = 18000;
+const CONFIG_CACHE_TTL_MS = 30000;
+
+export const DEFAULT_AI_CONFIG = {
+  providerEnabled: { google: true, groq: true },
+  requestTimeoutMs: DEFAULT_TIMEOUT_MS,
+  historyLimit: 24,
+  models: DEFAULT_MODEL_MAPPINGS,
+};
+
+let cachedConfig = null;
+let cachedAt = 0;
+
+export function getKeyEnvStatus() {
+  const status = {};
+  for (const name of ALLOWED_KEY_ENVS) {
+    status[name] = Boolean(process.env[name]);
+  }
+  return status;
+}
+
+export function normalizeAiConfig(raw = {}) {
+  const providerEnabled = {
+    google: raw?.providerEnabled?.google !== false,
+    groq: raw?.providerEnabled?.groq !== false,
+  };
+  const timeout = Number(raw?.requestTimeoutMs);
+  const requestTimeoutMs =
+    Number.isFinite(timeout) && timeout >= 3000 && timeout <= 60000
+      ? Math.round(timeout)
+      : DEFAULT_TIMEOUT_MS;
+  const hist = Number(raw?.historyLimit);
+  const historyLimit =
+    Number.isFinite(hist) && hist >= 2 && hist <= 60 ? Math.round(hist) : 24;
+
+  const models = {};
+  for (const role of Object.keys(DEFAULT_MODEL_MAPPINGS)) {
+    const src = raw?.models?.[role];
+    if (Array.isArray(src)) {
+      models[role] = src
+        .filter((m) => m && (m.provider === "google" || m.provider === "groq") && m.model)
+        .map((m) => {
+          const fallbackKeyEnv =
+            m.provider === "groq"
+              ? "GROQ_API_KEY"
+              : role === "SUPERVISOR"
+                ? "GOOGLE_SUPERVISOR_KEY"
+                : "GOOGLE_AGENT_KEY";
+          const keyEnv = ALLOWED_KEY_ENVS.includes(m.keyEnv) ? m.keyEnv : fallbackKeyEnv;
+          const entry = {
+            provider: m.provider,
+            model: String(m.model).trim(),
+            keyEnv,
+            enabled: m.enabled !== false,
+          };
+          if (m.thinkingLevel) entry.thinkingLevel = String(m.thinkingLevel).trim();
+          if (m.reasoningEffort) entry.reasoningEffort = String(m.reasoningEffort).trim();
+          return entry;
+        });
+    } else {
+      models[role] = DEFAULT_MODEL_MAPPINGS[role].map((m) => ({ ...m }));
+    }
+  }
+
+  return { providerEnabled, requestTimeoutMs, historyLimit, models };
+}
+
+export function setCachedAiConfig(cfg) {
+  cachedConfig = normalizeAiConfig(cfg);
+  cachedAt = Date.now();
+  return cachedConfig;
+}
+
+export function clearAiConfigCache() {
+  cachedConfig = null;
+  cachedAt = 0;
+}
+
+export async function getLiveAiConfig(db) {
+  if (cachedConfig && Date.now() - cachedAt < CONFIG_CACHE_TTL_MS) {
+    return cachedConfig;
+  }
+  if (db) {
+    try {
+      const snap = await db.collection("systemConfig").doc("ai").get();
+      if (snap.exists) {
+        return setCachedAiConfig(snap.data());
+      }
+    } catch {
+      // Fall back to defaults cleanly if Firestore isn't reachable yet
+    }
+  }
+  return setCachedAiConfig(cachedConfig || DEFAULT_AI_CONFIG);
+}
+
+function resolveKey(cfg) {
+  if (cfg.key) return cfg.key;
+  if (cfg.keyEnv && process.env[cfg.keyEnv]) return process.env[cfg.keyEnv];
+  if (cfg.provider === "groq") return process.env.GROQ_API_KEY || "";
+  return process.env.GOOGLE_AGENT_KEY || process.env.GOOGLE_SUPERVISOR_KEY || "";
+}
 
 /**
  * Sends a generateContent request to Google AI Studio.
  */
-async function sendGoogleRequest(cfg, prompt, options = {}) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.key}`;
+async function sendGoogleRequest(cfg, prompt, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const apiKey = resolveKey(cfg);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${apiKey}`;
   const generationConfig = {};
 
   if (cfg.thinkingLevel) {
@@ -148,7 +271,7 @@ async function sendGoogleRequest(cfg, prompt, options = {}) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(reqBody),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
@@ -175,7 +298,8 @@ async function sendGoogleRequest(cfg, prompt, options = {}) {
  * Sends an OpenAI-compatible chat/completions request to Groq.
  * Uses reasoning_format: "parsed" so thinking traces never leak into JSON/content.
  */
-async function sendGroqRequest(cfg, prompt, options = {}) {
+async function sendGroqRequest(cfg, prompt, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const apiKey = resolveKey(cfg);
   const url = "https://api.groq.com/openai/v1/chat/completions";
   const reqBody = {
     model: cfg.model,
@@ -193,11 +317,11 @@ async function sendGroqRequest(cfg, prompt, options = {}) {
   const response = await fetch(url, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${cfg.key}`,
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(reqBody),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
@@ -222,35 +346,105 @@ async function sendGroqRequest(cfg, prompt, options = {}) {
 /**
  * Execute request to the specified model provider.
  */
-async function executeRequest(cfg, prompt, options = {}) {
-  if (!cfg.key) {
-    throw new Error(`API Key for ${cfg.provider} is missing.`);
+async function executeRequest(cfg, prompt, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  if (!resolveKey(cfg)) {
+    throw new Error(`API Key for ${cfg.provider} (${cfg.keyEnv || "missing"}) is missing.`);
   }
 
   if (cfg.provider === "google") {
-    return await sendGoogleRequest(cfg, prompt, options);
+    return await sendGoogleRequest(cfg, prompt, options, timeoutMs);
   } else if (cfg.provider === "groq") {
-    return await sendGroqRequest(cfg, prompt, options);
+    return await sendGroqRequest(cfg, prompt, options, timeoutMs);
   } else {
     throw new Error(`Unsupported provider: ${cfg.provider}`);
   }
 }
 
+export async function testSingleModel(cfg, prompt = "Reply with exactly: OK", options = {}) {
+  const timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
+  const start = Date.now();
+  const output = await executeRequest(cfg, prompt, options, timeoutMs);
+  return {
+    provider: cfg.provider,
+    model: cfg.model,
+    latencyMs: Date.now() - start,
+    output: String(output).slice(0, 2000),
+  };
+}
+
+export async function fetchProviderModels() {
+  const result = { google: [], groq: [], errors: {} };
+  const googleKey = process.env.GOOGLE_AGENT_KEY || process.env.GOOGLE_SUPERVISOR_KEY;
+  if (googleKey) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${googleKey}`,
+        { signal: AbortSignal.timeout(12000) },
+      );
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      result.google = (d.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map((m) => ({
+          id: String(m.name || "").replace(/^models\//, ""),
+          displayName: m.displayName || m.name,
+          thinking: Boolean(m.thinking),
+        }))
+        .filter((m) => m.id);
+    } catch (e) {
+      result.errors.google = e.message;
+    }
+  } else {
+    result.errors.google = "No Google API key configured on server";
+  }
+
+  if (process.env.GROQ_API_KEY) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/models", {
+        headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      result.groq = (d.data || [])
+        .map((m) => ({
+          id: m.id,
+          displayName: m.id,
+          ownedBy: m.owned_by,
+        }))
+        .sort((a, b) => a.id.localeCompare(b.id));
+    } catch (e) {
+      result.errors.groq = e.message;
+    }
+  } else {
+    result.errors.groq = "GROQ_API_KEY not configured on server";
+  }
+
+  return result;
+}
+
 /**
- * High-level LLM call executor with timeout and benchmarked Google + Groq fallback chain.
+ * High-level LLM call executor with timeout and live Google + Groq fallback chain.
  */
 export async function callModel(role, prompt, options = {}) {
-  const candidates = MODEL_MAPPINGS[role];
+  const liveCfg = cachedConfig || DEFAULT_AI_CONFIG;
+  const timeoutMs = liveCfg.requestTimeoutMs || DEFAULT_TIMEOUT_MS;
+  const candidates = liveCfg.models?.[role] || DEFAULT_MODEL_MAPPINGS[role];
   const reqId = options.requestId || "N/A";
   if (!Array.isArray(candidates) || candidates.length === 0) {
     throw new Error(`[${reqId}] Unknown model role configured: ${role}`);
   }
 
-  // Skip providers whose API key isn't configured so e.g. missing GROQ_API_KEY falls back cleanly
-  const available = candidates.filter((c) => Boolean(c.key));
+  // Filter disabled models, disabled providers, and providers missing API keys
+  const available = candidates.filter(
+    (c) =>
+      c.enabled !== false &&
+      liveCfg.providerEnabled?.[c.provider] !== false &&
+      Boolean(resolveKey(c)),
+  );
   if (available.length === 0) {
     throw new Error(
-      `[${reqId}] No API keys configured for role '${role}'. Check environment variables.`,
+      `[${reqId}] No enabled models with configured API keys for role '${role}'. Check Admin Hub & environment variables.`,
     );
   }
 
@@ -259,7 +453,7 @@ export async function callModel(role, prompt, options = {}) {
     const cfg = available[i];
     const attemptStart = Date.now();
     try {
-      const result = await executeRequest(cfg, prompt, options);
+      const result = await executeRequest(cfg, prompt, options, timeoutMs);
       const attemptMs = Date.now() - attemptStart;
       options.onModelUsed?.(cfg.model);
       options.onModelTrace?.({
@@ -275,7 +469,7 @@ export async function callModel(role, prompt, options = {}) {
       const attemptMs = Date.now() - attemptStart;
       const msg =
         err?.name === "TimeoutError"
-          ? `Timed out after ${REQUEST_TIMEOUT_MS}ms`
+          ? `Timed out after ${timeoutMs}ms`
           : err.message;
       errors.push(`${cfg.model}: ${msg}`);
       options.onModelTrace?.({

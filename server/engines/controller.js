@@ -1,6 +1,6 @@
 import admin from "firebase-admin";
 import crypto from "crypto";
-import { callModel } from "../config/fallbackMatrix.js";
+import { callModel, getLiveAiConfig } from "../config/fallbackMatrix.js";
 import { runSupervisor } from "./supervisor.js";
 import { runTransactionAgent } from "./transactionAgent.js";
 import { runQueryAgent } from "./queryAgent.js";
@@ -164,9 +164,11 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
   }
 
   const chatHistory = options.history || [];
+  const liveAiCfg = await getLiveAiConfig(null);
+  const HISTORY_LIMIT = liveAiCfg.historyLimit || 24;
   let formattedHistory = "";
   if (chatHistory.length > 0) {
-    const recentHistory = chatHistory.slice(-8);
+    const recentHistory = chatHistory.slice(-HISTORY_LIMIT);
     formattedHistory =
       "=== Conversation History ===\n" +
       recentHistory
@@ -236,7 +238,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
       modeRequested: requestedMode,
       modeEffective: effectiveMode,
       intents,
-      historySentCount: Math.min(chatHistory.length, 8),
+      historySentCount: Math.min(chatHistory.length, HISTORY_LIMIT),
       currency: settings.currency,
       defaultWallet: defaultWallet
         ? { id: defaultWallet.id, name: defaultWallet.name }
@@ -257,7 +259,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
       transactions: [...(userContext.transactions || [])],
     };
 
-    const compressed = compressTransactions(
+    let compressed = compressTransactions(
       userContext.transactions || [],
       categories,
       prompt,
@@ -271,6 +273,16 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
       if (intent === "TRANSACTION") {
         reportStep("tx", "Parsing transaction details", "running");
         modelsCalled.push("TRANSACTION");
+        const txContextWithWallets = compressed.recentTransactions.map((t) => ({
+          ...t,
+          walletName:
+            t.type === "income"
+              ? walletNameForId(t.toWalletId, wallets, goals)
+              : t.type === "transfer"
+                ? `${walletNameForId(t.fromWalletId, wallets, goals)} → ${walletNameForId(t.toWalletId, wallets, goals)}`
+                : walletNameForId(t.fromWalletId, wallets, goals),
+        }));
+
         const parsedResult = await runTransactionAgent(
           prompt,
           {
@@ -278,7 +290,8 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
             wallets,
             defaultWalletId,
             settings,
-            recentTransactions: compressed.recentTransactions,
+            formattedHistory,
+            recentTransactions: txContextWithWallets,
           },
           requestId,
           { mode: effectiveMode, onModelUsed, onModelTrace },
@@ -344,6 +357,11 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
             settings,
             assumptions,
           );
+
+          // Guarantee CREATE never reuses an ID from the LLM or an existing transaction
+          if (action === "CREATE") {
+            sanitizedTx.id = crypto.randomUUID();
+          }
 
           const schemaEnvelope = enforceStrictSchema(action, sanitizedTx);
 
@@ -476,6 +494,16 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
           reportStep("tx", "Checked transaction details", "done");
         }
       } else if (intent === "QUERY" || intent === "CALCULATION") {
+        // Recompute aggregates if a TRANSACTION ran earlier in this same turn (prevents stale totals!)
+        if (writeRequired) {
+          compressed = compressTransactions(
+            updatedState.transactions,
+            categories,
+            prompt,
+            updatedState.wallets,
+          );
+        }
+
         reportStep(
           "query",
           intent === "QUERY"
@@ -487,7 +515,7 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
         modelsCalled.push("QUERY");
         queryFacts = await runQueryAgent(
           formattedHistory + prompt,
-          { ...userContext, settings },
+          { ...userContext, wallets: updatedState.wallets, goals: updatedState.goals, settings },
           compressed,
           requestId,
           { mode: effectiveMode, onModelUsed, onModelTrace },
@@ -596,30 +624,40 @@ export async function executeChatWorkflow(prompt, userContext, options = {}) {
     const localDate = getUserLocalDate(settings);
     const sampleMoney = formatMoney(100, settings);
 
-    const generatorPrompt = `You are Budgeity Co-Pilot — a warm, smart, genuinely helpful personal finance assistant.
+    const numberedWalletsForPrompt = updatedState.wallets
+      .map((w, i) => `${i + 1}. "${w.name}"${w.id === defaultWallet?.id ? " [DEFAULT]" : ""}`)
+      .join(", ");
+
+    const generatorPrompt = `You are Budgeity Co-Pilot — a warm, smart, genuinely helpful personal finance assistant. Always spell the app name accurately as "Budgeity".
 
 USER SETTINGS (ALWAYS RESPECT THESE):
 - Currency: ${settings.currency} (example format: ${sampleMoney}) — NEVER use "$" unless the currency is USD.
 - Number system: ${settings.numberSystem}
 - Language: Respond in ${languageName}.
 - Default wallet: ${defaultWallet ? defaultWallet.name : "None"}
+- Canonical wallet order (1-based): ${numberedWalletsForPrompt || "None"}
 - Local date: ${localDate}
 
 ${formattedHistory ? `=== Previous Conversation ===\n${formattedHistory}\n` : ""}
 User Message: "${prompt}"
-Actions Completed (Receipts): ${JSON.stringify(receipts)}
+Actions Completed (Receipts — SOURCE OF TRUTH): ${JSON.stringify(receipts)}
 Assumptions Made: ${JSON.stringify(uniqueAssumptions)}
 Validation Notes: ${JSON.stringify(validationErrors)}
 Query Facts: ${JSON.stringify(queryFacts || {})}
-Pre-Computed Wallet & Category Totals: ${JSON.stringify(compressed.walletBreakdown || {})}
+Pre-Computed Wallet & Category Totals (SOURCE OF TRUTH): ${JSON.stringify(compressed.walletBreakdown || {})}
 Active Shopping List: ${JSON.stringify(shoppingListFriendly)}
 Tool Logs: ${JSON.stringify(toolLogs)}
 ${docsContext ? `=== Budgeity Feature Guide ===\n${docsContext}\n==============================` : ""}
 
+CRITICAL GROUND-TRUTH & ACCURACY RULES:
+- For EVERY completed action, copy the exact "walletName", "categoryName", "amount", "note", and "date" directly from "Actions Completed (Receipts)". NEVER guess a wallet name from the user's words like "second wallet" or from earlier chat turns — ALWAYS trust the receipt's exact "walletName"!
+- When reporting spending totals or breakdowns, ALWAYS trust "Pre-Computed Wallet & Category Totals" and "Query Facts" verbatim.
+- NEVER emit stray emojis or variation selectors inside words (like "Budge").
+
 TONE & MARKDOWN STRUCTURE RULES:
 1. Be warm, natural, clear, and helpful — like a sharp friend who is great with money (never cold or robotic).
 2. Always format every monetary amount in **${settings.currency}** (e.g. ${sampleMoney}).
-3. **Quick action confirmations** (added/updated transactions): Write 1–2 natural sentences confirming what was saved (amount, note, wallet, category, date). Do NOT add extra headings or tables — the UI already renders a clean receipt strip below. If any assumptions were made (e.g. default wallet used), briefly mention them clearly so the user stays in control.
+3. **Quick action confirmations** (added/updated transactions): Write 1–2 natural sentences confirming what was saved (exact amount, note, walletName from receipt, categoryName from receipt, date). Do NOT add extra headings or tables — the UI already renders clickable receipt cards below. If any assumptions were made (e.g. default wallet used), briefly mention them clearly so the user stays in control.
 4. **Multi-step answers, tips, plans, or feature guides:** Use clean Markdown hierarchy:
    - Short section headings (\`### Heading\`) only when there are 2+ distinct parts.
    - **Numbered lists** (\`1. **Title**\\n   Short helpful sentence.\`) for steps, recommendations, or ordered items — our UI renders these as clean numbered step badges.
@@ -628,11 +666,15 @@ TONE & MARKDOWN STRUCTURE RULES:
 5. **Accuracy:** Never invent or guess numbers, wallets, categories, or shopping items not present in the context. If data is missing or empty, say so plainly and suggest what the user can do next.
 6. End with a helpful 1-line follow-up offer only when it adds real value (e.g., *"Want me to set a budget for Food?"*) — skip filler on simple confirmations.`;
 
-    const finalResponse = await callModel(
+    const rawFinalResponse = await callModel(
       "RESPONSE_GENERATOR",
       generatorPrompt,
       { requestId, mode: effectiveMode, onModelUsed, onModelTrace },
     );
+    // Strip stray invisible zero-width chars / broken variation selectors sometimes emitted by LLMs
+    const finalResponse = rawFinalResponse
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .replace(/Budge\uFE0F/g, "Budgeity");
 
     reportStep("reply", "Crafted reply", "done");
 
@@ -689,7 +731,7 @@ TONE & MARKDOWN STRUCTURE RULES:
         modeRequested: requestedMode,
         modeEffective: effectiveMode,
         intents,
-        historySentCount: Math.min(chatHistory.length, 8),
+        historySentCount: Math.min(chatHistory.length, HISTORY_LIMIT),
         modelTrace,
         error: error.message,
       },

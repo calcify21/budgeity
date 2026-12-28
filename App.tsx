@@ -32,6 +32,7 @@ const Settings = React.lazy(() => import("./pages/Settings"));
 const AccountInfo = React.lazy(() => import("./pages/AccountInfo"));
 const HouseholdSettings = React.lazy(() => import("./pages/HouseholdSettings"));
 const Households = React.lazy(() => import("./pages/Households"));
+const AdminHub = React.lazy(() => import("./pages/AdminHub"));
 const AdminFeedback = React.lazy(() => import("./pages/AdminFeedback"));
 const AdminReferrals = React.lazy(() => import("./pages/AdminReferrals"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
@@ -297,6 +298,7 @@ const AppContent: React.FC = () => {
               />
               <Route path="/households" element={<Households />} />
 
+              <Route path="/admin" element={<AdminHub />} />
               <Route path="/admin/feedback" element={<AdminFeedback />} />
               <Route path="/admin/referrals" element={<AdminReferrals />} />
               <Route path="*" element={<NotFound />} />

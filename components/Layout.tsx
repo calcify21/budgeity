@@ -515,8 +515,17 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         title: t("common.admin", "Admin"),
         items: [
           {
-            to: "/admin/feedback",
+            to: "/admin",
             icon: Shield,
+            label: "Admin Hub",
+            className:
+              location.pathname === "/admin"
+                ? "shadow-none"
+                : "text-brand-600 dark:text-brand-400 font-bold",
+          },
+          {
+            to: "/admin/feedback",
+            icon: MessageSquare,
             label: t("common.user_feedback"),
 
             className:

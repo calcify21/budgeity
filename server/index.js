@@ -7,6 +7,8 @@ import {
   executeConfirmedDelete,
   initFirebaseAdmin,
 } from "./engines/controller.js";
+import { handleAdminRequest } from "./engines/adminRoutes.js";
+import { getLiveAiConfig } from "./config/fallbackMatrix.js";
 
 // Dependency-free .env loader
 try {
@@ -64,7 +66,7 @@ function setCorsHeaders(req, res) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }
-  res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, PATCH, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 }
 
@@ -129,6 +131,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.url?.startsWith("/api/admin/")) {
+    await handleAdminRequest(req, res, readJsonBody);
+    return;
+  }
+
   if (req.url === "/api/chat/stream" && req.method === "POST") {
     try {
       const { prompt, userContext, options = {} } = await readJsonBody(req);
@@ -139,6 +146,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const verifiedUid = await verifyAuthToken(req, userContext.uid);
+      await getLiveAiConfig(initFirebaseAdmin());
 
       res.writeHead(200, {
         "Content-Type": "text/event-stream; charset=utf-8",
@@ -184,6 +192,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const verifiedUid = await verifyAuthToken(req, userContext.uid);
+      await getLiveAiConfig(initFirebaseAdmin());
       const result = await executeChatWorkflow(prompt, userContext, {
         ...options,
         verifiedUid,

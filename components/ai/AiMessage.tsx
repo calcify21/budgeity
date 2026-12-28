@@ -5,8 +5,6 @@ import {
   Copy,
   Check,
   Edit2,
-  ThumbsUp,
-  ThumbsDown,
   RotateCw,
   Volume2,
   Pause,
@@ -51,8 +49,6 @@ interface AiMessageProps {
   onFollowUp?: (text: string) => void;
   onConfirmDelete?: (selectedIds: string[], messageId: string) => void;
   onCancelDelete?: (messageId: string) => void;
-  feedback?: "up" | "down";
-  onFeedback?: (id: string, val: "up" | "down") => void;
   isBusy?: boolean;
 }
 
@@ -67,8 +63,6 @@ export const AiMessage: React.FC<AiMessageProps> = ({
   onFollowUp,
   onConfirmDelete,
   onCancelDelete,
-  feedback,
-  onFeedback,
   isBusy,
 }) => {
   const isUser = m.role === "user";
@@ -531,39 +525,6 @@ export const AiMessage: React.FC<AiMessageProps> = ({
                   <Square size={12} fill="currentColor" />
                 </button>
               </Tooltip>
-            )}
-
-            {onFeedback && (
-              <>
-                <Tooltip content="Helpful" side="top" className="w-auto h-auto inline-flex">
-                  <button
-                    type="button"
-                    onClick={() => onFeedback(m.id, "up")}
-                    className={cn(
-                      "p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer",
-                      feedback === "up"
-                        ? "text-emerald-500 bg-emerald-500/10"
-                        : "text-slate-400 hover:text-emerald-500",
-                    )}
-                  >
-                    <ThumbsUp size={14} />
-                  </button>
-                </Tooltip>
-                <Tooltip content="Not helpful" side="top" className="w-auto h-auto inline-flex">
-                  <button
-                    type="button"
-                    onClick={() => onFeedback(m.id, "down")}
-                    className={cn(
-                      "p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer",
-                      feedback === "down"
-                        ? "text-rose-500 bg-rose-500/10"
-                        : "text-slate-400 hover:text-rose-500",
-                    )}
-                  >
-                    <ThumbsDown size={14} />
-                  </button>
-                </Tooltip>
-              </>
             )}
 
             <span className="text-[10px] text-slate-400/80 dark:text-zinc-600 ml-1">

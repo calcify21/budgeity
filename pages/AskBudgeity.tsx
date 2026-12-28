@@ -11,7 +11,6 @@ import {
   CreditCard,
   Target,
   Wallet,
-  X,
   ArrowDown,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -67,7 +66,6 @@ export const AskBudgeity: React.FC = () => {
   const [liveSteps, setLiveSteps] = useState<ExecutionStep[]>([]);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [feedbackGiven, setFeedbackGiven] = useState<Record<string, "up" | "down">>({});
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
   );
@@ -256,7 +254,7 @@ export const AskBudgeity: React.FC = () => {
             screenContext: "user is inside the main workspace AI chat page",
             writeToFirestore: true,
             authorizeWrite: true,
-            history: prior.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+            history: prior.slice(-24).map((m) => ({ role: m.role, content: m.content })),
           },
         },
         onStep: (steps) => setLiveSteps(steps),
@@ -444,21 +442,23 @@ export const AskBudgeity: React.FC = () => {
         {sidebarOpen && (
           <motion.aside
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 256, opacity: 1 }}
+            animate={{ width: 272, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             className="hidden lg:block h-full overflow-hidden shrink-0"
           >
-            <AiSidebar
-              conversations={conversations}
-              activeId={activeConversationId}
-              onSelect={setActiveConversationId}
-              onNewChat={startNewChat}
-              onTogglePin={handleTogglePin}
-              onDelete={handleDeleteConv}
-              onExport={handleExportConv}
-              onExportDebug={isAdmin ? handleExportDebugConv : undefined}
-            />
+            <div className="w-[272px] h-full">
+              <AiSidebar
+                conversations={conversations}
+                activeId={activeConversationId}
+                onSelect={setActiveConversationId}
+                onNewChat={startNewChat}
+                onTogglePin={handleTogglePin}
+                onDelete={handleDeleteConv}
+                onExport={handleExportConv}
+                onExportDebug={isAdmin ? handleExportDebugConv : undefined}
+              />
+            </div>
           </motion.aside>
         )}
       </AnimatePresence>
@@ -475,11 +475,11 @@ export const AskBudgeity: React.FC = () => {
               onClick={() => setMobileDrawerOpen(false)}
             />
             <motion.div
-              initial={{ x: -260 }}
+              initial={{ x: -280 }}
               animate={{ x: 0 }}
-              exit={{ x: -260 }}
+              exit={{ x: -280 }}
               transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              className="relative z-10 h-full shadow-2xl bg-white dark:bg-zinc-950"
+              className="relative z-10 h-full w-[min(290px,82vw)] shadow-2xl bg-white dark:bg-zinc-950"
             >
               <AiSidebar
                 conversations={conversations}
@@ -493,18 +493,9 @@ export const AskBudgeity: React.FC = () => {
                 onDelete={handleDeleteConv}
                 onExport={handleExportConv}
                 onExportDebug={isAdmin ? handleExportDebugConv : undefined}
+                onCloseMobile={() => setMobileDrawerOpen(false)}
               />
             </motion.div>
-            <motion.button
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              type="button"
-              onClick={() => setMobileDrawerOpen(false)}
-              className="relative z-10 m-3 p-2 h-fit rounded-full bg-white/90 dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 cursor-pointer shadow-lg"
-            >
-              <X size={16} />
-            </motion.button>
           </div>
         )}
       </AnimatePresence>
@@ -644,8 +635,6 @@ export const AskBudgeity: React.FC = () => {
                   onFollowUp={sendMessage}
                   onConfirmDelete={confirmDelete}
                   onCancelDelete={cancelDelete}
-                  feedback={feedbackGiven[m.id]}
-                  onFeedback={(id, val) => setFeedbackGiven((p) => ({ ...p, [id]: val }))}
                   isBusy={isThinking}
                 />
               ))}
@@ -661,20 +650,23 @@ export const AskBudgeity: React.FC = () => {
         <div className="px-4 sm:px-6 pb-24 lg:pb-5 pt-2 shrink-0 relative">
           <AnimatePresence>
             {showScrollDown && (
-              <motion.button
-                initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.9 }}
-                transition={{ duration: 0.16 }}
-                type="button"
-                onClick={() =>
-                  messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-                }
-                title="Scroll to latest"
-                className="absolute -top-9 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 shadow-md flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer z-10"
-              >
-                <ArrowDown size={14} />
-              </motion.button>
+              <div className="absolute -top-10 left-1/2 -translate-x-1/2 z-10">
+                <Tooltip content="Scroll to latest" side="top" className="w-auto h-auto inline-flex">
+                  <motion.button
+                    initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                    transition={{ duration: 0.16 }}
+                    type="button"
+                    onClick={() =>
+                      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 shadow-md flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                  >
+                    <ArrowDown size={14} />
+                  </motion.button>
+                </Tooltip>
+              </div>
             )}
           </AnimatePresence>
           <AiComposer
